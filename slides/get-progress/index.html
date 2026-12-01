@@ -140,6 +140,17 @@ table.res b { font-weight: 600; }
 <div class="main"><div class="tldr" style="flex:0;font-size:44px;line-height:1.7">
 <p>The arm spacing is <b>tied</b> to the tip width.</p><p>Every one of 867 designs has the slot.</p><p>It is a <b>structural</b> failure, so tuning cannot fix it.</p></div></div>
 </section>
+<section id="reasons">
+<h2>Zero small-part grasps, <span class="kw">two</span> reasons</h2>
+<div class="main"><div class="split"><svg viewBox="0 0 1080 280" style="width:1080px"><text x="450" y="52.0" font-size="28" text-anchor="end" fill="#1A1A1A">2-against-1: fingers cross</text><rect x="470" y="0" width="470" height="80" fill="#A3242A" rx="4"/><text x="954" y="52.0" font-size="28" fill="#1A1A1A">2,612</text><text x="450" y="192.0" font-size="28" text-anchor="end" fill="#1A1A1A">two-finger: contact too deep</text><rect x="470" y="140" width="157" height="80" fill="#C9C9C9" rx="4"/><text x="641" y="192.0" font-size="28" fill="#1A1A1A">872</text></svg><div class="tldr"><p class="t">TLDR:</p><p>One is the <b>geometry</b>: the slot.<br><br>The other is the <b>simulator</b>: at 20 N it sinks over 1 mm into a 2 mm part.</p></div></div></div>
+</section>
+<section id="engines">
+<h2>A second engine agrees: the slot is <span class="kw">real</span></h2>
+<div class="main"><div class="row" style="justify-content:center;gap:200px;text-align:center">
+<div class="col"><p class="num">−2.98 mm</p><p class="small">MuJoCo jaw gap, no contact</p></div>
+<div class="col"><p class="num good">−0.40 mm</p><p class="small">SuperDex jaw gap, no contact</p></div></div>
+<p class="body" style="text-align:center;margin-top:110px;color:#6B6B6B">Same candidate, 2 mm box and sphere: the fingers pass each other in both</p></div>
+</section>
 <section id="torque">
 <h2>Torque hits a <span class="kw">friction ceiling</span></h2>
 <div class="main"><div class="split"><svg viewBox="0 0 1140 640" style="width:1100px"><line x1="110" y1="560" x2="1100" y2="560" stroke="#1A1A1A" stroke-width="2"/><text x="96" y="569.0" font-size="24" text-anchor="end" fill="#6B6B6B">0</text><text x="96" y="309.0" font-size="24" text-anchor="end" fill="#6B6B6B">0.5</text><text x="96" y="49.0" font-size="24" text-anchor="end" fill="#6B6B6B">1</text><line x1="110" y1="40.0" x2="1100" y2="40.0" stroke="#C9C9C9" stroke-dasharray="8 8" stroke-width="2"/><text x="1100" y="28.0" font-size="22" text-anchor="end" fill="#6B6B6B">test limit 1 N·m</text><text x="30" y="300" font-size="24" fill="#6B6B6B" transform="rotate(-90 30 300)" text-anchor="middle">held torque (N·m)</text><rect x="170" y="320" width="92" height="240" fill="#9AA6B2"/><text x="216.0" y="590" font-size="22" text-anchor="middle" fill="#6B6B6B">axis A</text><rect x="288" y="386" width="92" height="174" fill="#9AA6B2"/><text x="334.0" y="590" font-size="22" text-anchor="middle" fill="#6B6B6B">axis B</text><rect x="406" y="501" width="92" height="59" fill="#A3242A"/><text x="452.0" y="590" font-size="22" text-anchor="middle" fill="#6B6B6B">roll</text><line x1="390" y1="456" x2="514" y2="456" stroke="#1A1A1A" stroke-width="3"/><text x="520" y="464" font-size="22" fill="#1A1A1A">μFr</text><text x="335" y="630" font-size="28" text-anchor="middle" fill="#1A1A1A">Ø20 mm handle</text><rect x="640" y="40" width="92" height="520" fill="#9AA6B2"/><text x="686.0" y="590" font-size="22" text-anchor="middle" fill="#6B6B6B">axis A</text><rect x="758" y="387" width="92" height="173" fill="#9AA6B2"/><text x="804.0" y="590" font-size="22" text-anchor="middle" fill="#6B6B6B">axis B</text><rect x="876" y="426" width="92" height="134" fill="#A3242A"/><text x="922.0" y="590" font-size="22" text-anchor="middle" fill="#6B6B6B">roll</text><line x1="860" y1="378" x2="984" y2="378" stroke="#1A1A1A" stroke-width="3"/><text x="990" y="386" font-size="22" fill="#1A1A1A">μFr</text><text x="805" y="630" font-size="28" text-anchor="middle" fill="#1A1A1A">Ø35 mm handle</text></svg><div class="tldr"><p class="t">TLDR:</p><p>Rolling a round handle is held only by friction: <b>T ≤ μ F r</b>.<br><br>At 20 N per jaw that is <b>0.2–0.35 N·m</b>, far below 1.</p></div></div></div>
@@ -158,6 +169,20 @@ table.res b { font-weight: 600; }
 <h2>Beat friction with <span class="kw">shape</span></h2>
 <div class="main center"><svg viewBox="0 0 1200 420" style="width:1500px"><defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#A3242A"/></marker></defs><g><rect x="20" y="70" width="300" height="34" fill="#9AA6B2"/><rect x="20" y="276" width="300" height="34" fill="#9AA6B2"/><circle cx="170" cy="190" r="86" fill="#5F7387"/><line x1="170" y1="24" x2="170" y2="100" stroke="#A3242A" stroke-width="6" marker-end="url(#a)"/><line x1="170" y1="356" x2="170" y2="280" stroke="#A3242A" stroke-width="6" marker-end="url(#a)"/><text x="170" y="400" font-size="30" text-anchor="middle" fill="#1A1A1A">flat: N = F</text></g><g transform="translate(420,0)"><polygon fill="#9AA6B2" points="170,18 75,183 49,168 144,3"/><line x1="35" y1="112" x2="94" y2="146" stroke="#A3242A" stroke-width="6" marker-end="url(#a)"/><polygon fill="#9AA6B2" points="170,18 265,183 291,168 196,3"/><line x1="305" y1="112" x2="246" y2="146" stroke="#A3242A" stroke-width="6" marker-end="url(#a)"/><circle cx="170" cy="190" r="86" fill="#5F7387"/><rect x="20" y="276" width="300" height="34" fill="#9AA6B2"/><line x1="170" y1="356" x2="170" y2="280" stroke="#A3242A" stroke-width="6" marker-end="url(#a)"/><text x="170" y="400" font-size="30" text-anchor="middle" fill="#1A1A1A">V-groove: ΣN = F / sin α</text></g><g transform="translate(840,0)"><rect x="20" y="70" width="300" height="118" fill="#9AA6B2"/><rect x="20" y="192" width="300" height="118" fill="#9AA6B2"/><rect x="70" y="140" width="200" height="100" rx="44" fill="#5F7387" stroke="#FFFFFF" stroke-width="6"/><path d="M 120 120 A 70 70 0 0 1 230 130" fill="none" stroke="#A3242A" stroke-width="6" marker-end="url(#a)"/><text x="170" y="400" font-size="30" text-anchor="middle" fill="#1A1A1A">pocket: shape stops roll</text></g></svg>
 <p class="small" style="margin-top:24px">a 30° groove doubles the normal force; a flat knife handle cannot roll in a matching pocket</p></div>
+</section>
+<section id="div-knife" class="divider">
+<h2>The knife</h2>
+</section>
+<section id="knife-setup">
+<h2>Hold the handle, <span class="kw">blade down</span></h2>
+<div class="main"><div class="steps"><div class="step on"><h3>Handle</h3><p>flat, 12 × 25 mm</p></div>
+<div class="step on"><h3>Roll</h3><p>blade twists in the cut</p></div>
+<div class="step on"><h3>Cutting</h3><p>press down on the blade</p></div></div></div>
+</section>
+<section id="knife">
+<h2>The handle <span class="kw">twists</span>, it does not slip</h2>
+<div class="main"><div class="split"><svg viewBox="0 0 1020 600" style="width:1000px"><line x1="110" y1="520" x2="1000" y2="520" stroke="#1A1A1A" stroke-width="2"/><text x="96" y="529" font-size="24" text-anchor="end" fill="#6B6B6B">0</text><text x="96" y="369" font-size="24" text-anchor="end" fill="#6B6B6B">0.2</text><text x="96" y="209" font-size="24" text-anchor="end" fill="#6B6B6B">0.4</text><text x="96" y="49" font-size="24" text-anchor="end" fill="#6B6B6B">0.6</text><text x="30" y="280" font-size="24" fill="#6B6B6B" transform="rotate(-90 30 280)" text-anchor="middle">held torque (N·m)</text><rect x="200" y="296" width="110" height="224" fill="#9AA6B2"/><text x="255" y="284" font-size="24" text-anchor="middle" fill="#1A1A1A">0.28</text><text x="255" y="550" font-size="22" text-anchor="middle" fill="#6B6B6B">20 N</text><rect x="330" y="144" width="110" height="376" fill="#A3242A"/><text x="385" y="132" font-size="24" text-anchor="middle" fill="#1A1A1A">0.47</text><text x="385" y="550" font-size="22" text-anchor="middle" fill="#6B6B6B">40 N</text><text x="320" y="590" font-size="28" text-anchor="middle" fill="#1A1A1A">roll</text><rect x="620" y="360" width="110" height="160" fill="#9AA6B2"/><text x="675" y="348" font-size="24" text-anchor="middle" fill="#1A1A1A">0.20</text><text x="675" y="550" font-size="22" text-anchor="middle" fill="#6B6B6B">20 N</text><rect x="750" y="336" width="110" height="184" fill="#A3242A"/><text x="805" y="324" font-size="24" text-anchor="middle" fill="#1A1A1A">0.23</text><text x="805" y="550" font-size="22" text-anchor="middle" fill="#6B6B6B">40 N</text><text x="740" y="590" font-size="28" text-anchor="middle" fill="#1A1A1A">cutting</text></svg><div class="tldr"><p class="t">TLDR:</p><p>Twice the force helps <b>roll</b>, barely helps <b>cutting</b>.<br><br>The handle turns 10° with <b>no slip</b>: the grip is too soft in twist.</p></div></div>
+<p class="small" style="text-align:center;margin-top:24px">pad or contact-model compliance: next, check in a second engine</p></div>
 </section>
 <section id="div-agent" class="divider">
 <h2>Let an agent<br>hunt the failures</h2>
@@ -180,13 +205,14 @@ table.res b { font-weight: 600; }
 <p>Parameter search <b>cannot</b> escape a bad structure.</p>
 <p>Small parts and torque need <b>different</b> geometry along the finger.</p>
 <p>Torque on round handles is <b>friction-limited</b>; shape can beat it.</p>
+<p>Knife cutting is limited by <b>twist stiffness</b>, not friction.</p>
 <p>Failures must be <b>triaged</b> before they drive design.</p></div></div>
 </section>
 <section id="next">
 <h2>Next: <span class="kw">zoned</span> fingers</h2>
-<div class="main"><div class="steps"><div class="step done"><h3>Triage tool</h3><p>sort every failed run</p></div>
-<div class="step on"><h3>Knife-handle tests</h3><p>task-relevant torque axes</p></div>
-<div class="step"><h3>Agent redesign</h3><p>tip pad, V-groove, pocket</p></div></div></div>
+<div class="main"><div class="steps"><div class="step done"><h3>Triage + knife tests</h3><p>done: 6,977 runs sorted</p></div>
+<div class="step on"><h3>Trust 2 mm contact</h3><p>stiffer contact, second engine</p></div>
+<div class="step"><h3>Agent redesign</h3><p>tip pad, groove, stiff pocket</p></div></div></div>
 </section>
 <section id="backup-limits">
 <h2>Backup: <span class="kw">limits</span> of these numbers</h2>
@@ -194,7 +220,8 @@ table.res b { font-weight: 600; }
 <p>Rigid MuJoCo screening in free space: no tabletop pickup, no structural FEM, no hardware.</p>
 <p>μ = 0.5, 20 N per jaw, 0.05 N·m/s ramps. Ceilings are rigid-contact estimates.</p>
 <p>The F12 protocol (rigid 0.55, mirrored 0.40, paired 0.35) uses a different scorer: not comparable.</p>
-<p>Tip pad, V-groove and pocket are concepts, not results.</p></div></div>
+<p>Tip pad, V-groove and pocket are concepts, not results.</p>
+<p>Knife: 40 N runs that exceed 1 mm contact depth under load are excluded; the 40 N grip itself is an assumption pending an XM430 check.</p></div></div>
 </section>
 </div>
 <div id="nav"><button id="prev" aria-label="Previous slide">&#8592;</button><span id="count"></span><button id="next" aria-label="Next slide">&#8594;</button></div>

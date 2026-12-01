@@ -144,6 +144,27 @@ S('slot-why', '''<h2>No parameter can <span class="kw">close</span> the slot</h2
 <div class="main"><div class="tldr" style="flex:0;font-size:44px;line-height:1.7">
 <p>The arm spacing is <b>tied</b> to the tip width.</p><p>Every one of 867 designs has the slot.</p><p>It is a <b>structural</b> failure, so tuning cannot fix it.</p></div></div>''')
 
+def reasons_chart():
+    rows = [('2-against-1: fingers cross', 2612, KW), ('two-finger: contact too deep', 872, FAINT)]
+    W, bh, gap, lx = 1080, 80, 60, 470
+    g = []
+    for k, (name, n, c) in enumerate(rows):
+        y = k * (bh + gap); w = n / 2612 * (W - lx - 140)
+        g.append(f'<text x="{lx - 20}" y="{y + bh * .65}" font-size="28" text-anchor="end" fill="{INK}">{name}</text>'
+                 f'<rect x="{lx}" y="{y}" width="{w:.0f}" height="{bh}" fill="{c}" rx="4"/>'
+                 f'<text x="{lx + w + 14:.0f}" y="{y + bh * .65}" font-size="28" fill="{INK}">{n:,}</text>')
+    return f'<svg viewBox="0 0 {W} {2 * (bh + gap)}" style="width:1080px">' + ''.join(g) + '</svg>'
+
+
+S('reasons', f"""<h2>Zero small-part grasps, <span class="kw">two</span> reasons</h2>
+<div class="main"><div class="split">{reasons_chart()}<div class="tldr"><p class="t">TLDR:</p><p>One is the <b>geometry</b>: the slot.<br><br>The other is the <b>simulator</b>: at 20 N it sinks over 1 mm into a 2 mm part.</p></div></div></div>""")
+
+S('engines', """<h2>A second engine agrees: the slot is <span class="kw">real</span></h2>
+<div class="main"><div class="row" style="justify-content:center;gap:200px;text-align:center">
+<div class="col"><p class="num">−2.98 mm</p><p class="small">MuJoCo jaw gap, no contact</p></div>
+<div class="col"><p class="num good">−0.40 mm</p><p class="small">SuperDex jaw gap, no contact</p></div></div>
+<p class="body" style="text-align:center;margin-top:110px;color:#6B6B6B">Same candidate, 2 mm box and sphere: the fingers pass each other in both</p></div>""")
+
 S('torque', f'''<h2>Torque hits a <span class="kw">friction ceiling</span></h2>
 <div class="main"><div class="split">{torque_chart()}<div class="tldr"><p class="t">TLDR:</p><p>Rolling a round handle is held only by friction: <b>T ≤ μ F r</b>.<br><br>At 20 N per jaw that is <b>0.2–0.35 N·m</b>, far below 1.</p></div></div></div>''')
 
@@ -158,6 +179,37 @@ S('fix-slot', f'''<h2>Close the slot <span class="kw">only at the tip</span></h2
 S('fix-torque', f'''<h2>Beat friction with <span class="kw">shape</span></h2>
 <div class="main center">{wedge_svg()}
 <p class="small" style="margin-top:24px">a 30° groove doubles the normal force; a flat knife handle cannot roll in a matching pocket</p></div>''')
+
+def knife_chart():
+    # g036_d05, root grasp (0.4 L), nominal pose, min over valid signs (40 N roll: only the + sign stays under 1 mm contact depth)
+    data = [('roll', .28, .47), ('cutting', .20, .23)]
+    W, H, x0, y0, top = 1000, 600, 110, 520, 40
+    sy = (y0 - top) / 0.6
+    g = [f'<line x1="{x0}" y1="{y0}" x2="{W}" y2="{y0}" stroke="{INK}" stroke-width="2"/>']
+    for v in [0, .2, .4, .6]:
+        g.append(f'<text x="{x0 - 14}" y="{y0 - v * sy + 9:.0f}" font-size="24" text-anchor="end" fill="{MUTED}">{v:g}</text>')
+    g.append(f'<text x="30" y="{top + 240}" font-size="24" fill="{MUTED}" transform="rotate(-90 30 {top + 240})" text-anchor="middle">held torque (N·m)</text>')
+    for k, (name, a, b) in enumerate(data):
+        bx = x0 + 90 + k * 420
+        for j, (v, c, lab) in enumerate([(a, '#9AA6B2', '20 N'), (b, KW, '40 N')]):
+            x = bx + j * 130
+            g.append(f'<rect x="{x}" y="{y0 - v * sy:.0f}" width="110" height="{v * sy:.0f}" fill="{c}"/>'
+                     f'<text x="{x + 55}" y="{y0 - v * sy - 12:.0f}" font-size="24" text-anchor="middle" fill="{INK}">{v:.2f}</text>'
+                     f'<text x="{x + 55}" y="{y0 + 30}" font-size="22" text-anchor="middle" fill="{MUTED}">{lab}</text>')
+        g.append(f'<text x="{bx + 120}" y="{y0 + 70}" font-size="28" text-anchor="middle" fill="{INK}">{name}</text>')
+    return f'<svg viewBox="0 0 {W + 20} {H}" style="width:1000px">' + ''.join(g) + '</svg>'
+
+
+S('div-knife', '<h2>The knife</h2>', 'divider')
+
+S('knife-setup', """<h2>Hold the handle, <span class="kw">blade down</span></h2>
+<div class="main"><div class="steps"><div class="step on"><h3>Handle</h3><p>flat, 12 × 25 mm</p></div>
+<div class="step on"><h3>Roll</h3><p>blade twists in the cut</p></div>
+<div class="step on"><h3>Cutting</h3><p>press down on the blade</p></div></div></div>""")
+
+S('knife', f"""<h2>The handle <span class="kw">twists</span>, it does not slip</h2>
+<div class="main"><div class="split">{knife_chart()}<div class="tldr"><p class="t">TLDR:</p><p>Twice the force helps <b>roll</b>, barely helps <b>cutting</b>.<br><br>The handle turns 10° with <b>no slip</b>: the grip is too soft in twist.</p></div></div>
+<p class="small" style="text-align:center;margin-top:24px">pad or contact-model compliance: next, check in a second engine</p></div>""")
 
 S('div-agent', '<h2>Let an agent<br>hunt the failures</h2>', 'divider')
 
@@ -174,19 +226,20 @@ S('takeaways', '''<h2>Takeaways</h2>
 <p>Parameter search <b>cannot</b> escape a bad structure.</p>
 <p>Small parts and torque need <b>different</b> geometry along the finger.</p>
 <p>Torque on round handles is <b>friction-limited</b>; shape can beat it.</p>
+<p>Knife cutting is limited by <b>twist stiffness</b>, not friction.</p>
 <p>Failures must be <b>triaged</b> before they drive design.</p></div></div>''')
 
 S('next', '''<h2>Next: <span class="kw">zoned</span> fingers</h2>
-<div class="main"><div class="steps"><div class="step done"><h3>Triage tool</h3><p>sort every failed run</p></div>
-<div class="step on"><h3>Knife-handle tests</h3><p>task-relevant torque axes</p></div>
-<div class="step"><h3>Agent redesign</h3><p>tip pad, V-groove, pocket</p></div></div></div>''')
+<div class="main"><div class="steps"><div class="step done"><h3>Triage + knife tests</h3><p>done: 6,977 runs sorted</p></div>
+<div class="step on"><h3>Trust 2 mm contact</h3><p>stiffer contact, second engine</p></div>
+<div class="step"><h3>Agent redesign</h3><p>tip pad, groove, stiff pocket</p></div></div></div>''')
 
 S('backup-limits', '''<h2>Backup: <span class="kw">limits</span> of these numbers</h2>
 <div class="main"><div class="tldr" style="flex:0;font-size:32px;line-height:1.7">
 <p>Rigid MuJoCo screening in free space: no tabletop pickup, no structural FEM, no hardware.</p>
 <p>μ = 0.5, 20 N per jaw, 0.05 N·m/s ramps. Ceilings are rigid-contact estimates.</p>
 <p>The F12 protocol (rigid 0.55, mirrored 0.40, paired 0.35) uses a different scorer: not comparable.</p>
-<p>Tip pad, V-groove and pocket are concepts, not results.</p></div></div>''')
+<p>Tip pad, V-groove and pocket are concepts, not results.</p>\n<p>Knife: 40 N runs that exceed 1 mm contact depth under load are excluded; the 40 N grip itself is an assumption pending an XM430 check.</p></div></div>''')
 
 CSS = open(HERE / 'ref_css.txt').read()
 html = f'''<!doctype html>
