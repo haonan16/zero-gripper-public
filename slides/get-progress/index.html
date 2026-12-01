@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent-Designed Grippers</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap">
+<style>
+html, body { margin:0; height:100%; background:#FFFFFF; overflow:hidden; }
+#stage { position:absolute; left:50%; top:50%; width:1920px; height:1080px; transform-origin:0 0; }
+#stage > section { position:absolute; inset:0; width:1920px; height:1080px; display:none; overflow:hidden; }
+#stage > section.on { display:flex; flex-direction:column; }
+.arrow { font-size:48px; color:#CFCBC0; }
+#nav { position:fixed; bottom:10px; left:50%; transform:translateX(-50%); color:#6B6B6B; font:14px Inter, Arial, sans-serif; user-select:none; }
+#nav button { background:none; border:1px solid #DADADA; color:#1A1A1A; border-radius:6px; padding:4px 12px; margin:0 6px; cursor:pointer; }
+/* Talk style: white page, one idea per slide, title top-left with a dark-red keyword, chart + TLDR on result slides.
+   One family (Inter), three sizes: 52 title / 32 body / 24 caption. */
+:root {
+  --ink: #1A1A1A;
+  --muted: #6B6B6B;
+  --faint: #C9C9C9;
+  --line: #DADADA;
+  --kw: #A3242A;
+  --accent: #C8551B;
+}
+section {
+  padding: 72px 112px;
+  background: #FFFFFF;
+  color: var(--ink);
+  font-family: 'Inter', Arial, sans-serif;
+  font-size: 32px;
+  line-height: 1.35;
+  box-sizing: border-box;
+}
+h1, h2, h3 { font-family: 'Inter', Arial, sans-serif; margin: 0; font-weight: 600; letter-spacing: -0.5px; }
+h1 { font-size: 72px; line-height: 1.1; }
+h2 { font-size: 52px; line-height: 1.15; }
+h3 { font-size: 32px; }
+p { margin: 0; }
+.kw { color: var(--kw); }
+.small { font-size: 24px; color: var(--muted); }
+.body { font-size: 32px; color: var(--ink); }
+
+/* section divider: one phrase, centred */
+section:not(.divider) { display: flex; flex-direction: column; }
+.main { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+section.divider { display: flex; align-items: center; justify-content: center; }
+section.divider h2 { font-size: 72px; color: var(--kw); text-align: center; }
+
+/* media */
+.vid { display: block; border-radius: 8px; }
+.fig { display: block; }
+.vidrow { display: flex; margin-top: 12px; }
+.vidrow p { flex: 1; font-size: 24px; color: var(--muted); text-align: center; }
+.vidrow p.us { color: var(--kw); font-weight: 600; }
+.center { display: flex; flex-direction: column; align-items: center; }
+
+/* chart + TLDR */
+.split { display: flex; gap: 56px; align-items: center; }
+.tldr { flex: 1; font-size: 36px; line-height: 1.45; }
+.tldr .t { color: var(--kw); font-weight: 600; }
+.tldr b { color: var(--kw); font-weight: 600; }
+
+/* box diagrams */
+.flow { display: flex; align-items: center; justify-content: center; gap: 28px; }
+.box { border-radius: 14px; padding: 26px 34px; font-size: 32px; font-weight: 600; text-align: center; }
+.box.wm { background: #E8875A; color: #FFFFFF; }
+.box.io { color: var(--ink); font-weight: 400; padding: 0; }
+.arrow { font-size: 40px; color: var(--muted); }
+.steps { display: flex; gap: 48px; justify-content: center; }
+.step { width: 520px; border-top: 6px solid var(--faint); padding-top: 22px; color: var(--faint); }
+.step h3 { color: inherit; }
+.step p { font-size: 28px; margin-top: 10px; color: inherit; }
+.step.on { border-color: var(--kw); color: var(--ink); }
+.step.on h3 { color: var(--kw); }
+.step.done { border-color: var(--ink); color: var(--muted); }
+
+/* numbers */
+.num { font-size: 52px; font-weight: 600; line-height: 1; color: var(--ink); }
+.num.bad { color: var(--accent); }
+.num.good { color: var(--kw); }
+
+/* cards (backup slides) */
+.row { display: flex; gap: 48px; }
+.col { display: flex; flex-direction: column; gap: 20px; }
+
+/* results tables */
+table.res { border-collapse: collapse; font-size: 24px; color: var(--ink); width: 100%; }
+table.res th { font-weight: 600; color: var(--muted); text-align: right; padding: 10px 16px; border-bottom: 2px solid var(--ink); }
+table.res th:first-child, table.res td:first-child { text-align: left; }
+table.res td { text-align: right; padding: 12px 16px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+table.res tr.ours td { color: var(--kw); font-weight: 600; }
+table.res .grp { text-align: center; border-bottom: 1px solid var(--line); }
+table.res b { font-weight: 600; }
+
+.rise { animation: rise 500ms ease-out both; animation-delay: calc(var(--i, 0) * 120ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+
+
+.small.us{color:var(--kw);font-weight:600}
+</style></head>
+<body>
+<div id="stage">
+<section id="cover">
+<h1 style="margin-top:24px">An agent that <span class="kw">designs</span> grippers</h1>
+<div class="main"><img src="assets/cover_g036.png" alt="Best GET-style finger pair from parametric search: one single finger facing two opposing arms" class="fig" style="width:1400px;height:790px;object-fit:contain;margin:0 auto"></div>
+</section>
+<section id="ingenuity">
+<h2>Great gripper geometry comes from <span class="kw">human insight</span></h2>
+<div class="main"><div class="steps"><div class="step done"><h3>Fin-Ray</h3><p>bends around the object</p></div>
+<div class="step done"><h3>2-against-1</h3><p>three contacts resist twist</p></div>
+<div class="step done"><h3>V-groove, nail</h3><p>wedge in, scoop up</p></div></div>
+<p class="body" style="text-align:center;margin-top:110px;color:#6B6B6B">Can an agent find such geometry <span class="kw">by itself</span>?</p></div>
+</section>
+<section id="goal">
+<h2>One gripper, <span class="kw">three</span> jobs</h2>
+<div class="main"><div class="steps"><div class="step on"><h3>2 mm parts</h3><p>pick up tiny screws and pins</p></div>
+<div class="step on"><h3>A knife</h3><p>hold it by the handle</p></div>
+<div class="step on"><h3>Large torque</h3><p>keep the tool from twisting</p></div></div>
+<p class="body" style="text-align:center;margin-top:110px;color:#6B6B6B">One actuator, 3D-printed fingers</p></div>
+</section>
+<section id="loop">
+<h2>Design by <span class="kw">search</span></h2>
+<div class="main"><div class="flow"><p class="box io">CAD proposal</p><p class="arrow">&#8594;</p><p class="box wm">Simulator</p><p class="arrow">&#8594;</p><p class="box wm" style="background:#A3242A">Frozen tests</p><p class="arrow">&#8594;</p><p class="box io">failures</p></div>
+<p class="body" style="text-align:center;margin-top:110px;color:#6B6B6B">verifier + world model, as in game search: but here both can be wrong</p></div>
+</section>
+<section id="div-param" class="divider">
+<h2>First try:<br>tune a GET-style shape</h2>
+</section>
+<section id="param">
+<h2>867 designs, <span class="kw">zero</span> small-part grasps</h2>
+<div class="main"><div class="split"><svg viewBox="0 0 1080 464" style="width:1080px"><text x="410" y="45.5" font-size="28" text-anchor="end" fill="#1A1A1A">completed</text><rect x="430" y="0" width="453" height="70" fill="#6B6B6B" rx="4"/><text x="897" y="45.5" font-size="28" fill="#1A1A1A">2,320</text><text x="410" y="161.5" font-size="28" text-anchor="end" fill="#1A1A1A">no two-sided contact</text><rect x="430" y="116" width="510" height="70" fill="#A3242A" rx="4"/><text x="954" y="161.5" font-size="28" fill="#1A1A1A">2,613</text><text x="410" y="277.5" font-size="28" text-anchor="end" fill="#1A1A1A">contact too deep (invalid)</text><rect x="430" y="232" width="225" height="70" fill="#C9C9C9" rx="4"/><text x="669" y="277.5" font-size="28" fill="#1A1A1A">1,152</text><text x="410" y="393.5" font-size="28" text-anchor="end" fill="#1A1A1A">initial overlap (invalid)</text><rect x="430" y="348" width="171" height="70" fill="#C9C9C9" rx="4"/><text x="615" y="393.5" font-size="28" fill="#1A1A1A">874</text></svg><div class="tldr"><p class="t">TLDR:</p><p><b>0 / 3,484</b> grasps of 2 mm parts.<br><br><b>29%</b> of runs were invalid sims, not bad designs.</p></div></div></div>
+</section>
+<section id="slot">
+<h2>2 mm parts <span class="kw">slip through</span> the slot</h2>
+<div class="main"><div class="row" style="justify-content:center;gap:120px">
+<div class="center"><svg viewBox="0 0 450 750" style="height:620px"><polygon fill="#9AA6B2" stroke="#1A1A1A" stroke-width="1" points="58.8,295.5 146.1,295.5 146.2,295.5 149.4,295.5 149.4,284.4 149.4,271.4 149.4,57.6 70.0,57.6 69.8,57.6 58.8,57.6 58.8,271.4 58.8,291.6 58.8,295.5"/><polygon fill="#9AA6B2" stroke="#1A1A1A" stroke-width="1" points="300.6,295.5 387.8,295.5 387.9,295.5 391.2,295.5 391.2,284.4 391.2,271.4 391.2,57.6 311.7,57.6 311.4,57.6 300.6,57.6 300.6,271.4 300.6,291.6 300.6,295.5"/><polygon fill="#D9A441" stroke="#1A1A1A" stroke-width="1" points="58.8,315.2 62.8,315.2 149.4,315.2 149.4,314.7 149.4,295.5 62.8,295.5 58.8,295.5 58.8,295.9 58.8,315.2"/><polygon fill="#D9A441" stroke="#1A1A1A" stroke-width="1" points="300.6,315.2 304.5,315.2 391.2,315.2 391.2,314.7 391.2,295.5 304.5,295.5 300.6,295.5 300.6,295.9 300.6,315.2"/><polygon fill="#5F7387" stroke="#1A1A1A" stroke-width="1" points="159.8,692.4 176.4,692.4 290.2,692.4 290.2,477.8 290.2,466.5 290.2,458.1 290.2,454.5 285.3,454.5 159.8,454.5 159.8,465.8 159.8,680.2 159.8,692.4"/><polygon fill="#D9A441" stroke="#1A1A1A" stroke-width="1" points="159.8,454.5 165.8,454.5 290.2,454.5 290.2,435.3 290.2,434.8 165.8,434.8 159.8,434.8 159.8,454.1 159.8,454.5"/><rect fill="#A3242A" x="210.0" y="360.0" width="30.0" height="30.0"/><line stroke="#1A1A1A" stroke-width="2" x1="150.0" y1="32.999999999999986" x2="300.0" y2="32.999999999999986"/><text x="225.0" y="22.999999999999986" font-size="24" text-anchor="middle" fill="#1A1A1A">10 mm slot</text><line stroke="#1A1A1A" stroke-width="2" x1="159.0" y1="717.0" x2="291.0" y2="717.0"/><text x="225.0" y="745.0" font-size="24" text-anchor="middle" fill="#1A1A1A">8.8 mm finger</text></svg><p class="small">open</p></div>
+<div class="center"><svg viewBox="0 0 450 750" style="height:620px"><polygon fill="#9AA6B2" stroke="#1A1A1A" stroke-width="1" points="58.8,377.9 146.1,377.9 146.2,377.9 149.4,377.9 149.4,366.8 149.4,353.7 149.4,139.9 70.0,139.9 69.8,139.9 58.8,139.9 58.8,353.7 58.8,373.9 58.8,377.9"/><polygon fill="#9AA6B2" stroke="#1A1A1A" stroke-width="1" points="300.6,377.9 387.8,377.9 387.9,377.9 391.2,377.9 391.2,366.8 391.2,353.7 391.2,139.9 311.7,139.9 311.4,139.9 300.6,139.9 300.6,353.7 300.6,373.9 300.6,377.9"/><polygon fill="#D9A441" stroke="#1A1A1A" stroke-width="1" points="58.8,397.5 62.8,397.5 149.4,397.5 149.4,397.0 149.4,377.9 62.8,377.9 58.8,377.9 58.8,378.3 58.8,397.5"/><polygon fill="#D9A441" stroke="#1A1A1A" stroke-width="1" points="300.6,397.5 304.5,397.5 391.2,397.5 391.2,397.0 391.2,377.9 304.5,377.9 300.6,377.9 300.6,378.3 300.6,397.5"/><polygon fill="#5F7387" stroke="#1A1A1A" stroke-width="1" points="159.8,610.1 176.4,610.1 290.2,610.1 290.2,395.4 290.2,384.1 290.2,375.8 290.2,372.1 285.3,372.1 159.8,372.1 159.8,383.4 159.8,597.9 159.8,610.1"/><polygon fill="#D9A441" stroke="#1A1A1A" stroke-width="1" points="159.8,372.1 165.8,372.1 290.2,372.1 290.2,353.0 290.2,352.5 165.8,352.5 159.8,352.5 159.8,371.7 159.8,372.1"/><rect fill="#A3242A" x="210.0" y="322.65" width="30.0" height="30.0"/><line stroke="#1A1A1A" stroke-width="2" x1="150.0" y1="115.34999999999997" x2="300.0" y2="115.34999999999997"/><text x="225.0" y="105.34999999999997" font-size="24" text-anchor="middle" fill="#1A1A1A">10 mm slot</text><line stroke="#1A1A1A" stroke-width="2" x1="159.0" y1="634.6500000000001" x2="291.0" y2="634.6500000000001"/><text x="225.0" y="662.6500000000001" font-size="24" text-anchor="middle" fill="#1A1A1A">8.8 mm finger</text></svg><p class="small">closed: the finger enters the slot</p></div></div></div>
+</section>
+<section id="slot-why">
+<h2>No parameter can <span class="kw">close</span> the slot</h2>
+<div class="main"><div class="tldr" style="flex:0;font-size:44px;line-height:1.7">
+<p>The arm spacing is <b>tied</b> to the tip width.</p><p>Every one of 867 designs has the slot.</p><p>It is a <b>structural</b> failure, so tuning cannot fix it.</p></div></div>
+</section>
+<section id="torque">
+<h2>Torque hits a <span class="kw">friction ceiling</span></h2>
+<div class="main"><div class="split"><svg viewBox="0 0 1140 640" style="width:1100px"><line x1="110" y1="560" x2="1100" y2="560" stroke="#1A1A1A" stroke-width="2"/><text x="96" y="569.0" font-size="24" text-anchor="end" fill="#6B6B6B">0</text><text x="96" y="309.0" font-size="24" text-anchor="end" fill="#6B6B6B">0.5</text><text x="96" y="49.0" font-size="24" text-anchor="end" fill="#6B6B6B">1</text><line x1="110" y1="40.0" x2="1100" y2="40.0" stroke="#C9C9C9" stroke-dasharray="8 8" stroke-width="2"/><text x="1100" y="28.0" font-size="22" text-anchor="end" fill="#6B6B6B">test limit 1 N·m</text><text x="30" y="300" font-size="24" fill="#6B6B6B" transform="rotate(-90 30 300)" text-anchor="middle">held torque (N·m)</text><rect x="170" y="320" width="92" height="240" fill="#9AA6B2"/><text x="216.0" y="590" font-size="22" text-anchor="middle" fill="#6B6B6B">axis A</text><rect x="288" y="386" width="92" height="174" fill="#9AA6B2"/><text x="334.0" y="590" font-size="22" text-anchor="middle" fill="#6B6B6B">axis B</text><rect x="406" y="501" width="92" height="59" fill="#A3242A"/><text x="452.0" y="590" font-size="22" text-anchor="middle" fill="#6B6B6B">roll</text><line x1="390" y1="456" x2="514" y2="456" stroke="#1A1A1A" stroke-width="3"/><text x="520" y="464" font-size="22" fill="#1A1A1A">μFr</text><text x="335" y="630" font-size="28" text-anchor="middle" fill="#1A1A1A">Ø20 mm handle</text><rect x="640" y="40" width="92" height="520" fill="#9AA6B2"/><text x="686.0" y="590" font-size="22" text-anchor="middle" fill="#6B6B6B">axis A</text><rect x="758" y="387" width="92" height="173" fill="#9AA6B2"/><text x="804.0" y="590" font-size="22" text-anchor="middle" fill="#6B6B6B">axis B</text><rect x="876" y="426" width="92" height="134" fill="#A3242A"/><text x="922.0" y="590" font-size="22" text-anchor="middle" fill="#6B6B6B">roll</text><line x1="860" y1="378" x2="984" y2="378" stroke="#1A1A1A" stroke-width="3"/><text x="990" y="386" font-size="22" fill="#1A1A1A">μFr</text><text x="805" y="630" font-size="28" text-anchor="middle" fill="#1A1A1A">Ø35 mm handle</text></svg><div class="tldr"><p class="t">TLDR:</p><p>Rolling a round handle is held only by friction: <b>T ≤ μ F r</b>.<br><br>At 20 N per jaw that is <b>0.2–0.35 N·m</b>, far below 1.</p></div></div></div>
+</section>
+<section id="div-geo" class="divider">
+<h2>Fix it with<br>geometry</h2>
+</section>
+<section id="fix-slot">
+<h2>Close the slot <span class="kw">only at the tip</span></h2>
+<div class="main"><div class="row" style="justify-content:center;gap:120px">
+<div class="center"><svg viewBox="0 0 450 750" style="height:620px"><polygon fill="#9AA6B2" stroke="#1A1A1A" stroke-width="1" points="58.8,340.5 146.1,340.5 146.2,340.5 149.4,340.5 149.4,329.4 149.4,316.4 149.4,102.6 70.0,102.6 69.8,102.6 58.8,102.6 58.8,316.4 58.8,336.6 58.8,340.5"/><polygon fill="#9AA6B2" stroke="#1A1A1A" stroke-width="1" points="300.6,340.5 387.8,340.5 387.9,340.5 391.2,340.5 391.2,329.4 391.2,316.4 391.2,102.6 311.7,102.6 311.4,102.6 300.6,102.6 300.6,316.4 300.6,336.6 300.6,340.5"/><polygon fill="#D9A441" stroke="#1A1A1A" stroke-width="1" points="58.8,360.2 62.8,360.2 149.4,360.2 149.4,359.7 149.4,340.5 62.8,340.5 58.8,340.5 58.8,340.9 58.8,360.2"/><polygon fill="#D9A441" stroke="#1A1A1A" stroke-width="1" points="300.6,360.2 304.5,360.2 391.2,360.2 391.2,359.7 391.2,340.5 304.5,340.5 300.6,340.5 300.6,340.9 300.6,360.2"/><polygon fill="#5F7387" stroke="#1A1A1A" stroke-width="1" points="159.8,647.4 176.4,647.4 290.2,647.4 290.2,432.8 290.2,421.5 290.2,413.1 290.2,409.5 285.3,409.5 159.8,409.5 159.8,420.8 159.8,635.2 159.8,647.4"/><polygon fill="#D9A441" stroke="#1A1A1A" stroke-width="1" points="159.8,409.5 165.8,409.5 290.2,409.5 290.2,390.3 290.2,389.8 165.8,389.8 159.8,389.8 159.8,409.1 159.8,409.5"/><rect fill="#A3242A" x="210.0" y="360.0" width="30.0" height="30.0"/></svg><p class="small">now: nothing opposes the part</p></div>
+<div class="center"><svg viewBox="0 0 450 750" style="height:620px"><polygon fill="#9AA6B2" stroke="#1A1A1A" stroke-width="1" points="58.8,340.5 146.1,340.5 146.2,340.5 149.4,340.5 149.4,329.4 149.4,316.4 149.4,102.6 70.0,102.6 69.8,102.6 58.8,102.6 58.8,316.4 58.8,336.6 58.8,340.5"/><polygon fill="#9AA6B2" stroke="#1A1A1A" stroke-width="1" points="300.6,340.5 387.8,340.5 387.9,340.5 391.2,340.5 391.2,329.4 391.2,316.4 391.2,102.6 311.7,102.6 311.4,102.6 300.6,102.6 300.6,316.4 300.6,336.6 300.6,340.5"/><polygon fill="#D9A441" stroke="#1A1A1A" stroke-width="1" points="58.8,360.2 62.8,360.2 149.4,360.2 149.4,359.7 149.4,340.5 62.8,340.5 58.8,340.5 58.8,340.9 58.8,360.2"/><polygon fill="#D9A441" stroke="#1A1A1A" stroke-width="1" points="300.6,360.2 304.5,360.2 391.2,360.2 391.2,359.7 391.2,340.5 304.5,340.5 300.6,340.5 300.6,340.9 300.6,360.2"/><polygon fill="#5F7387" stroke="#1A1A1A" stroke-width="1" points="159.8,647.4 176.4,647.4 290.2,647.4 290.2,432.8 290.2,421.5 290.2,413.1 290.2,409.5 285.3,409.5 159.8,409.5 159.8,420.8 159.8,635.2 159.8,647.4"/><polygon fill="#D9A441" stroke="#1A1A1A" stroke-width="1" points="159.8,409.5 165.8,409.5 290.2,409.5 290.2,390.3 290.2,389.8 165.8,389.8 159.8,389.8 159.8,409.1 159.8,409.5"/><polygon fill="#D9A441" stroke="#A3242A" stroke-width="5" points="58.5,360.0 391.5,360.0 391.5,340.5 58.5,340.5"/><rect fill="#A3242A" x="210.0" y="360.0" width="30.0" height="30.0"/></svg><p class="small us">proposed: a tip pad pinches it</p></div></div>
+<p class="small" style="text-align:center;margin-top:24px">concept, not yet simulated; root keeps 2-against-1 for handles</p></div>
+</section>
+<section id="fix-torque">
+<h2>Beat friction with <span class="kw">shape</span></h2>
+<div class="main center"><svg viewBox="0 0 1200 420" style="width:1500px"><defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#A3242A"/></marker></defs><g><rect x="20" y="70" width="300" height="34" fill="#9AA6B2"/><rect x="20" y="276" width="300" height="34" fill="#9AA6B2"/><circle cx="170" cy="190" r="86" fill="#5F7387"/><line x1="170" y1="24" x2="170" y2="100" stroke="#A3242A" stroke-width="6" marker-end="url(#a)"/><line x1="170" y1="356" x2="170" y2="280" stroke="#A3242A" stroke-width="6" marker-end="url(#a)"/><text x="170" y="400" font-size="30" text-anchor="middle" fill="#1A1A1A">flat: N = F</text></g><g transform="translate(420,0)"><polygon fill="#9AA6B2" points="170,18 75,183 49,168 144,3"/><line x1="35" y1="112" x2="94" y2="146" stroke="#A3242A" stroke-width="6" marker-end="url(#a)"/><polygon fill="#9AA6B2" points="170,18 265,183 291,168 196,3"/><line x1="305" y1="112" x2="246" y2="146" stroke="#A3242A" stroke-width="6" marker-end="url(#a)"/><circle cx="170" cy="190" r="86" fill="#5F7387"/><rect x="20" y="276" width="300" height="34" fill="#9AA6B2"/><line x1="170" y1="356" x2="170" y2="280" stroke="#A3242A" stroke-width="6" marker-end="url(#a)"/><text x="170" y="400" font-size="30" text-anchor="middle" fill="#1A1A1A">V-groove: ΣN = F / sin α</text></g><g transform="translate(840,0)"><rect x="20" y="70" width="300" height="118" fill="#9AA6B2"/><rect x="20" y="192" width="300" height="118" fill="#9AA6B2"/><rect x="70" y="140" width="200" height="100" rx="44" fill="#5F7387" stroke="#FFFFFF" stroke-width="6"/><path d="M 120 120 A 70 70 0 0 1 230 130" fill="none" stroke="#A3242A" stroke-width="6" marker-end="url(#a)"/><text x="170" y="400" font-size="30" text-anchor="middle" fill="#1A1A1A">pocket: shape stops roll</text></g></svg>
+<p class="small" style="margin-top:24px">a 30° groove doubles the normal force; a flat knife handle cannot roll in a matching pocket</p></div>
+</section>
+<section id="div-agent" class="divider">
+<h2>Let an agent<br>hunt the failures</h2>
+</section>
+<section id="agent0">
+<h2>How: <span class="kw">three</span> steps</h2>
+<div class="main"><p class="body" style="text-align:center;font-size:44px;margin-bottom:120px"><span class="kw">29%</span> of failures were the simulator</p><div class="steps"><div class="step on"><h3>1. Triage</h3><p>bad sim, motor limit, or bad design?</p></div><div class="step "><h3>2. Hunt</h3><p>search poses and objects for the next failure</p></div><div class="step "><h3>3. Redesign</h3><p>change structure, predict what improves</p></div></div></div>
+</section>
+<section id="agent1">
+<h2>How: <span class="kw">three</span> steps</h2>
+<div class="main"><p class="body" style="text-align:center;font-size:44px;margin-bottom:120px">the slot was found by <span class="kw">looking at a section</span></p><div class="steps"><div class="step done"><h3>1. Triage</h3><p>bad sim, motor limit, or bad design?</p></div><div class="step on"><h3>2. Hunt</h3><p>search poses and objects for the next failure</p></div><div class="step "><h3>3. Redesign</h3><p>change structure, predict what improves</p></div></div></div>
+</section>
+<section id="agent2">
+<h2>How: <span class="kw">three</span> steps</h2>
+<div class="main"><p class="body" style="text-align:center;font-size:44px;margin-bottom:120px">every change must name the failure it fixes</p><div class="steps"><div class="step done"><h3>1. Triage</h3><p>bad sim, motor limit, or bad design?</p></div><div class="step done"><h3>2. Hunt</h3><p>search poses and objects for the next failure</p></div><div class="step on"><h3>3. Redesign</h3><p>change structure, predict what improves</p></div></div></div>
+</section>
+<section id="takeaways">
+<h2>Takeaways</h2>
+<div class="main"><div class="tldr" style="flex:0;font-size:44px;line-height:1.7">
+<p>Parameter search <b>cannot</b> escape a bad structure.</p>
+<p>Small parts and torque need <b>different</b> geometry along the finger.</p>
+<p>Torque on round handles is <b>friction-limited</b>; shape can beat it.</p>
+<p>Failures must be <b>triaged</b> before they drive design.</p></div></div>
+</section>
+<section id="next">
+<h2>Next: <span class="kw">zoned</span> fingers</h2>
+<div class="main"><div class="steps"><div class="step done"><h3>Triage tool</h3><p>sort every failed run</p></div>
+<div class="step on"><h3>Knife-handle tests</h3><p>task-relevant torque axes</p></div>
+<div class="step"><h3>Agent redesign</h3><p>tip pad, V-groove, pocket</p></div></div></div>
+</section>
+<section id="backup-limits">
+<h2>Backup: <span class="kw">limits</span> of these numbers</h2>
+<div class="main"><div class="tldr" style="flex:0;font-size:32px;line-height:1.7">
+<p>Rigid MuJoCo screening in free space: no tabletop pickup, no structural FEM, no hardware.</p>
+<p>μ = 0.5, 20 N per jaw, 0.05 N·m/s ramps. Ceilings are rigid-contact estimates.</p>
+<p>The F12 protocol (rigid 0.55, mirrored 0.40, paired 0.35) uses a different scorer: not comparable.</p>
+<p>Tip pad, V-groove and pocket are concepts, not results.</p></div></div>
+</section>
+</div>
+<div id="nav"><button id="prev" aria-label="Previous slide">&#8592;</button><span id="count"></span><button id="next" aria-label="Next slide">&#8594;</button></div>
+<script>
+const S=[...document.querySelectorAll('#stage > section')];let i=0;
+function fit(){const st=document.getElementById('stage');const s=Math.min(innerWidth/1920,(innerHeight-40)/1080);st.style.transform='scale('+s+') translate(-50%,-50%)';st.style.marginTop='-20px';}
+function show(n){i=Math.max(0,Math.min(S.length-1,n));S.forEach((s,j)=>s.classList.toggle('on',j===i));document.getElementById('count').textContent=(i+1)+' / '+S.length;try{history.replaceState(null,'','#'+(i+1))}catch(e){}}
+addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' '].includes(e.key))show(i+1);if(['ArrowLeft','PageUp'].includes(e.key))show(i-1);});
+document.getElementById('prev').onclick=()=>show(i-1);document.getElementById('next').onclick=()=>show(i+1);
+let x0=null;addEventListener('touchstart',e=>x0=e.touches[0].clientX);addEventListener('touchend',e=>{if(x0===null)return;const d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>40)show(i+(d<0?1:-1));x0=null;});
+addEventListener('resize',fit);fit();show((parseInt(location.hash.slice(1))||1)-1);
+</script>
+</body></html>
