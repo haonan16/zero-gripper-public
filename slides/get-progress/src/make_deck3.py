@@ -192,7 +192,7 @@ S('backup-limits', """<h2>Backup: <span class="kw">limits</span></h2>
 <div class="main"><div class="tldr" style="flex:0;font-size:32px;line-height:1.7">
 <p>MuJoCo, free space, μ = 0.5, torque ramp 0.05 N·m/s. No tabletop, no hardware.</p>
 <p>Videos replay the recorded test cases; numbers match the saved results.</p>
-<p>Earlier, longer deck: <a href="v1.html">v1</a>.</p></div></div>""")
+<p>Earlier, longer deck: <a href="v1.html">v1</a>. Sim check: <a href="check.html">check</a>.</p></div></div>""")
 
 CSS = open(HERE / 'ref_css.txt').read()
 html = f'''<!doctype html>

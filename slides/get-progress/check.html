@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sim Check Results</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap">
+<style>
+html, body { margin:0; height:100%; background:#FFFFFF; overflow:hidden; }
+#stage { position:absolute; left:50%; top:50%; width:1920px; height:1080px; transform-origin:0 0; }
+#stage > section { position:absolute; inset:0; width:1920px; height:1080px; display:none; overflow:hidden; }
+#stage > section.on { display:flex; flex-direction:column; }
+.arrow { font-size:48px; color:#CFCBC0; }
+#nav { position:fixed; bottom:10px; left:50%; transform:translateX(-50%); color:#6B6B6B; font:14px Inter, Arial, sans-serif; user-select:none; }
+#nav button { background:none; border:1px solid #DADADA; color:#1A1A1A; border-radius:6px; padding:4px 12px; margin:0 6px; cursor:pointer; }
+/* Talk style: white page, one idea per slide, title top-left with a dark-red keyword, chart + TLDR on result slides.
+   One family (Inter), three sizes: 52 title / 32 body / 24 caption. */
+:root {
+  --ink: #1A1A1A;
+  --muted: #6B6B6B;
+  --faint: #C9C9C9;
+  --line: #DADADA;
+  --kw: #A3242A;
+  --accent: #C8551B;
+}
+section {
+  padding: 72px 112px;
+  background: #FFFFFF;
+  color: var(--ink);
+  font-family: 'Inter', Arial, sans-serif;
+  font-size: 32px;
+  line-height: 1.35;
+  box-sizing: border-box;
+}
+h1, h2, h3 { font-family: 'Inter', Arial, sans-serif; margin: 0; font-weight: 600; letter-spacing: -0.5px; }
+h1 { font-size: 72px; line-height: 1.1; }
+h2 { font-size: 52px; line-height: 1.15; }
+h3 { font-size: 32px; }
+p { margin: 0; }
+.kw { color: var(--kw); }
+.small { font-size: 24px; color: var(--muted); }
+.body { font-size: 32px; color: var(--ink); }
+
+/* section divider: one phrase, centred */
+section:not(.divider) { display: flex; flex-direction: column; }
+.main { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+section.divider { display: flex; align-items: center; justify-content: center; }
+section.divider h2 { font-size: 72px; color: var(--kw); text-align: center; }
+
+/* media */
+.vid { display: block; border-radius: 8px; }
+.fig { display: block; }
+.vidrow { display: flex; margin-top: 12px; }
+.vidrow p { flex: 1; font-size: 24px; color: var(--muted); text-align: center; }
+.vidrow p.us { color: var(--kw); font-weight: 600; }
+.center { display: flex; flex-direction: column; align-items: center; }
+
+/* chart + TLDR */
+.split { display: flex; gap: 56px; align-items: center; }
+.tldr { flex: 1; font-size: 36px; line-height: 1.45; }
+.tldr .t { color: var(--kw); font-weight: 600; }
+.tldr b { color: var(--kw); font-weight: 600; }
+
+/* box diagrams */
+.flow { display: flex; align-items: center; justify-content: center; gap: 28px; }
+.box { border-radius: 14px; padding: 26px 34px; font-size: 32px; font-weight: 600; text-align: center; }
+.box.wm { background: #E8875A; color: #FFFFFF; }
+.box.io { color: var(--ink); font-weight: 400; padding: 0; }
+.arrow { font-size: 40px; color: var(--muted); }
+.steps { display: flex; gap: 48px; justify-content: center; }
+.step { width: 520px; border-top: 6px solid var(--faint); padding-top: 22px; color: var(--faint); }
+.step h3 { color: inherit; }
+.step p { font-size: 28px; margin-top: 10px; color: inherit; }
+.step.on { border-color: var(--kw); color: var(--ink); }
+.step.on h3 { color: var(--kw); }
+.step.done { border-color: var(--ink); color: var(--muted); }
+
+/* numbers */
+.num { font-size: 52px; font-weight: 600; line-height: 1; color: var(--ink); }
+.num.bad { color: var(--accent); }
+.num.good { color: var(--kw); }
+
+/* cards (backup slides) */
+.row { display: flex; gap: 48px; }
+.col { display: flex; flex-direction: column; gap: 20px; }
+
+/* results tables */
+table.res { border-collapse: collapse; font-size: 24px; color: var(--ink); width: 100%; }
+table.res th { font-weight: 600; color: var(--muted); text-align: right; padding: 10px 16px; border-bottom: 2px solid var(--ink); }
+table.res th:first-child, table.res td:first-child { text-align: left; }
+table.res td { text-align: right; padding: 12px 16px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+table.res tr.ours td { color: var(--kw); font-weight: 600; }
+table.res .grp { text-align: center; border-bottom: 1px solid var(--line); }
+table.res b { font-weight: 600; }
+
+.rise { animation: rise 500ms ease-out both; animation-delay: calc(var(--i, 0) * 120ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+
+
+.small.us{color:var(--kw);font-weight:600}
+</style></head>
+<body>
+<div id="stage">
+<section id="chk-knife">
+<h2>At 40 N, stiffer contact <span class="kw">doubles</span> the held torque</h2>
+<div class="main"><div class="split"><svg viewBox="0 0 1120 560" style="width:1100px"><line x1="110" y1="470" x2="1100" y2="470" stroke="#1A1A1A" stroke-width="2"/><text x="96" y="479" font-size="24" text-anchor="end" fill="#6B6B6B">0</text><text x="96" y="264" font-size="24" text-anchor="end" fill="#6B6B6B">0.25</text><text x="96" y="49" font-size="24" text-anchor="end" fill="#6B6B6B">0.5</text><text x="30" y="260" font-size="24" fill="#6B6B6B" transform="rotate(-90 30 260)" text-anchor="middle">held torque, cutting axis (N·m)</text><rect x="190" y="298" width="110" height="172" fill="#C9C9C9"/><text x="245" y="286" font-size="26" text-anchor="middle" fill="#1A1A1A">0.20</text><text x="245" y="500" font-size="20" text-anchor="middle" fill="#6B6B6B">soft (old)</text><rect x="320" y="229" width="110" height="241" fill="#A3242A"/><text x="375" y="217" font-size="26" text-anchor="middle" fill="#1A1A1A">0.28</text><text x="375" y="500" font-size="20" text-anchor="middle" fill="#6B6B6B">stiff</text><rect x="450" y="264" width="110" height="206" fill="#5F7387"/><text x="505" y="252" font-size="26" text-anchor="middle" fill="#1A1A1A">0.24</text><text x="505" y="500" font-size="20" text-anchor="middle" fill="#6B6B6B">SuperDex</text><text x="375" y="545" font-size="30" text-anchor="middle" fill="#1A1A1A">20 N per jaw</text><rect x="670" y="272" width="110" height="198" fill="#C9C9C9"/><text x="725" y="260" font-size="26" text-anchor="middle" fill="#1A1A1A">0.23</text><text x="725" y="500" font-size="20" text-anchor="middle" fill="#6B6B6B">soft (old)</text><rect x="800" y="100" width="110" height="370" fill="#A3242A"/><text x="855" y="88" font-size="26" text-anchor="middle" fill="#1A1A1A">0.43</text><text x="855" y="500" font-size="20" text-anchor="middle" fill="#6B6B6B">stiff</text><rect x="930" y="74" width="110" height="396" fill="#5F7387"/><text x="985" y="62" font-size="26" text-anchor="middle" fill="#1A1A1A">0.46</text><text x="985" y="500" font-size="20" text-anchor="middle" fill="#6B6B6B">SuperDex</text><text x="855" y="545" font-size="30" text-anchor="middle" fill="#1A1A1A">40 N per jaw</text></svg><div class="tldr"><p class="t">TLDR:</p><p>The slow twist was the <b>soft contact</b> setting.<br><br>Two engines now agree: 0.43–0.46 N·m at 40 N.</p><p class="small">SuperDex knife runs: 14–18% of solver steps stopped early, so they count as support only.</p></div></div></div>
+</section>
+<section id="chk-friction">
+<h2>Now it slips: <span class="kw">friction</span> sets the limit</h2>
+<div class="main"><p class="body" style="text-align:center;font-size:52px;margin-top:40px">T ≈ μ · 2F · r</p>
+<div style="display:flex;justify-content:center;gap:140px;margin-top:60px">
+<div style="text-align:center"><div style="font-size:100px;font-weight:600">11–14 mm</div><div style="font-size:30px;color:#6B6B6B">r today</div></div>
+<div style="text-align:center"><div style="font-size:100px;font-weight:600;color:#A3242A">25 mm</div><div style="font-size:30px;color:#6B6B6B">r needed for 1 N·m at 40 N</div></div></div>
+<p class="body" style="text-align:center;margin-top:60px">So: make the contact <b style="color:#A3242A">wider</b></p></div>
+</section>
+<section id="chk-small">
+<h2>2 mm, two fingers: MuJoCo <span class="kw">fails</span>, SuperDex holds</h2>
+<div class="main"><div style="display:flex;justify-content:center;gap:140px;margin-top:28px"><div style="text-align:center"><div style="font-size:56px;font-weight:600;color:#1A1A1A">> 1 mm</div><div style="font-size:26px;color:#6B6B6B">MuJoCo sinking, even with stiff contact</div></div><div style="text-align:center"><div style="font-size:56px;font-weight:600;color:#A3242A">held</div><div style="font-size:26px;color:#6B6B6B">SuperDex</div></div><div style="text-align:center"><div style="font-size:56px;font-weight:600;color:#1A1A1A">1.25 mm</div><div style="font-size:26px;color:#6B6B6B">jaw gap on the 2 mm part</div></div></div>
+<p class="body" style="text-align:center;margin-top:90px">The 872 failures are a <b style="color:#A3242A">MuJoCo</b> problem, not the design.<br>Use SuperDex for 2 mm tests.</p></div>
+</section>
+<section id="grid">
+<h2>Nine designs: <span class="kw">tip</span> × root span</h2>
+<div class="main"><img src="assets/grid_front.png" alt="Three by three grid of finger designs: columns slot, bridge at tip, arms converge; rows root span 20, 35, 50 mm" style="height:880px;display:block;margin:-20px auto 0"></div>
+</section>
+<section id="grid-q">
+<h2>Before running: <span class="kw">check</span> the geometry</h2>
+<div class="main"><div class="tldr" style="flex:0;font-size:40px;line-height:1.8">
+<p>9 designs × (2 mm in SuperDex + knife 20/40 N, stiff contact)</p>
+<p>Prediction at 40 N (T ≈ μF(r<sub>finger</sub> + span/2)): span 20 → <b>0.30</b>, 35 → <b>0.45</b>, 50 → <b>0.60</b> N·m.</p>
+<p>So span alone will not reach 1 N·m: the single finger must widen too.</p>
+<p>Prediction: slot fails 2 mm; bridge and converge hold it.</p></div></div>
+</section>
+</div>
+<div id="nav"><button id="prev" aria-label="Previous slide">&#8592;</button><span id="count"></span><button id="next" aria-label="Next slide">&#8594;</button></div>
+<script>
+const S=[...document.querySelectorAll('#stage > section')];let i=0;
+function fit(){const st=document.getElementById('stage');const s=Math.min(innerWidth/1920,(innerHeight-40)/1080);st.style.transform='scale('+s+') translate(-50%,-50%)';st.style.marginTop='-20px';}
+function show(n){i=Math.max(0,Math.min(S.length-1,n));S.forEach((s,j)=>{s.classList.toggle('on',j===i);s.querySelectorAll('video').forEach(v=>{if(j===i){v.currentTime=0;v.play().catch(()=>{})}else v.pause()})});document.getElementById('count').textContent=(i+1)+' / '+S.length;try{history.replaceState(null,'','#'+(i+1))}catch(e){}}
+addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' '].includes(e.key))show(i+1);if(['ArrowLeft','PageUp'].includes(e.key))show(i-1);});
+document.getElementById('prev').onclick=()=>show(i-1);document.getElementById('next').onclick=()=>show(i+1);
+let x0=null;addEventListener('touchstart',e=>x0=e.touches[0].clientX);addEventListener('touchend',e=>{if(x0===null)return;const d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>40)show(i+(d<0?1:-1));x0=null;});
+addEventListener('resize',fit);fit();show((parseInt(location.hash.slice(1))||1)-1);
+</script>
+</body></html>
