@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Next Steps Plan</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap">
+<style>
+html, body { margin:0; height:100%; background:#FFFFFF; overflow:hidden; }
+#stage { position:absolute; left:50%; top:50%; width:1920px; height:1080px; transform-origin:0 0; }
+#stage > section { position:absolute; inset:0; width:1920px; height:1080px; display:none; overflow:hidden; }
+#stage > section.on { display:flex; flex-direction:column; }
+.arrow { font-size:48px; color:#CFCBC0; }
+#nav { position:fixed; bottom:10px; left:50%; transform:translateX(-50%); color:#6B6B6B; font:14px Inter, Arial, sans-serif; user-select:none; }
+#nav button { background:none; border:1px solid #DADADA; color:#1A1A1A; border-radius:6px; padding:4px 12px; margin:0 6px; cursor:pointer; }
+/* Talk style: white page, one idea per slide, title top-left with a dark-red keyword, chart + TLDR on result slides.
+   One family (Inter), three sizes: 52 title / 32 body / 24 caption. */
+:root {
+  --ink: #1A1A1A;
+  --muted: #6B6B6B;
+  --faint: #C9C9C9;
+  --line: #DADADA;
+  --kw: #A3242A;
+  --accent: #C8551B;
+}
+section {
+  padding: 72px 112px;
+  background: #FFFFFF;
+  color: var(--ink);
+  font-family: 'Inter', Arial, sans-serif;
+  font-size: 32px;
+  line-height: 1.35;
+  box-sizing: border-box;
+}
+h1, h2, h3 { font-family: 'Inter', Arial, sans-serif; margin: 0; font-weight: 600; letter-spacing: -0.5px; }
+h1 { font-size: 72px; line-height: 1.1; }
+h2 { font-size: 52px; line-height: 1.15; }
+h3 { font-size: 32px; }
+p { margin: 0; }
+.kw { color: var(--kw); }
+.small { font-size: 24px; color: var(--muted); }
+.body { font-size: 32px; color: var(--ink); }
+
+/* section divider: one phrase, centred */
+section:not(.divider) { display: flex; flex-direction: column; }
+.main { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+section.divider { display: flex; align-items: center; justify-content: center; }
+section.divider h2 { font-size: 72px; color: var(--kw); text-align: center; }
+
+/* media */
+.vid { display: block; border-radius: 8px; }
+.fig { display: block; }
+.vidrow { display: flex; margin-top: 12px; }
+.vidrow p { flex: 1; font-size: 24px; color: var(--muted); text-align: center; }
+.vidrow p.us { color: var(--kw); font-weight: 600; }
+.center { display: flex; flex-direction: column; align-items: center; }
+
+/* chart + TLDR */
+.split { display: flex; gap: 56px; align-items: center; }
+.tldr { flex: 1; font-size: 36px; line-height: 1.45; }
+.tldr .t { color: var(--kw); font-weight: 600; }
+.tldr b { color: var(--kw); font-weight: 600; }
+
+/* box diagrams */
+.flow { display: flex; align-items: center; justify-content: center; gap: 28px; }
+.box { border-radius: 14px; padding: 26px 34px; font-size: 32px; font-weight: 600; text-align: center; }
+.box.wm { background: #E8875A; color: #FFFFFF; }
+.box.io { color: var(--ink); font-weight: 400; padding: 0; }
+.arrow { font-size: 40px; color: var(--muted); }
+.steps { display: flex; gap: 48px; justify-content: center; }
+.step { width: 520px; border-top: 6px solid var(--faint); padding-top: 22px; color: var(--faint); }
+.step h3 { color: inherit; }
+.step p { font-size: 28px; margin-top: 10px; color: inherit; }
+.step.on { border-color: var(--kw); color: var(--ink); }
+.step.on h3 { color: var(--kw); }
+.step.done { border-color: var(--ink); color: var(--muted); }
+
+/* numbers */
+.num { font-size: 52px; font-weight: 600; line-height: 1; color: var(--ink); }
+.num.bad { color: var(--accent); }
+.num.good { color: var(--kw); }
+
+/* cards (backup slides) */
+.row { display: flex; gap: 48px; }
+.col { display: flex; flex-direction: column; gap: 20px; }
+
+/* results tables */
+table.res { border-collapse: collapse; font-size: 24px; color: var(--ink); width: 100%; }
+table.res th { font-weight: 600; color: var(--muted); text-align: right; padding: 10px 16px; border-bottom: 2px solid var(--ink); }
+table.res th:first-child, table.res td:first-child { text-align: left; }
+table.res td { text-align: right; padding: 12px 16px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+table.res tr.ours td { color: var(--kw); font-weight: 600; }
+table.res .grp { text-align: center; border-bottom: 1px solid var(--line); }
+table.res b { font-weight: 600; }
+
+.rise { animation: rise 500ms ease-out both; animation-delay: calc(var(--i, 0) * 120ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+
+
+.small.us{color:var(--kw);font-weight:600}
+</style></head>
+<body>
+<div id="stage">
+<section id="plan-cover">
+<h1 style="margin-top:24px">Next: make the test <span class="kw">trustworthy</span>, then fix the shape</h1>
+<div class="main"><div class="steps"><div class="step on"><h3>1. Check the sim</h3><p>no design change</p></div>
+<div class="step"><h3>2. Close the gap</h3><p>one geometry change</p></div></div></div>
+</section>
+<section id="plan-1a">
+<h2>1A. Is the <span class="kw">sinking</span> real?</h2>
+<div class="main"><video src="assets/small_2f.mp4" muted loop playsinline preload="auto" aria-label="Two flat fingers closing on a 2 mm box in simulation: the pads pass into the box" style="width:1200px;display:block;margin:0 auto;border:1px solid #E6E6E6"></video>
+<p class="body" style="text-align:center;margin-top:24px">Rerun with stiffer contact + a second engine. Pass: jaw gap <b style="color:#A3242A">≥ 1.8 mm</b> on a 2 mm box.</p></div>
+</section>
+<section id="plan-1b">
+<h2>1B. Why does the knife <span class="kw">turn</span>?</h2>
+<div class="main"><video src="assets/knife_cmp.mp4" muted loop playsinline preload="auto" aria-label="Knife handle at 20 N and 40 N per jaw rotating slowly under torque" style="width:1200px;display:block;margin:0 auto;border:1px solid #E6E6E6"></video>
+<div class="steps" style="margin-top:24px"><div class="step"><h3>Stops with stiff contact</h3><p>sim was too soft: numbers underrate us</p></div>
+<div class="step on"><h3>Still turns</h3><p>contact strip too narrow: widen it or add a pocket</p></div></div></div>
+</section>
+<section id="plan-2">
+<h2>2. Make the finger <span class="kw">wider</span> than the gap</h2>
+<div class="main"><div class="row" style="justify-content:center;gap:120px">
+<div class="center"><svg viewBox="0 0 450 750" style="height:620px"><polygon fill="#9AA6B2" stroke="#1A1A1A" stroke-width="1" points="58.8,377.9 146.1,377.9 146.2,377.9 149.4,377.9 149.4,366.8 149.4,353.7 149.4,139.9 70.0,139.9 69.8,139.9 58.8,139.9 58.8,353.7 58.8,373.9 58.8,377.9"/><polygon fill="#9AA6B2" stroke="#1A1A1A" stroke-width="1" points="300.6,377.9 387.8,377.9 387.9,377.9 391.2,377.9 391.2,366.8 391.2,353.7 391.2,139.9 311.7,139.9 311.4,139.9 300.6,139.9 300.6,353.7 300.6,373.9 300.6,377.9"/><polygon fill="#D9A441" stroke="#1A1A1A" stroke-width="1" points="58.8,397.5 62.8,397.5 149.4,397.5 149.4,397.0 149.4,377.9 62.8,377.9 58.8,377.9 58.8,378.3 58.8,397.5"/><polygon fill="#D9A441" stroke="#1A1A1A" stroke-width="1" points="300.6,397.5 304.5,397.5 391.2,397.5 391.2,397.0 391.2,377.9 304.5,377.9 300.6,377.9 300.6,378.3 300.6,397.5"/><polygon fill="#5F7387" stroke="#1A1A1A" stroke-width="1" points="159.8,610.1 176.4,610.1 290.2,610.1 290.2,395.4 290.2,384.1 290.2,375.8 290.2,372.1 285.3,372.1 159.8,372.1 159.8,383.4 159.8,597.9 159.8,610.1"/><polygon fill="#D9A441" stroke="#1A1A1A" stroke-width="1" points="159.8,372.1 165.8,372.1 290.2,372.1 290.2,353.0 290.2,352.5 165.8,352.5 159.8,352.5 159.8,371.7 159.8,372.1"/><rect fill="#A3242A" x="210.0" y="322.65" width="30.0" height="30.0"/><line stroke="#1A1A1A" stroke-width="2" x1="150.0" y1="115.34999999999997" x2="300.0" y2="115.34999999999997"/><text x="225.0" y="105.34999999999997" font-size="24" text-anchor="middle" fill="#1A1A1A">10 mm slot</text><line stroke="#1A1A1A" stroke-width="2" x1="159.0" y1="634.6500000000001" x2="291.0" y2="634.6500000000001"/><text x="225.0" y="662.6500000000001" font-size="24" text-anchor="middle" fill="#1A1A1A">8.8 mm finger</text></svg><p class="small">now: 8.8 mm finger, 10 mm gap</p></div></div>
+<p class="body" style="text-align:center;margin-top:40px">Untie the arm spacing from the tip width, rerun 2 mm. Output: <b style="color:#A3242A">before / after</b> video.</p></div>
+</section>
+<section id="plan-q">
+<h2>Two <span class="kw">questions</span></h2>
+<div class="main"><div class="tldr" style="flex:0;font-size:44px;line-height:1.8">
+<p>1. Do step 2 now, or after step 1 results?</p>
+<p>2. Real pad material and thickness? (TPU 95A, silicone, rubber on PLA…)</p></div></div>
+</section>
+</div>
+<div id="nav"><button id="prev" aria-label="Previous slide">&#8592;</button><span id="count"></span><button id="next" aria-label="Next slide">&#8594;</button></div>
+<script>
+const S=[...document.querySelectorAll('#stage > section')];let i=0;
+function fit(){const st=document.getElementById('stage');const s=Math.min(innerWidth/1920,(innerHeight-40)/1080);st.style.transform='scale('+s+') translate(-50%,-50%)';st.style.marginTop='-20px';}
+function show(n){i=Math.max(0,Math.min(S.length-1,n));S.forEach((s,j)=>{s.classList.toggle('on',j===i);s.querySelectorAll('video').forEach(v=>{if(j===i){v.currentTime=0;v.play().catch(()=>{})}else v.pause()})});document.getElementById('count').textContent=(i+1)+' / '+S.length;try{history.replaceState(null,'','#'+(i+1))}catch(e){}}
+addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' '].includes(e.key))show(i+1);if(['ArrowLeft','PageUp'].includes(e.key))show(i-1);});
+document.getElementById('prev').onclick=()=>show(i-1);document.getElementById('next').onclick=()=>show(i+1);
+let x0=null;addEventListener('touchstart',e=>x0=e.touches[0].clientX);addEventListener('touchend',e=>{if(x0===null)return;const d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>40)show(i+(d<0?1:-1));x0=null;});
+addEventListener('resize',fit);fit();show((parseInt(location.hash.slice(1))||1)-1);
+</script>
+</body></html>
