@@ -81,8 +81,9 @@ def cradle_svg():
           + handle(cx, 200, 0, 52, 190) + f'<text x="{cx}" y="430" font-size="28" text-anchor="middle" fill="{INK}">cradle: wedged on four lines</text></g>')
     return '<svg viewBox="0 0 1000 450" style="width:1400px">' + flat + cr + '</svg>'
 
-S('cover', """<h1 style="margin-top:24px">One gripper for a <span class="kw">knife</span> and a 2 mm part</h1>
-<div class="main"><img src="assets/cover.png" alt="Three grippers holding a knife handle under torque in simulation: parallel jaw, 2-against-1, and ours with a bridge tip and cradle" class="fig" style="width:1700px;margin:30px auto 0"><p class="small" style="text-align:center;margin-top:24px">Simulation results, December 9, 2026</p></div>""")
+S('cover', f'''<h1 style="margin-top:24px">One gripper for a <span class="kw">knife</span> and a 2 mm part</h1>
+<div class="main">{VID('hero_turn.mp4', 'Rendered turntable of our gripper holding a knife by the handle: two ridges on each jaw sit above and below the handle, and a plate joins the two arms at the tip', 1000)}
+<p class="small" style="text-align:center;margin-top:10px">Rendering of the simulated design. December 9, 2026</p></div>''')
 
 S('goal', """<h2>Two jobs that <span class="kw">pull</span> the shape apart</h2>
 <div class="main"><div class="steps"><div class="step on"><h3>A 2 mm part</h3><p>needs a tip that closes fully</p></div>
@@ -103,21 +104,30 @@ S('ours-3d', f'''<h2>The gripper: a <span class="kw">cradle</span> at the root, 
 <p style="display:flex;gap:16px"><button class="vb on" data-mode="knife">Knife</button><button class="vb" data-mode="small">2 mm part</button></p>
 <p class="small" style="margin-top:18px">Drag to turn. Red = the two parts we added.</p></div></div></div>''')
 
+def LESS(*items, w=1920):
+    return f'<div style="display:flex;width:{w}px;margin:6px auto 0">' + ''.join(f'<div style="flex:1;padding:0 14px;text-align:center"><p style="font-weight:600;font-size:28px;color:{KW if u else INK}">{n}</p><p style="font-size:24px;color:{MUTED};margin-top:6px;line-height:1.3">{t}</p></div>' for n, t, u in items) + '</div>'
+
+STEPS = (('1. Parallel jaw', 'Flat pads only rub. The knife turns.', 0), ('2. Two against one', 'Two arms resist the turn. The finger passes between them.', 0),
+         ('3. Arms wider apart', 'Helps a little, then stops helping.', 0), ('4. Add ridges', 'Ridges block the turn. The tip still drops a small part.', 0),
+         ('5. Add a bridge', 'Holds the knife and the small part.', 1))
 S('iteration', f'''<h2>Five steps. Each one fixes <span class="kw">one</span> failure</h2>
-<div class="main"><div style="display:flex;justify-content:space-between;align-items:flex-start">
-{step('parallel', '1. Parallel jaw', 'Flat pads only rub. The knife handle turns.')}
-{step('two_one', '2. Two against one', 'Two arms resist the turn. But the finger passes between them.')}
-{step('wide', '3. Arms wider apart', 'Wider helps a little, then stops helping.')}
-{step('cradle', '4. Add ridges', 'Ridges block the turn. The pinched tip still drops a small part.')}
-{step('ours', '5. Add a bridge', 'Holds the knife and the small part.', True)}
-</div>
-<p class="small" style="text-align:center;margin-top:36px">Red = what changed in that step. Drag any of them to turn it.</p></div>''')
+<div class="main" style="margin:0 -112px">{VID('steps_turn.mp4', 'Rendered turntables of the five gripper versions holding a knife: parallel jaw, two arms against one finger, arms wider apart, ridges added at the root, bridge added at the tip', 1920).replace('border:1px solid #E6E6E6', 'border:0')}
+{LESS(*STEPS)}
+<p class="small" style="text-align:center;margin-top:26px">Red = what changed in that step.</p></div>''')
+
+S('steps-cut', f'''<h2>The same cutting test on <span class="kw">all five</span></h2>
+<div class="main" style="margin:0 -112px">{VID('steps_cut.mp4', 'Simulation of the five gripper versions holding a knife handle while the cutting torque ramps up: the first three let the handle swing out, the two with ridges hold it', 1920).replace('border:1px solid #E6E6E6', 'border:0')}
+{LESS(('1. Parallel jaw', 'lets go first', 0), ('2. Two against one', 'lets go', 0), ('3. Arms wider apart', 'lets go later', 0), ('4. Add ridges', 'holds', 1), ('5. Add a bridge', 'holds', 1))}</div>''')
 
 S('div-knife', '<h2>Job 1:<br>the knife</h2>', 'divider')
 
 S('video-cut', f'''<h2>Cutting: the others let go, ours <span class="kw">holds</span></h2>
 <div class="main">{VID('cmp_y_clean.mp4', 'Simulation, three grippers hold a knife handle while the cutting torque ramps up: the parallel jaw lets go first, then the 2-against-1 gripper, ours holds to the end of the test')}
 {CAP(('parallel jaw: lets go first', 0), ('2-against-1: lets go next', 0), ('ours: holds to the end', 1))}</div>''')
+
+S('side', f'''<h2>Seen along the handle: it <span class="kw">swings</span>, or it is wedged</h2>
+<div class="main">{VID('cmp_side.mp4', 'Simulation seen along the knife handle while the cutting torque ramps up: between flat pads the handle swings out of the parallel jaw and the 2-against-1 gripper; between the ridges of our gripper it stays in place', 1560)}
+{CAP(('parallel jaw: swings out', 0), ('2-against-1: swings out', 0), ('ours: wedged between ridges', 1))}</div>''')
 
 S('why-cut', f"""<h2>Why: flat pads let the handle <span class="kw">turn</span></h2>
 <div class="main"><div class="center">{cradle_svg()}</div>
@@ -137,11 +147,10 @@ S('small-fail', f'''<h2>2-against-1: the finger <span class="kw">slides past</sp
 <div class="main">{VID('small_2a1.mp4', 'Simulation, 2-against-1 gripper closing on a 2 mm box: the single finger enters the gap between the two arms without gripping the box', 1400)}
 <p class="body" style="text-align:center;margin-top:24px">The gap between the arms is wider than the finger.</p></div>''')
 
-S('small-ours', f'''<h2>A <span class="kw">bridge</span> closes the gap at the tip</h2>
-<div class="main"><div class="split" style="gap:70px">{V3('ours', 900, 800, 'data-allhi="1" data-big="1" data-mode="small"')}
-<div class="tldr" style="font-size:32px"><p>The single finger now closes on a <b>plate</b>, not on a gap.</p><br>
-<p>The part is held a little back from the tip, where both pads reach.</p><br>
-<p class="small">Drag to turn. The near finger is see-through; the black cube is the 2 mm part.</p></div></div></div>''')
+S('small-ours', f'''<h2>A <span class="kw">bridge</span> gives the finger something to close on</h2>
+<div class="main">{VID('close_cmp.mp4', 'Rendered drawing of two grippers closing on a 2 mm part, seen from above the tip: in the 2-against-1 gripper the single finger goes through the slot between the arms; in ours it stops on the bridge plate with the part between', 1400)}
+{CAP(('2-against-1: the finger goes through', 0), ('ours: stops on the bridge', 1), w=1400)}
+<p class="small" style="text-align:center;margin-top:14px">Drawing of the geometry, not a simulation. Yellow = the 2 mm part.</p></div>''')
 
 S('div-backup', '<h2>Backup:<br>the numbers</h2>', 'divider')
 
@@ -185,7 +194,7 @@ S('backup-limits', """<h2>Backup: <span class="kw">limits</span></h2>
 <p>2-against-1 is our own GET-inspired geometry, not the GET gripper itself.</p>
 <p>The narrow gripper's best grasp sits below its pad, on bare plastic. Not yet checked in the second engine.</p></div></div>""")
 
-ORDER = ['cover', 'ours-3d', 'iteration', 'div-knife', 'video-cut', 'why-cut', 'video-roll', 'div-small', 'small-fail', 'small-ours', 'next',
+ORDER = ['cover', 'ours-3d', 'iteration', 'steps-cut', 'div-knife', 'video-cut', 'side', 'why-cut', 'video-roll', 'div-small', 'small-fail', 'small-ours', 'next',
          'div-backup', 'table', 'roll', 'grasp-flip', 'grasp-opt', 'optim', 'nested', 'backup-limits']
 _by = {re.search(r'id="([^"]+)"', s).group(1): s for s in slides}
 slides = [_by[k] for k in ORDER]
