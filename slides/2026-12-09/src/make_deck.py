@@ -1,5 +1,5 @@
 """Deck for the December 8-9 results (same talk style as get-progress). python make_deck.py ../index.html"""
-import json, sys
+import json, re, sys
 from pathlib import Path
 
 HERE = Path(__file__).parent
@@ -58,11 +58,12 @@ MODELS = (HERE.parent / 'assets/models.json').read_text()
 def V3(model, w, h, extra=''):
     return f'<div class="v3" data-model="{model}" data-w="{w}" data-h="{h}" {extra} style="width:{w}px;height:{h}px;cursor:grab;touch-action:none"></div>'
 
-def step(model, name, small, cut, roll, lesson, bad=(), us=False):
-    row = lambda k, v, b: f'<div style="display:flex;justify-content:space-between;border-top:1px solid #DADADA;padding:6px 4px"><span style="color:{MUTED}">{k}</span><span style="font-weight:600;color:{KW if b else INK}">{v}</span></div>'
-    return (f'<div style="width:316px;font-size:24px">{V3(model, 316, 350)}<p style="font-weight:600;font-size:28px;color:{KW if us else INK};margin:4px 0 10px">{name}</p>'
-            + row('2 mm held', small, 0 in bad) + row('cutting', cut, 1 in bad) + row('roll', roll, 2 in bad)
-            + f'<p style="margin-top:14px;color:{INK};line-height:1.3">{lesson}</p></div>')
+def step(model, name, lesson, us=False):
+    return (f'<div style="width:316px">{V3(model, 316, 420)}<p style="font-weight:600;font-size:32px;color:{KW if us else INK};margin:8px 0 12px">{name}</p>'
+            f'<p style="font-size:26px;line-height:1.3">{lesson}</p></div>')
+
+def CAP(*items, w=1560):
+    return f'<div class="vidrow" style="width:{w}px;margin:14px auto 0">' + ''.join(f'<p class="{"us" if u else ""}" style="font-size:30px">{t}</p>' for t, u in items) + '</div>'
 
 def cradle_svg():
     """Side section (closing axis horizontal, finger length vertical): handle between flat pads, and in the cradle."""
@@ -104,23 +105,27 @@ S('ours-3d', f'''<h2>The gripper: a <span class="kw">cradle</span> at the root, 
 
 S('iteration', f'''<h2>Five steps. Each one fixes <span class="kw">one</span> failure</h2>
 <div class="main"><div style="display:flex;justify-content:space-between;align-items:flex-start">
-{step('parallel', '1. Parallel jaw', '4 / 4', '0.26', '0.60', 'Flat pads only rub. The handle turns.', (1,))}
-{step('two_one', '2. Two against one', '0 / 13', '0.44', '0.56', 'Two arms resist the turn. But the finger passes between them.', (0, 1))}
-{step('wide', '3. Arms wider apart', '0 / 4', '0.66', '0.54', 'Friction grows with width, then stalls below 1.', (0, 1))}
-{step('cradle', '4. Add ridges', '0 / 11', '≥ 1.0', '0.69', 'Ridges block the turn. The pinched tip drops the part when pushed.', (0,))}
-{step('ours', '5. Add a bridge', '5 / 5', '≥ 2.0', '0.74', 'Both jobs in one gripper. Roll is still short of 1.', (2,), True)}
+{step('parallel', '1. Parallel jaw', 'Flat pads only rub. The knife handle turns.')}
+{step('two_one', '2. Two against one', 'Two arms resist the turn. But the finger passes between them.')}
+{step('wide', '3. Arms wider apart', 'Wider helps a little, then stops helping.')}
+{step('cradle', '4. Add ridges', 'Ridges block the turn. The pinched tip still drops a small part.')}
+{step('ours', '5. Add a bridge', 'Holds the knife and the small part.', True)}
 </div>
-<p class="small" style="text-align:center;margin-top:26px">Torques in N·m at 40 N per jaw. Red part = what changed in that step. Cutting test limit: 1.0 at step 4, 2.0 at step 5. Step 4's 2 mm count is for its tip without the ridges.</p></div>''')
+<p class="small" style="text-align:center;margin-top:36px">Red = what changed in that step. Drag any of them to turn it.</p></div>''')
 
 S('div-knife', '<h2>Job 1:<br>the knife</h2>', 'divider')
 
-S('video-cut', f"""<h2>Cutting torque: ours holds <span class="kw">2 N·m</span></h2>
-<div class="main">{VID('cmp_y.mp4', 'Simulation, three grippers hold a knife handle while the cutting torque ramps up: the parallel jaw lets go at 0.26 newton metres, the 2-against-1 gripper at 0.44, ours reaches the 2 newton metre test limit with 2.5 degrees of twist')}
-{NUMS(('0.26', 'parallel jaw', INK), ('0.44', '2-against-1', INK), ('≥ 2.0 N·m', 'ours (test limit)', KW))}</div>""")
+S('video-cut', f'''<h2>Cutting: the others let go, ours <span class="kw">holds</span></h2>
+<div class="main">{VID('cmp_y_clean.mp4', 'Simulation, three grippers hold a knife handle while the cutting torque ramps up: the parallel jaw lets go first, then the 2-against-1 gripper, ours holds to the end of the test')}
+{CAP(('parallel jaw: lets go first', 0), ('2-against-1: lets go next', 0), ('ours: holds to the end', 1))}</div>''')
 
 S('why-cut', f"""<h2>Why: flat pads let the handle <span class="kw">turn</span></h2>
 <div class="main"><div class="center">{cradle_svg()}</div>
 <p class="body" style="text-align:center;margin-top:30px">Ridges 52 mm apart <b style="color:#A3242A">block</b> the turn. Flat pads only rub.</p></div>""")
+
+S('video-roll', f'''<h2>Roll: all three slip, ours <span class="kw">last</span></h2>
+<div class="main">{VID('cmp_x_clean.mp4', 'Simulation, three grippers hold a knife handle while a torque about the handle axis ramps up: all three let the handle roll, ours last')}
+{CAP(('parallel jaw', 0), ('2-against-1', 0), ('ours: slips last, still slips', 1))}</div>''')
 
 S('roll', f"""<h2>Roll torque is still <span class="kw">short</span></h2>
 <div class="main"><div class="split">{bars([('parallel jaw', .60, RIGID), ('2-against-1', .56, RIGID), ('ours', .74, KW)], 1.1, 'held roll torque (N·m)', target=1.0)}
@@ -128,14 +133,17 @@ S('roll', f"""<h2>Roll torque is still <span class="kw">short</span></h2>
 
 S('div-small', '<h2>Job 2:<br>a 2 mm part</h2>', 'divider')
 
-S('small-fail', f"""<h2>2-against-1: the finger <span class="kw">slides past</span></h2>
+S('small-fail', f'''<h2>2-against-1: the finger <span class="kw">slides past</span></h2>
 <div class="main">{VID('small_2a1.mp4', 'Simulation, 2-against-1 gripper closing on a 2 mm box: the single finger enters the gap between the two arms without gripping the box', 1400)}
-{NUMS(('0 / 13', 'held, at any place on the tip', KW), ('10 mm', 'gap between the arms', INK), ('8.8 mm', 'finger width', INK))}</div>""")
+<p class="body" style="text-align:center;margin-top:24px">The gap between the arms is wider than the finger.</p></div>''')
 
-S('small-ours', f"""<h2>A <span class="kw">bridge</span> closes the gap at the tip</h2>
-<div class="main">{NUMS(('0 / 4', '2 mm from the tip', KW), ('3 / 5', '4 mm from the tip', INK), ('5 / 5', '6 mm from the tip', KW))}
-<p class="body" style="text-align:center;margin-top:90px">Same gripper. Only <b style="color:#A3242A">where</b> it grasps changed.</p>
-<p class="small" style="text-align:center;margin-top:40px">Held = stays in place under a 0.5 N push in four directions. The tip pad ends 3 mm before the tip.</p></div>""")
+S('small-ours', f'''<h2>A <span class="kw">bridge</span> closes the gap at the tip</h2>
+<div class="main"><div class="split" style="gap:70px">{V3('ours', 900, 800, 'data-allhi="1" data-big="1" data-mode="small"')}
+<div class="tldr" style="font-size:32px"><p>The single finger now closes on a <b>plate</b>, not on a gap.</p><br>
+<p>The part is held a little back from the tip, where both pads reach.</p><br>
+<p class="small">Drag to turn. The near finger is see-through; the black cube is the 2 mm part.</p></div></div></div>''')
+
+S('div-backup', '<h2>Backup:<br>the numbers</h2>', 'divider')
 
 S('div-grasp', '<h2>The grasp is part<br>of the design</h2>', 'divider')
 
@@ -165,7 +173,7 @@ S('nested', f'''<h2>Design and grasp searched <span class="kw">together</span></
 
 S('next', """<h2>Next: <span class="kw">print</span> it</h2>
 <div class="main"><div class="steps"><div class="step done"><h3>Simulation</h3><p>both jobs, one gripper</p></div>
-<div class="step on"><h3>Roll torque</h3><p>more force, more friction,<br>or grip the narrow edges</p></div>
+<div class="step on"><h3>Roll</h3><p>more force, more friction,<br>or grip the narrow edges</p></div>
 <div class="step"><h3>Hardware</h3><p>print, measure friction,<br>repeat the two tests</p></div></div></div>""")
 
 S('backup-limits', """<h2>Backup: <span class="kw">limits</span></h2>
@@ -177,8 +185,12 @@ S('backup-limits', """<h2>Backup: <span class="kw">limits</span></h2>
 <p>2-against-1 is our own GET-inspired geometry, not the GET gripper itself.</p>
 <p>The narrow gripper's best grasp sits below its pad, on bare plastic. Not yet checked in the second engine.</p></div></div>""")
 
+ORDER = ['cover', 'ours-3d', 'iteration', 'div-knife', 'video-cut', 'why-cut', 'video-roll', 'div-small', 'small-fail', 'small-ours', 'next',
+         'div-backup', 'table', 'roll', 'grasp-flip', 'grasp-opt', 'optim', 'nested', 'backup-limits']
+_by = {re.search(r'id="([^"]+)"', s).group(1): s for s in slides}
+slides = [_by[k] for k in ORDER]
 CSS = open(HERE / 'ref_css.txt').read() + '\n.vb{font:600 26px Inter,Arial,sans-serif;padding:10px 26px;border:2px solid #DADADA;border-radius:10px;background:#fff;color:#1A1A1A;cursor:pointer}.vb.on{border-color:#A3242A;color:#A3242A}'
-VIEW = '\n<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>\n<script>\nconst MODELS=__MODELS__;\nconst COL={single:0x5F7387,arms:0x9AA6B2,pad:0xD9A441,hi:0xA3242A,ridge:0x4A5560};\nfunction viewer(el){\n  const M=MODELS[el.dataset.model],W=+el.dataset.w,H=+el.dataset.h,big=!!el.dataset.big,allhi=!!el.dataset.allhi;\n  let r;try{r=new THREE.WebGLRenderer({antialias:true,alpha:true});}catch(e){el.textContent=\'3D view needs WebGL\';return;}\n  r.setPixelRatio(Math.min(devicePixelRatio||1,2));r.setSize(W,H);el.appendChild(r.domElement);\n  const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(28,W/H,10,2000);\n  cam.position.set(0,40,big?245:250);cam.lookAt(0,0,0);\n  scene.add(new THREE.HemisphereLight(0xffffff,0x8a8a8a,.95));\n  const dl=new THREE.DirectionalLight(0xffffff,.55);dl.position.set(120,220,260);scene.add(dl);\n  const turn=new THREE.Group(),fr=new THREE.Group();scene.add(turn);turn.add(fr);\n  fr.rotation.x=-Math.PI/2;fr.position.y=-M.L/2;            // finger z -> up\n  const jaws={\'-1\':new THREE.Group(),\'1\':new THREE.Group()};fr.add(jaws[\'-1\'],jaws[\'1\']);\n  const edge=new THREE.LineBasicMaterial({color:0x1A1A1A,transparent:true,opacity:.35});\n  function add(g,geo,color,hi,opacity){\n    geo=geo.toNonIndexed();geo.computeVertexNormals();\n    const m=new THREE.MeshStandardMaterial({color,roughness:.75,metalness:0,flatShading:true,polygonOffset:true,polygonOffsetFactor:hi?0:2,polygonOffsetUnits:hi?0:2,transparent:opacity<1,opacity,depthWrite:opacity>=1});\n    const mesh=new THREE.Mesh(geo,m);g.add(mesh);mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo,25),edge));return mesh;}\n  for(const p of M.parts){const geo=new THREE.BufferGeometry();geo.setAttribute(\'position\',new THREE.Float32BufferAttribute(p.v,3));geo.setIndex(p.f);\n    const role=(allhi&&p.role===\'ridge\')?\'hi\':p.role;add(jaws[p.side],geo,COL[role],role===\'hi\',1);}\n  // knife handle: 12 x 25 mm stadium, 100 mm long, across the fingers at the grasp height\n  const sh=new THREE.Shape(),rr=6,st=6.5;sh.moveTo(rr,-st);sh.lineTo(rr,st);sh.absarc(0,st,rr,0,Math.PI,false);sh.lineTo(-rr,-st);sh.absarc(0,-st,rr,Math.PI,2*Math.PI,false);\n  const hg=new THREE.ExtrudeGeometry(sh,{depth:100,bevelEnabled:false,curveSegments:10});\n  hg.applyMatrix4(new THREE.Matrix4().makeBasis(new THREE.Vector3(0,1,0),new THREE.Vector3(0,0,1),new THREE.Vector3(1,0,0)));\n  hg.translate(-50,0,M.grasp_z);\n  const handle=add(fr,hg,0x1A1A1A,true,.3);\n  const cube=add(fr,new THREE.BoxGeometry(2,2,2),0x1A1A1A,true,1);cube.position.set(0,0,M.L-6);cube.visible=false;\n  let gap=12,target=12,ry=.6,rx=.12,drag=null,idle=0,last=performance.now();\n  el.setMode=m=>{target=m===\'small\'?2:12;handle.visible=m!==\'small\';cube.visible=m===\'small\';};\n  const cv=r.domElement;\n  cv.addEventListener(\'pointerdown\',e=>{drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId);el.style.cursor=\'grabbing\';});\n  cv.addEventListener(\'pointermove\',e=>{if(!drag)return;ry+=(e.clientX-drag[0])*.01;rx=Math.max(-1.2,Math.min(1.2,rx+(e.clientY-drag[1])*.01));drag=[e.clientX,e.clientY];idle=2.5;});\n  const up=()=>{drag=null;el.style.cursor=\'grab\';};cv.addEventListener(\'pointerup\',up);cv.addEventListener(\'pointercancel\',up);\n  [\'touchstart\',\'touchend\'].forEach(t=>el.addEventListener(t,e=>e.stopPropagation()));\n  (function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;\n    if(!el.closest(\'section\').classList.contains(\'on\'))return;\n    if(!drag){idle-=dt;if(idle<=0)ry+=dt*.45;}\n    gap+=(target-gap)*Math.min(1,dt*6);jaws[\'-1\'].position.y=-gap/2;jaws[\'1\'].position.y=gap/2;\n    turn.rotation.set(rx,ry,0);r.render(scene,cam);})(last);\n}\ndocument.querySelectorAll(\'.v3\').forEach(viewer);\ndocument.querySelectorAll(\'.vb\').forEach(b=>b.onclick=()=>{const s=b.closest(\'section\');s.querySelectorAll(\'.vb\').forEach(x=>x.classList.toggle(\'on\',x===b));s.querySelectorAll(\'.v3\').forEach(v=>v.setMode&&v.setMode(b.dataset.mode));});\n</script>\n'.replace('__MODELS__', MODELS)
+VIEW = '\n<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>\n<script>\nconst MODELS=__MODELS__;\nconst COL={single:0x5F7387,arms:0x9AA6B2,pad:0xD9A441,hi:0xA3242A,ridge:0x4A5560};\nfunction viewer(el){\n  const M=MODELS[el.dataset.model],W=+el.dataset.w,H=+el.dataset.h,big=!!el.dataset.big,allhi=!!el.dataset.allhi;\n  let r;try{r=new THREE.WebGLRenderer({antialias:true,alpha:true});}catch(e){el.textContent=\'3D view needs WebGL\';return;}\n  r.setPixelRatio(Math.min(devicePixelRatio||1,2));r.setSize(W,H);el.appendChild(r.domElement);\n  const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(28,W/H,10,2000);\n  const tip=el.dataset.mode===\'small\';cam.position.set(0,tip?M.L/2:40,tip?205:(big?245:250));cam.lookAt(0,tip?M.L/2-32:0,0);\n  scene.add(new THREE.HemisphereLight(0xffffff,0x8a8a8a,.95));\n  const dl=new THREE.DirectionalLight(0xffffff,.55);dl.position.set(120,220,260);scene.add(dl);\n  const turn=new THREE.Group(),fr=new THREE.Group();scene.add(turn);turn.add(fr);\n  fr.rotation.x=-Math.PI/2;fr.position.y=-M.L/2;            // finger z -> up\n  const jaws={\'-1\':new THREE.Group(),\'1\':new THREE.Group()};fr.add(jaws[\'-1\'],jaws[\'1\']);\n  const edge=new THREE.LineBasicMaterial({color:0x1A1A1A,transparent:true,opacity:.35});\n  function add(g,geo,color,hi,opacity){\n    geo=geo.toNonIndexed();geo.computeVertexNormals();\n    const m=new THREE.MeshStandardMaterial({color,roughness:.75,metalness:0,flatShading:true,polygonOffset:true,polygonOffsetFactor:hi?0:2,polygonOffsetUnits:hi?0:2,transparent:opacity<1,opacity,depthWrite:opacity>=1});\n    const mesh=new THREE.Mesh(geo,m);g.add(mesh);mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo,25),edge));return mesh;}\n  for(const p of M.parts){const geo=new THREE.BufferGeometry();geo.setAttribute(\'position\',new THREE.Float32BufferAttribute(p.v,3));geo.setIndex(p.f);\n    const role=(allhi&&p.role===\'ridge\')?\'hi\':p.role;add(jaws[p.side],geo,COL[role],role===\'hi\',(tip&&p.side===-1)?.28:1);}\n  // knife handle: 12 x 25 mm stadium, 100 mm long, across the fingers at the grasp height\n  const sh=new THREE.Shape(),rr=6,st=6.5;sh.moveTo(rr,-st);sh.lineTo(rr,st);sh.absarc(0,st,rr,0,Math.PI,false);sh.lineTo(-rr,-st);sh.absarc(0,-st,rr,Math.PI,2*Math.PI,false);\n  const hg=new THREE.ExtrudeGeometry(sh,{depth:100,bevelEnabled:false,curveSegments:10});\n  hg.applyMatrix4(new THREE.Matrix4().makeBasis(new THREE.Vector3(0,1,0),new THREE.Vector3(0,0,1),new THREE.Vector3(1,0,0)));\n  hg.translate(-50,0,M.grasp_z);\n  const handle=add(fr,hg,0x1A1A1A,true,.3);\n  const cube=add(fr,new THREE.BoxGeometry(2,2,2),0x1A1A1A,true,1);cube.position.set(0,0,M.L-6);cube.visible=false;\n  let gap=12,target=12,ry=.6,rx=.12,drag=null,idle=0,last=performance.now();\n  el.setMode=m=>{target=m===\'small\'?2:12;handle.visible=m!==\'small\';cube.visible=m===\'small\';};\n  if(tip){ry=1.25;gap=target=2;el.setMode(\'small\');}\n  const cv=r.domElement;\n  cv.addEventListener(\'pointerdown\',e=>{drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId);el.style.cursor=\'grabbing\';});\n  cv.addEventListener(\'pointermove\',e=>{if(!drag)return;ry+=(e.clientX-drag[0])*.01;rx=Math.max(-1.2,Math.min(1.2,rx+(e.clientY-drag[1])*.01));drag=[e.clientX,e.clientY];idle=2.5;});\n  const up=()=>{drag=null;el.style.cursor=\'grab\';};cv.addEventListener(\'pointerup\',up);cv.addEventListener(\'pointercancel\',up);\n  [\'touchstart\',\'touchend\'].forEach(t=>el.addEventListener(t,e=>e.stopPropagation()));\n  (function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;\n    if(!el.closest(\'section\').classList.contains(\'on\'))return;\n    if(!drag){idle-=dt;if(idle<=0)ry+=dt*.45;}\n    gap+=(target-gap)*Math.min(1,dt*6);jaws[\'-1\'].position.y=-gap/2;jaws[\'1\'].position.y=gap/2;\n    turn.rotation.set(rx,ry,0);r.render(scene,cam);})(last);\n}\ndocument.querySelectorAll(\'.v3\').forEach(viewer);\ndocument.querySelectorAll(\'.vb\').forEach(b=>b.onclick=()=>{const s=b.closest(\'section\');s.querySelectorAll(\'.vb\').forEach(x=>x.classList.toggle(\'on\',x===b));s.querySelectorAll(\'.v3\').forEach(v=>v.setMode&&v.setMode(b.dataset.mode));});\n</script>\n'.replace('__MODELS__', MODELS)
 html = f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
