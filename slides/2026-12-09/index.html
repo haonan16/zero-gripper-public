@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Knife and 2 mm Part</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap">
+<style>
+html, body { margin:0; height:100%; background:#FFFFFF; overflow:hidden; }
+#stage { position:absolute; left:50%; top:50%; width:1920px; height:1080px; transform-origin:0 0; }
+#stage > section { position:absolute; inset:0; width:1920px; height:1080px; display:none; overflow:hidden; }
+#stage > section.on { display:flex; flex-direction:column; }
+.arrow { font-size:48px; color:#CFCBC0; }
+#nav { position:fixed; bottom:10px; left:50%; transform:translateX(-50%); color:#6B6B6B; font:14px Inter, Arial, sans-serif; user-select:none; }
+#nav button { background:none; border:1px solid #DADADA; color:#1A1A1A; border-radius:6px; padding:4px 12px; margin:0 6px; cursor:pointer; }
+/* Talk style: white page, one idea per slide, title top-left with a dark-red keyword, chart + TLDR on result slides.
+   One family (Inter), three sizes: 52 title / 32 body / 24 caption. */
+:root {
+  --ink: #1A1A1A;
+  --muted: #6B6B6B;
+  --faint: #C9C9C9;
+  --line: #DADADA;
+  --kw: #A3242A;
+  --accent: #C8551B;
+}
+section {
+  padding: 72px 112px;
+  background: #FFFFFF;
+  color: var(--ink);
+  font-family: 'Inter', Arial, sans-serif;
+  font-size: 32px;
+  line-height: 1.35;
+  box-sizing: border-box;
+}
+h1, h2, h3 { font-family: 'Inter', Arial, sans-serif; margin: 0; font-weight: 600; letter-spacing: -0.5px; }
+h1 { font-size: 72px; line-height: 1.1; }
+h2 { font-size: 52px; line-height: 1.15; }
+h3 { font-size: 32px; }
+p { margin: 0; }
+.kw { color: var(--kw); }
+.small { font-size: 24px; color: var(--muted); }
+.body { font-size: 32px; color: var(--ink); }
+
+/* section divider: one phrase, centred */
+section:not(.divider) { display: flex; flex-direction: column; }
+.main { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+section.divider { display: flex; align-items: center; justify-content: center; }
+section.divider h2 { font-size: 72px; color: var(--kw); text-align: center; }
+
+/* media */
+.vid { display: block; border-radius: 8px; }
+.fig { display: block; }
+.vidrow { display: flex; margin-top: 12px; }
+.vidrow p { flex: 1; font-size: 24px; color: var(--muted); text-align: center; }
+.vidrow p.us { color: var(--kw); font-weight: 600; }
+.center { display: flex; flex-direction: column; align-items: center; }
+
+/* chart + TLDR */
+.split { display: flex; gap: 56px; align-items: center; }
+.tldr { flex: 1; font-size: 36px; line-height: 1.45; }
+.tldr .t { color: var(--kw); font-weight: 600; }
+.tldr b { color: var(--kw); font-weight: 600; }
+
+/* box diagrams */
+.flow { display: flex; align-items: center; justify-content: center; gap: 28px; }
+.box { border-radius: 14px; padding: 26px 34px; font-size: 32px; font-weight: 600; text-align: center; }
+.box.wm { background: #E8875A; color: #FFFFFF; }
+.box.io { color: var(--ink); font-weight: 400; padding: 0; }
+.arrow { font-size: 40px; color: var(--muted); }
+.steps { display: flex; gap: 48px; justify-content: center; }
+.step { width: 520px; border-top: 6px solid var(--faint); padding-top: 22px; color: var(--faint); }
+.step h3 { color: inherit; }
+.step p { font-size: 28px; margin-top: 10px; color: inherit; }
+.step.on { border-color: var(--kw); color: var(--ink); }
+.step.on h3 { color: var(--kw); }
+.step.done { border-color: var(--ink); color: var(--muted); }
+
+/* numbers */
+.num { font-size: 52px; font-weight: 600; line-height: 1; color: var(--ink); }
+.num.bad { color: var(--accent); }
+.num.good { color: var(--kw); }
+
+/* cards (backup slides) */
+.row { display: flex; gap: 48px; }
+.col { display: flex; flex-direction: column; gap: 20px; }
+
+/* results tables */
+table.res { border-collapse: collapse; font-size: 24px; color: var(--ink); width: 100%; }
+table.res th { font-weight: 600; color: var(--muted); text-align: right; padding: 10px 16px; border-bottom: 2px solid var(--ink); }
+table.res th:first-child, table.res td:first-child { text-align: left; }
+table.res td { text-align: right; padding: 12px 16px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+table.res tr.ours td { color: var(--kw); font-weight: 600; }
+table.res .grp { text-align: center; border-bottom: 1px solid var(--line); }
+table.res b { font-weight: 600; }
+
+.rise { animation: rise 500ms ease-out both; animation-delay: calc(var(--i, 0) * 120ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+
+</style></head>
+<body>
+<div id="stage">
+<section id="cover">
+<h1 style="margin-top:24px">One gripper for a <span class="kw">knife</span> and a 2 mm part</h1>
+<div class="main"><img src="assets/cover.png" alt="Three grippers holding a knife handle under torque in simulation: parallel jaw, 2-against-1, and ours with a bridge tip and cradle" class="fig" style="width:1700px;margin:30px auto 0"><p class="small" style="text-align:center;margin-top:24px">Simulation results, December 9, 2026</p></div>
+</section>
+<section id="goal">
+<h2>Two jobs that <span class="kw">pull</span> the shape apart</h2>
+<div class="main"><div class="steps"><div class="step on"><h3>A 2 mm part</h3><p>needs a tip that closes fully</p></div>
+<div class="step on"><h3>A knife</h3><p>needs a wide, stiff hold at the root</p></div></div>
+<p class="body" style="text-align:center;margin-top:110px;color:#6B6B6B">Each earlier gripper does one of the two</p></div>
+</section>
+<section id="table">
+<h2>Earlier grippers do <span class="kw">one</span> job each</h2>
+<div class="main"><table style="border-collapse:collapse;margin:40px auto 0"><tr><th style="text-align:left;padding:14px 24px;font-weight:600;color:#6B6B6B;font-size:26px;width:620px"></th><th style="text-align:center;padding:14px 24px;font-weight:600;color:#6B6B6B;font-size:26px;width:330px">2 mm part held</th><th style="text-align:center;padding:14px 24px;font-weight:600;color:#6B6B6B;font-size:26px;width:400px">cutting torque (N·m)</th><th style="text-align:center;padding:14px 24px;font-weight:600;color:#6B6B6B;font-size:26px;width:360px">roll torque (N·m)</th></tr><tr><td style="text-align:left;padding:22px 24px;border-top:1px solid #DADADA;font-size:32px;font-weight:400;color:#1A1A1A">Parallel jaw</td><td style="text-align:center;padding:22px 24px;border-top:1px solid #DADADA;font-size:34px;font-weight:600;color:#1A1A1A">4 / 4</td><td style="text-align:center;padding:22px 24px;border-top:1px solid #DADADA;font-size:34px;font-weight:600;color:#A3242A">0.26</td><td style="text-align:center;padding:22px 24px;border-top:1px solid #DADADA;font-size:34px;font-weight:600;color:#1A1A1A">0.60</td></tr><tr><td style="text-align:left;padding:22px 24px;border-top:1px solid #DADADA;font-size:32px;font-weight:400;color:#1A1A1A">2-against-1 (GET-style)</td><td style="text-align:center;padding:22px 24px;border-top:1px solid #DADADA;font-size:34px;font-weight:600;color:#A3242A">0 / 13</td><td style="text-align:center;padding:22px 24px;border-top:1px solid #DADADA;font-size:34px;font-weight:600;color:#A3242A">0.44</td><td style="text-align:center;padding:22px 24px;border-top:1px solid #DADADA;font-size:34px;font-weight:600;color:#1A1A1A">0.56</td></tr><tr><td style="text-align:left;padding:22px 24px;border-top:1px solid #DADADA;font-size:32px;font-weight:600;color:#A3242A">Ours: bridge tip + cradle</td><td style="text-align:center;padding:22px 24px;border-top:1px solid #DADADA;font-size:34px;font-weight:600;color:#1A1A1A">5 / 5</td><td style="text-align:center;padding:22px 24px;border-top:1px solid #DADADA;font-size:34px;font-weight:600;color:#1A1A1A">≥ 2.0</td><td style="text-align:center;padding:22px 24px;border-top:1px solid #DADADA;font-size:34px;font-weight:600;color:#1A1A1A">0.74</td></tr></table>
+<p class="small" style="text-align:center;margin-top:44px">40 N per jaw, friction 0.5, each gripper at its own best grasp. 2.0 is the test limit. Target: 1 N·m.</p></div>
+</section>
+<section id="div-knife" class="divider">
+<h2>Job 1:<br>the knife</h2>
+</section>
+<section id="video-cut">
+<h2>Cutting torque: ours holds <span class="kw">2 N·m</span></h2>
+<div class="main"><video src="assets/cmp_y.mp4" muted loop playsinline preload="auto" aria-label="Simulation, three grippers hold a knife handle while the cutting torque ramps up: the parallel jaw lets go at 0.26 newton metres, the 2-against-1 gripper at 0.44, ours reaches the 2 newton metre test limit with 2.5 degrees of twist" style="width:1560px;display:block;margin:0 auto;border:1px solid #E6E6E6"></video>
+<div style="display:flex;justify-content:center;gap:140px;margin-top:28px"><div style="text-align:center"><div style="font-size:56px;font-weight:600;color:#1A1A1A">0.26</div><div style="font-size:26px;color:#6B6B6B">parallel jaw</div></div><div style="text-align:center"><div style="font-size:56px;font-weight:600;color:#1A1A1A">0.44</div><div style="font-size:26px;color:#6B6B6B">2-against-1</div></div><div style="text-align:center"><div style="font-size:56px;font-weight:600;color:#A3242A">≥ 2.0 N·m</div><div style="font-size:26px;color:#6B6B6B">ours (test limit)</div></div></div></div>
+</section>
+<section id="why-cut">
+<h2>Why: flat pads let the handle <span class="kw">turn</span></h2>
+<div class="main"><div class="center"><svg viewBox="0 0 1000 450" style="width:1400px"><g transform="translate(110,0)"><rect x="40" y="20" width="60" height="360" fill="#5F7387"/><rect x="100" y="60" width="10" height="300" fill="#D9A441"/><rect x="192" y="60" width="10" height="300" fill="#D9A441"/><rect x="202" y="20" width="60" height="360" fill="#9AA6B2"/><rect x="115" y="125.0" width="72" height="150" rx="36" fill="#A3242A" transform="rotate(9 151 200)"/><text x="151" y="430" font-size="28" text-anchor="middle" fill="#1A1A1A">flat pads: the handle turns</text></g><g><rect x="640" y="20" width="60" height="360" fill="#5F7387"/><rect x="820" y="20" width="60" height="360" fill="#9AA6B2"/><polygon fill="#1A1A1A" points="700,142 744,96 744,82 700,82"/><polygon fill="#1A1A1A" points="700,258 744,304 744,318 700,318"/><polygon fill="#1A1A1A" points="820,142 776,96 776,82 820,82"/><polygon fill="#1A1A1A" points="820,258 776,304 776,318 820,318"/><rect x="708" y="105.0" width="104" height="190" rx="52" fill="#A3242A" transform="rotate(0 760 200)"/><text x="760" y="430" font-size="28" text-anchor="middle" fill="#1A1A1A">cradle: wedged on four lines</text></g></svg></div>
+<p class="body" style="text-align:center;margin-top:30px">Ridges 52 mm apart <b style="color:#A3242A">block</b> the turn. Flat pads only rub.</p></div>
+</section>
+<section id="roll">
+<h2>Roll torque is still <span class="kw">short</span></h2>
+<div class="main"><div class="split"><svg viewBox="0 0 1020 560" style="width:1000px"><line x1="110" y1="470" x2="1000" y2="470" stroke="#1A1A1A" stroke-width="2"/><text x="30" y="255.0" font-size="24" fill="#6B6B6B" transform="rotate(-90 30 255.0)" text-anchor="middle">held roll torque (N·m)</text><line x1="110" y1="79.09090909090912" x2="1000" y2="79.09090909090912" stroke="#C9C9C9" stroke-dasharray="8 8" stroke-width="2"/><text x="1000" y="69.09090909090912" font-size="22" text-anchor="end" fill="#6B6B6B">target 1</text><rect x="150.0" y="235" width="217" height="235" fill="#9AA6B2"/><text x="258.33333333333337" y="223" font-size="26" text-anchor="middle" fill="#1A1A1A">0.60</text><text x="258.33333333333337" y="506" font-size="24" text-anchor="middle" fill="#1A1A1A">parallel jaw</text><rect x="426.6666666666667" y="251" width="217" height="219" fill="#9AA6B2"/><text x="535.0" y="239" font-size="26" text-anchor="middle" fill="#1A1A1A">0.56</text><text x="535.0" y="506" font-size="24" text-anchor="middle" fill="#1A1A1A">2-against-1</text><rect x="703.3333333333334" y="181" width="217" height="289" fill="#A3242A"/><text x="811.6666666666667" y="169" font-size="26" text-anchor="middle" fill="#1A1A1A">0.74</text><text x="811.6666666666667" y="506" font-size="24" text-anchor="middle" fill="#1A1A1A">ours</text></svg>
+<div class="tldr"><p class="t">TLDR:</p><p>Best of <b>155 designs</b>: 0.76 N·m.<br><br>The handle is only 12 × 25 mm. No shape in this family gets past it at 40 N.</p></div></div></div>
+</section>
+<section id="div-small" class="divider">
+<h2>Job 2:<br>a 2 mm part</h2>
+</section>
+<section id="small-fail">
+<h2>2-against-1: the finger <span class="kw">slides past</span></h2>
+<div class="main"><video src="assets/small_2a1.mp4" muted loop playsinline preload="auto" aria-label="Simulation, 2-against-1 gripper closing on a 2 mm box: the single finger enters the gap between the two arms without gripping the box" style="width:1400px;display:block;margin:0 auto;border:1px solid #E6E6E6"></video>
+<div style="display:flex;justify-content:center;gap:140px;margin-top:28px"><div style="text-align:center"><div style="font-size:56px;font-weight:600;color:#A3242A">0 / 13</div><div style="font-size:26px;color:#6B6B6B">held, at any place on the tip</div></div><div style="text-align:center"><div style="font-size:56px;font-weight:600;color:#1A1A1A">10 mm</div><div style="font-size:26px;color:#6B6B6B">gap between the arms</div></div><div style="text-align:center"><div style="font-size:56px;font-weight:600;color:#1A1A1A">8.8 mm</div><div style="font-size:26px;color:#6B6B6B">finger width</div></div></div></div>
+</section>
+<section id="small-ours">
+<h2>A <span class="kw">bridge</span> closes the gap at the tip</h2>
+<div class="main"><div style="display:flex;justify-content:center;gap:140px;margin-top:28px"><div style="text-align:center"><div style="font-size:56px;font-weight:600;color:#A3242A">0 / 4</div><div style="font-size:26px;color:#6B6B6B">2 mm from the tip</div></div><div style="text-align:center"><div style="font-size:56px;font-weight:600;color:#1A1A1A">3 / 5</div><div style="font-size:26px;color:#6B6B6B">4 mm from the tip</div></div><div style="text-align:center"><div style="font-size:56px;font-weight:600;color:#A3242A">5 / 5</div><div style="font-size:26px;color:#6B6B6B">6 mm from the tip</div></div></div>
+<p class="body" style="text-align:center;margin-top:90px">Same gripper. Only <b style="color:#A3242A">where</b> it grasps changed.</p>
+<p class="small" style="text-align:center;margin-top:40px">Held = stays in place under a 0.5 N push in four directions. The tip pad ends 3 mm before the tip.</p></div>
+</section>
+<section id="div-grasp" class="divider">
+<h2>The grasp is part<br>of the design</h2>
+</section>
+<section id="grasp-flip">
+<h2>One shared grasp gives the <span class="kw">wrong</span> ranking</h2>
+<div class="main"><div class="split"><svg viewBox="0 0 1070 560" style="width:1050px"><line x1="110" y1="470" x2="1050" y2="470" stroke="#1A1A1A" stroke-width="2"/><text x="30" y="255.0" font-size="24" fill="#6B6B6B" transform="rotate(-90 30 255.0)" text-anchor="middle">held torque, weaker axis (N·m)</text><rect x="150.0" y="317" width="160" height="153" fill="#9AA6B2"/><text x="230.0" y="305" font-size="26" text-anchor="middle" fill="#1A1A1A">0.32</text><text x="230.0" y="506" font-size="24" text-anchor="middle" fill="#1A1A1A">narrow, shared</text><rect x="370.0" y="179" width="160" height="291" fill="#9AA6B2"/><text x="450.0" y="167" font-size="26" text-anchor="middle" fill="#1A1A1A">0.61</text><text x="450.0" y="506" font-size="24" text-anchor="middle" fill="#1A1A1A">wide, shared</text><rect x="590.0" y="131" width="160" height="339" fill="#A3242A"/><text x="670.0" y="119" font-size="26" text-anchor="middle" fill="#1A1A1A">0.71</text><text x="670.0" y="506" font-size="24" text-anchor="middle" fill="#1A1A1A">narrow, own</text><rect x="810.0" y="179" width="160" height="291" fill="#A3242A"/><text x="890.0" y="167" font-size="26" text-anchor="middle" fill="#1A1A1A">0.61</text><text x="890.0" y="506" font-size="24" text-anchor="middle" fill="#1A1A1A">wide, own</text></svg>
+<div class="tldr"><p class="t">TLDR:</p><p>With one <b>shared</b> grasp the wide gripper wins 2 to 1.<br><br>With each gripper at its <b>own</b> best grasp the narrow one wins.</p></div></div></div>
+</section>
+<section id="grasp-opt">
+<h2>So every gripper gets its <span class="kw">own</span> grasp</h2>
+<div class="main"><div class="steps"><div class="step on"><h3>Search the grasp</h3><p>depth, offset, 3 angles<br>40 tries per gripper</p></div>
+<div class="step on"><h3>Shake it</h3><p>± 2 mm, ± 5°<br>8 perturbed grasps</p></div>
+<div class="step on"><h3>Then compare</h3><p>ours: 0.74 in 8 / 8<br>others: 0.24 to 0.44</p></div></div>
+<p class="small" style="text-align:center;margin-top:70px">Score = weaker of cutting and roll torque, N·m. Torque axes stay fixed in the knife.</p></div>
+</section>
+<section id="div-method" class="divider">
+<h2>Borrowed<br>optimizers</h2>
+</section>
+<section id="optim">
+<h2>Three optimizers, the <span class="kw">same</span> answer</h2>
+<div class="main"><div class="split"><svg viewBox="0 0 1020 560" style="width:1000px"><line x1="110" y1="470" x2="1000" y2="470" stroke="#1A1A1A" stroke-width="2"/><text x="30" y="255.0" font-size="24" fill="#6B6B6B" transform="rotate(-90 30 255.0)" text-anchor="middle">best score in 60 designs (N·m)</text><line x1="110" y1="79.09090909090912" x2="1000" y2="79.09090909090912" stroke="#C9C9C9" stroke-dasharray="8 8" stroke-width="2"/><text x="1000" y="69.09090909090912" font-size="22" text-anchor="end" fill="#6B6B6B">target 1</text><rect x="150.0" y="177" width="217" height="293" fill="#9AA6B2"/><text x="258.33333333333337" y="165" font-size="26" text-anchor="middle" fill="#1A1A1A">0.75</text><text x="258.33333333333337" y="506" font-size="24" text-anchor="middle" fill="#1A1A1A">trust-region BO</text><rect x="426.6666666666667" y="173" width="217" height="297" fill="#9AA6B2"/><text x="535.0" y="161" font-size="26" text-anchor="middle" fill="#1A1A1A">0.76</text><text x="535.0" y="506" font-size="24" text-anchor="middle" fill="#1A1A1A">policy gradient</text><rect x="703.3333333333334" y="181" width="217" height="289" fill="#9AA6B2"/><text x="811.6666666666667" y="169" font-size="26" text-anchor="middle" fill="#1A1A1A">0.74</text><text x="811.6666666666667" y="506" font-size="24" text-anchor="middle" fill="#1A1A1A">random</text></svg>
+<div class="tldr"><p class="t">TLDR:</p><p>The optimizer is <b>not</b> the limit.<br><br>The cradle and the bridge were <b>new parts</b>, not better numbers. That is the job for the agent.</p></div></div>
+<p class="small" style="text-align:center;margin-top:10px">Trust-region BO from the snake co-design code (35 of 60 designs so far). Policy gradient: what BodyGen reduces to without a controller.</p></div>
+</section>
+<section id="next">
+<h2>Next: <span class="kw">print</span> it</h2>
+<div class="main"><div class="steps"><div class="step done"><h3>Simulation</h3><p>both jobs, one gripper</p></div>
+<div class="step on"><h3>Roll torque</h3><p>more force, more friction,<br>or grip the narrow edges</p></div>
+<div class="step"><h3>Hardware</h3><p>print, measure friction,<br>repeat the two tests</p></div></div></div>
+</section>
+<section id="backup-limits">
+<h2>Backup: <span class="kw">limits</span></h2>
+<div class="main"><div class="tldr" style="flex:0;font-size:30px;line-height:1.6">
+<p>Simulation only, free space, no table, friction 0.5, 40 N per jaw. Nothing is printed.</p>
+<p>Knife: MuJoCo, stiff contact. A second engine agrees on the cradle (cutting 1.0 at a 1.0 limit, roll 0.77) with 1 to 2% stopped solver steps.</p>
+<p>2 mm part: second engine only; most runs have a few stopped solver steps (up to 52 of 1,400), so these counts are supporting evidence.</p>
+<p>The cradle is sized for a 12 × 25 mm handle. Other handles are not tested.</p>
+<p>2-against-1 is our own GET-inspired geometry, not the GET gripper itself.</p>
+<p>The narrow gripper's best grasp sits below its pad, on bare plastic. Not yet checked in the second engine.</p></div></div>
+</section>
+</div>
+<div id="nav"><button id="prev" aria-label="Previous slide">&#8592;</button><span id="count"></span><button id="next" aria-label="Next slide">&#8594;</button></div>
+<script>
+const S=[...document.querySelectorAll('#stage > section')];let i=0;
+function fit(){const st=document.getElementById('stage');const s=Math.min(innerWidth/1920,(innerHeight-40)/1080);st.style.transform='scale('+s+') translate(-50%,-50%)';st.style.marginTop='-20px';}
+function show(n){i=Math.max(0,Math.min(S.length-1,n));S.forEach((s,j)=>{s.classList.toggle('on',j===i);s.querySelectorAll('video').forEach(v=>{if(j===i){v.currentTime=0;v.play().catch(()=>{})}else v.pause()})});document.getElementById('count').textContent=(i+1)+' / '+S.length;try{history.replaceState(null,'','#'+(i+1))}catch(e){}}
+addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' '].includes(e.key))show(i+1);if(['ArrowLeft','PageUp'].includes(e.key))show(i-1);});
+document.getElementById('prev').onclick=()=>show(i-1);document.getElementById('next').onclick=()=>show(i+1);
+let x0=null;addEventListener('touchstart',e=>x0=e.touches[0].clientX);addEventListener('touchend',e=>{if(x0===null)return;const d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>40)show(i+(d<0?1:-1));x0=null;});
+addEventListener('resize',fit);fit();show((parseInt(location.hash.slice(1))||1)-1);
+</script>
+</body></html>

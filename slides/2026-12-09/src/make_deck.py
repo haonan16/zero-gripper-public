@@ -1,0 +1,163 @@
+"""Deck for the December 8-9 results (same talk style as get-progress). python make_deck.py ../index.html"""
+import json, sys
+from pathlib import Path
+
+HERE = Path(__file__).parent
+OUT = Path(sys.argv[1])
+KW, INK, MUTED, FAINT = '#A3242A', '#1A1A1A', '#6B6B6B', '#C9C9C9'
+RIGID, SINGLE, PAD, OBJ = '#9AA6B2', '#5F7387', '#D9A441', '#A3242A'
+Z = Path('/mnt/nvme1/haonan/zero_gripper_runs')
+best = lambda m: max(json.loads(l)['score'] for l in open(Z / f'{m}_20261209/history.jsonl'))
+count = lambda m: sum(1 for _ in open(Z / f'{m}_20261209/history.jsonl'))
+TB, PG, RD = best('turbo'), best('pg'), best('random')
+NT = count('turbo')
+
+slides = []
+def S(sid, body, cls=''):
+    slides.append(f'<section id="{sid}"{(" class=" + chr(34) + cls + chr(34)) if cls else ""}>\n{body}\n</section>')
+
+def VID(src, alt, w=1560):
+    return f'<video src="assets/{src}" muted loop playsinline preload="auto" aria-label="{alt}" style="width:{w}px;display:block;margin:0 auto;border:1px solid #E6E6E6"></video>'
+
+def NUMS(*items):
+    cells = ''.join(f'<div style="text-align:center"><div style="font-size:56px;font-weight:600;color:{c}">{v}</div><div style="font-size:26px;color:#6B6B6B">{l}</div></div>' for v, l, c in items)
+    return f'<div style="display:flex;justify-content:center;gap:140px;margin-top:28px">{cells}</div>'
+
+def table(head, rows, widths):
+    th = ''.join(f'<th style="text-align:{"left" if i == 0 else "center"};padding:14px 24px;font-weight:600;color:{MUTED};font-size:26px;width:{w}px">{h}</th>' for i, (h, w) in enumerate(zip(head, widths)))
+    body = ''
+    for r, us in rows:
+        body += '<tr>' + ''.join(f'<td style="text-align:{"left" if i == 0 else "center"};padding:22px 24px;border-top:1px solid #DADADA;font-size:{34 if i else 32}px;font-weight:{600 if us or i else 400};color:{c}">{v}</td>'
+                                 for i, (v, c) in enumerate(r)) + '</tr>'
+    return f'<table style="border-collapse:collapse;margin:40px auto 0">{"<tr>" + th + "</tr>"}{body}</table>'
+
+def bars(data, vmax, unit, target=None, w=1000, h=560, cap=None):
+    x0, y0, top = 110, h - 90, 40
+    sy = (y0 - top) / vmax
+    g = [f'<line x1="{x0}" y1="{y0}" x2="{w}" y2="{y0}" stroke="{INK}" stroke-width="2"/>',
+         f'<text x="30" y="{(top + y0) / 2}" font-size="24" fill="{MUTED}" transform="rotate(-90 30 {(top + y0) / 2})" text-anchor="middle">{unit}</text>']
+    if target:
+        g.append(f'<line x1="{x0}" y1="{y0 - target * sy}" x2="{w}" y2="{y0 - target * sy}" stroke="{FAINT}" stroke-dasharray="8 8" stroke-width="2"/>'
+                 f'<text x="{w}" y="{y0 - target * sy - 10}" font-size="22" text-anchor="end" fill="{MUTED}">target {target:g}</text>')
+    bw = (w - x0 - 60) / len(data)
+    for k, (name, v, c) in enumerate(data):
+        x = x0 + 40 + k * bw
+        lab = f'≥ {v:.1f}' if cap and v >= cap else f'{v:.2f}'
+        g.append(f'<rect x="{x}" y="{y0 - v * sy:.0f}" width="{bw - 60:.0f}" height="{v * sy:.0f}" fill="{c}"/>'
+                 f'<text x="{x + (bw - 60) / 2}" y="{y0 - v * sy - 12:.0f}" font-size="26" text-anchor="middle" fill="{INK}">{lab}</text>'
+                 f'<text x="{x + (bw - 60) / 2}" y="{y0 + 36}" font-size="24" text-anchor="middle" fill="{INK}">{name}</text>')
+    return f'<svg viewBox="0 0 {w + 20} {h}" style="width:{w}px">' + ''.join(g) + '</svg>'
+
+def cradle_svg():
+    """Side section (closing axis horizontal, finger length vertical): handle between flat pads, and in the cradle."""
+    def handle(cx, cy, rot=0, r=36, h=150):
+        return f'<rect x="{cx - r}" y="{cy - h / 2}" width="{2 * r}" height="{h}" rx="{r}" fill="{OBJ}" transform="rotate({rot} {cx} {cy})"/>'
+    flat = (f'<g transform="translate(110,0)"><rect x="40" y="20" width="60" height="360" fill="{SINGLE}"/><rect x="100" y="60" width="10" height="300" fill="{PAD}"/>'
+            f'<rect x="192" y="60" width="10" height="300" fill="{PAD}"/><rect x="202" y="20" width="60" height="360" fill="{RIGID}"/>'
+            + handle(151, 200, 9) + f'<text x="151" y="430" font-size="28" text-anchor="middle" fill="{INK}">flat pads: the handle turns</text></g>')
+    def ridge(x, y, s, up):
+        d = 1 if up else -1
+        return f'<polygon fill="{INK}" points="{x},{y} {x + s * 44},{y - d * 46} {x + s * 44},{y - d * 60} {x},{y - d * 60}"/>'
+    cx = 760
+    cr = (f'<g><rect x="{cx - 120}" y="20" width="60" height="360" fill="{SINGLE}"/><rect x="{cx + 60}" y="20" width="60" height="360" fill="{RIGID}"/>'
+          + ridge(cx - 60, 142, 1, True) + ridge(cx - 60, 258, 1, False) + ridge(cx + 60, 142, -1, True) + ridge(cx + 60, 258, -1, False)
+          + handle(cx, 200, 0, 52, 190) + f'<text x="{cx}" y="430" font-size="28" text-anchor="middle" fill="{INK}">cradle: wedged on four lines</text></g>')
+    return '<svg viewBox="0 0 1000 450" style="width:1400px">' + flat + cr + '</svg>'
+
+S('cover', """<h1 style="margin-top:24px">One gripper for a <span class="kw">knife</span> and a 2 mm part</h1>
+<div class="main"><img src="assets/cover.png" alt="Three grippers holding a knife handle under torque in simulation: parallel jaw, 2-against-1, and ours with a bridge tip and cradle" class="fig" style="width:1700px;margin:30px auto 0"><p class="small" style="text-align:center;margin-top:24px">Simulation results, December 9, 2026</p></div>""")
+
+S('goal', """<h2>Two jobs that <span class="kw">pull</span> the shape apart</h2>
+<div class="main"><div class="steps"><div class="step on"><h3>A 2 mm part</h3><p>needs a tip that closes fully</p></div>
+<div class="step on"><h3>A knife</h3><p>needs a wide, stiff hold at the root</p></div></div>
+<p class="body" style="text-align:center;margin-top:110px;color:#6B6B6B">Each earlier gripper does one of the two</p></div>""")
+
+S('table', f"""<h2>Earlier grippers do <span class="kw">one</span> job each</h2>
+<div class="main">{table(['', '2 mm part held', 'cutting torque (N·m)', 'roll torque (N·m)'], [
+    ([('Parallel jaw', INK), ('4 / 4', INK), ('0.26', KW), ('0.60', INK)], False),
+    ([('2-against-1 (GET-style)', INK), ('0 / 13', KW), ('0.44', KW), ('0.56', INK)], False),
+    ([('Ours: bridge tip + cradle', KW), ('5 / 5', INK), ('≥ 2.0', INK), ('0.74', INK)], True)], [620, 330, 400, 360])}
+<p class="small" style="text-align:center;margin-top:44px">40 N per jaw, friction 0.5, each gripper at its own best grasp. 2.0 is the test limit. Target: 1 N·m.</p></div>""")
+
+S('div-knife', '<h2>Job 1:<br>the knife</h2>', 'divider')
+
+S('video-cut', f"""<h2>Cutting torque: ours holds <span class="kw">2 N·m</span></h2>
+<div class="main">{VID('cmp_y.mp4', 'Simulation, three grippers hold a knife handle while the cutting torque ramps up: the parallel jaw lets go at 0.26 newton metres, the 2-against-1 gripper at 0.44, ours reaches the 2 newton metre test limit with 2.5 degrees of twist')}
+{NUMS(('0.26', 'parallel jaw', INK), ('0.44', '2-against-1', INK), ('≥ 2.0 N·m', 'ours (test limit)', KW))}</div>""")
+
+S('why-cut', f"""<h2>Why: flat pads let the handle <span class="kw">turn</span></h2>
+<div class="main"><div class="center">{cradle_svg()}</div>
+<p class="body" style="text-align:center;margin-top:30px">Ridges 52 mm apart <b style="color:#A3242A">block</b> the turn. Flat pads only rub.</p></div>""")
+
+S('roll', f"""<h2>Roll torque is still <span class="kw">short</span></h2>
+<div class="main"><div class="split">{bars([('parallel jaw', .60, RIGID), ('2-against-1', .56, RIGID), ('ours', .74, KW)], 1.1, 'held roll torque (N·m)', target=1.0)}
+<div class="tldr"><p class="t">TLDR:</p><p>Best of <b>{NT + 120} designs</b>: 0.76 N·m.<br><br>The handle is only 12 × 25 mm. No shape in this family gets past it at 40 N.</p></div></div></div>""")
+
+S('div-small', '<h2>Job 2:<br>a 2 mm part</h2>', 'divider')
+
+S('small-fail', f"""<h2>2-against-1: the finger <span class="kw">slides past</span></h2>
+<div class="main">{VID('small_2a1.mp4', 'Simulation, 2-against-1 gripper closing on a 2 mm box: the single finger enters the gap between the two arms without gripping the box', 1400)}
+{NUMS(('0 / 13', 'held, at any place on the tip', KW), ('10 mm', 'gap between the arms', INK), ('8.8 mm', 'finger width', INK))}</div>""")
+
+S('small-ours', f"""<h2>A <span class="kw">bridge</span> closes the gap at the tip</h2>
+<div class="main">{NUMS(('0 / 4', '2 mm from the tip', KW), ('3 / 5', '4 mm from the tip', INK), ('5 / 5', '6 mm from the tip', KW))}
+<p class="body" style="text-align:center;margin-top:90px">Same gripper. Only <b style="color:#A3242A">where</b> it grasps changed.</p>
+<p class="small" style="text-align:center;margin-top:40px">Held = stays in place under a 0.5 N push in four directions. The tip pad ends 3 mm before the tip.</p></div>""")
+
+S('div-grasp', '<h2>The grasp is part<br>of the design</h2>', 'divider')
+
+S('grasp-flip', f"""<h2>One shared grasp gives the <span class="kw">wrong</span> ranking</h2>
+<div class="main"><div class="split">{bars([('narrow, shared', .32, RIGID), ('wide, shared', .61, RIGID), ('narrow, own', .71, KW), ('wide, own', .61, KW)], .9, 'held torque, weaker axis (N·m)', w=1050)}
+<div class="tldr"><p class="t">TLDR:</p><p>With one <b>shared</b> grasp the wide gripper wins 2 to 1.<br><br>With each gripper at its <b>own</b> best grasp the narrow one wins.</p></div></div></div>""")
+
+S('grasp-opt', f"""<h2>So every gripper gets its <span class="kw">own</span> grasp</h2>
+<div class="main"><div class="steps"><div class="step on"><h3>Search the grasp</h3><p>depth, offset, 3 angles<br>40 tries per gripper</p></div>
+<div class="step on"><h3>Shake it</h3><p>± 2 mm, ± 5°<br>8 perturbed grasps</p></div>
+<div class="step on"><h3>Then compare</h3><p>ours: 0.74 in 8 / 8<br>others: 0.24 to 0.44</p></div></div>
+<p class="small" style="text-align:center;margin-top:70px">Score = weaker of cutting and roll torque, N·m. Torque axes stay fixed in the knife.</p></div>""")
+
+S('div-method', '<h2>Borrowed<br>optimizers</h2>', 'divider')
+
+S('optim', f"""<h2>Three optimizers, the <span class="kw">same</span> answer</h2>
+<div class="main"><div class="split">{bars([('trust-region BO', TB, RIGID), ('policy gradient', PG, RIGID), ('random', RD, RIGID)], 1.1, 'best score in 60 designs (N·m)', target=1.0)}
+<div class="tldr"><p class="t">TLDR:</p><p>The optimizer is <b>not</b> the limit.<br><br>The cradle and the bridge were <b>new parts</b>, not better numbers. That is the job for the agent.</p></div></div>
+<p class="small" style="text-align:center;margin-top:10px">Trust-region BO from the snake co-design code ({NT} of 60 designs so far). Policy gradient: what BodyGen reduces to without a controller.</p></div>""")
+
+S('next', """<h2>Next: <span class="kw">print</span> it</h2>
+<div class="main"><div class="steps"><div class="step done"><h3>Simulation</h3><p>both jobs, one gripper</p></div>
+<div class="step on"><h3>Roll torque</h3><p>more force, more friction,<br>or grip the narrow edges</p></div>
+<div class="step"><h3>Hardware</h3><p>print, measure friction,<br>repeat the two tests</p></div></div></div>""")
+
+S('backup-limits', """<h2>Backup: <span class="kw">limits</span></h2>
+<div class="main"><div class="tldr" style="flex:0;font-size:30px;line-height:1.6">
+<p>Simulation only, free space, no table, friction 0.5, 40 N per jaw. Nothing is printed.</p>
+<p>Knife: MuJoCo, stiff contact. A second engine agrees on the cradle (cutting 1.0 at a 1.0 limit, roll 0.77) with 1 to 2% stopped solver steps.</p>
+<p>2 mm part: second engine only; most runs have a few stopped solver steps (up to 52 of 1,400), so these counts are supporting evidence.</p>
+<p>The cradle is sized for a 12 × 25 mm handle. Other handles are not tested.</p>
+<p>2-against-1 is our own GET-inspired geometry, not the GET gripper itself.</p>
+<p>The narrow gripper's best grasp sits below its pad, on bare plastic. Not yet checked in the second engine.</p></div></div>""")
+
+CSS = open(HERE / 'ref_css.txt').read()
+html = f'''<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Knife and 2 mm Part</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap">
+<style>{CSS}</style></head>
+<body>
+<div id="stage">
+{chr(10).join(slides)}
+</div>
+<div id="nav"><button id="prev" aria-label="Previous slide">&#8592;</button><span id="count"></span><button id="next" aria-label="Next slide">&#8594;</button></div>
+<script>
+const S=[...document.querySelectorAll('#stage > section')];let i=0;
+function fit(){{const st=document.getElementById('stage');const s=Math.min(innerWidth/1920,(innerHeight-40)/1080);st.style.transform='scale('+s+') translate(-50%,-50%)';st.style.marginTop='-20px';}}
+function show(n){{i=Math.max(0,Math.min(S.length-1,n));S.forEach((s,j)=>{{s.classList.toggle('on',j===i);s.querySelectorAll('video').forEach(v=>{{if(j===i){{v.currentTime=0;v.play().catch(()=>{{}})}}else v.pause()}})}});document.getElementById('count').textContent=(i+1)+' / '+S.length;try{{history.replaceState(null,'','#'+(i+1))}}catch(e){{}}}}
+addEventListener('keydown',e=>{{if(['ArrowRight','PageDown',' '].includes(e.key))show(i+1);if(['ArrowLeft','PageUp'].includes(e.key))show(i-1);}});
+document.getElementById('prev').onclick=()=>show(i-1);document.getElementById('next').onclick=()=>show(i+1);
+let x0=null;addEventListener('touchstart',e=>x0=e.touches[0].clientX);addEventListener('touchend',e=>{{if(x0===null)return;const d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>40)show(i+(d<0?1:-1));x0=null;}});
+addEventListener('resize',fit);fit();show((parseInt(location.hash.slice(1))||1)-1);
+</script>
+</body></html>'''
+OUT.write_text(html)
+print('wrote', OUT, len(slides), 'slides', TB, PG, RD, NT)
