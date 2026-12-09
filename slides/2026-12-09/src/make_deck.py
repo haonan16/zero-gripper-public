@@ -121,7 +121,7 @@ S('div-method', '<h2>Borrowed<br>optimizers</h2>', 'divider')
 S('optim', f"""<h2>Three optimizers, the <span class="kw">same</span> answer</h2>
 <div class="main"><div class="split">{bars([('trust-region BO', TB, RIGID), ('policy gradient', PG, RIGID), ('random', RD, RIGID)], 1.1, 'best score in 60 designs (N·m)', target=1.0)}
 <div class="tldr"><p class="t">TLDR:</p><p>The optimizer is <b>not</b> the limit.<br><br>The cradle and the bridge were <b>new parts</b>, not better numbers. That is the job for the agent.</p></div></div>
-<p class="small" style="text-align:center;margin-top:10px">Trust-region BO from the snake co-design code ({NT} of 60 designs so far). Policy gradient: what BodyGen reduces to without a controller.</p></div>""")
+<p class="small" style="text-align:center;margin-top:10px">Trust-region BO from the snake co-design code, 60 designs per method. Policy gradient: what BodyGen reduces to without a controller.</p></div>""")
 
 S('next', """<h2>Next: <span class="kw">print</span> it</h2>
 <div class="main"><div class="steps"><div class="step done"><h3>Simulation</h3><p>both jobs, one gripper</p></div>
