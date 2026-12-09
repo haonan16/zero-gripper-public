@@ -11,6 +11,11 @@ best = lambda m: max(json.loads(l)['score'] for l in open(Z / f'{m}_20261209/his
 count = lambda m: sum(1 for _ in open(Z / f'{m}_20261209/history.jsonl'))
 TB, PG, RD = best('turbo'), best('pg'), best('random')
 NT = count('turbo')
+NH = [json.loads(l) for l in open(Z / 'nested_20261209/history.jsonl')]
+NV = [h for h in NH if 'best_grasp' in h]
+NBEST = max(h['score'] for h in NH)
+NGAIN = max(h['best_grasp_score'] - h['heuristic_score'] for h in NV)
+NDONE = 'all 60 designs' if len(NH) >= 60 else f'{len(NH)} of 60 designs so far, still running'
 
 slides = []
 def S(sid, body, cls=''):
@@ -150,6 +155,13 @@ S('optim', f"""<h2>Three optimizers, the <span class="kw">same</span> answer</h2
 <div class="main"><div class="split">{bars([('trust-region BO', TB, RIGID), ('policy gradient', PG, RIGID), ('random', RD, RIGID)], 1.1, 'best score in 60 designs (N·m)', target=1.0)}
 <div class="tldr"><p class="t">TLDR:</p><p>The optimizer is <b>not</b> the limit.<br><br>The cradle and the bridge were <b>new parts</b>, not better numbers. That is the job for the agent.</p></div></div>
 <p class="small" style="text-align:center;margin-top:10px">Trust-region BO from the snake co-design code, 60 designs per method. Policy gradient: what BodyGen reduces to without a controller.</p></div>""")
+
+S('nested', f'''<h2>Design and grasp searched <span class="kw">together</span></h2>
+<div class="main"><div class="steps"><div class="step on"><h3>Outer loop</h3><p>trust-region BO<br>picks a gripper</p></div>
+<div class="step on"><h3>Inner loop</h3><p>28 grasps tried<br>for that gripper</p></div>
+<div class="step on"><h3>Score</h3><p>its best grasp,<br>shaken 4 ways</p></div></div>
+{NUMS((f'{NBEST:.2f}', 'best score (N·m)', INK), (f'+{NGAIN:.2f}', 'most the grasp search added', KW), ('0.75', 'same optimizer, 3 fixed grasps', INK))}
+<p class="small" style="text-align:center;margin-top:40px">{NDONE}. Same two-level structure as the snake co-design code; their inner loop trains a controller, ours finds the grasp.</p></div>''')
 
 S('next', """<h2>Next: <span class="kw">print</span> it</h2>
 <div class="main"><div class="steps"><div class="step done"><h3>Simulation</h3><p>both jobs, one gripper</p></div>

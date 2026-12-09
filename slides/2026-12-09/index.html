@@ -188,6 +188,14 @@ table.res b { font-weight: 600; }
 <div class="tldr"><p class="t">TLDR:</p><p>The optimizer is <b>not</b> the limit.<br><br>The cradle and the bridge were <b>new parts</b>, not better numbers. That is the job for the agent.</p></div></div>
 <p class="small" style="text-align:center;margin-top:10px">Trust-region BO from the snake co-design code, 60 designs per method. Policy gradient: what BodyGen reduces to without a controller.</p></div>
 </section>
+<section id="nested">
+<h2>Design and grasp searched <span class="kw">together</span></h2>
+<div class="main"><div class="steps"><div class="step on"><h3>Outer loop</h3><p>trust-region BO<br>picks a gripper</p></div>
+<div class="step on"><h3>Inner loop</h3><p>28 grasps tried<br>for that gripper</p></div>
+<div class="step on"><h3>Score</h3><p>its best grasp,<br>shaken 4 ways</p></div></div>
+<div style="display:flex;justify-content:center;gap:140px;margin-top:28px"><div style="text-align:center"><div style="font-size:56px;font-weight:600;color:#1A1A1A">0.73</div><div style="font-size:26px;color:#6B6B6B">best score (N·m)</div></div><div style="text-align:center"><div style="font-size:56px;font-weight:600;color:#A3242A">+0.02</div><div style="font-size:26px;color:#6B6B6B">most the grasp search added</div></div><div style="text-align:center"><div style="font-size:56px;font-weight:600;color:#1A1A1A">0.75</div><div style="font-size:26px;color:#6B6B6B">same optimizer, 3 fixed grasps</div></div></div>
+<p class="small" style="text-align:center;margin-top:40px">13 of 60 designs so far, still running. Same two-level structure as the snake co-design code; their inner loop trains a controller, ours finds the grasp.</p></div>
+</section>
 <section id="next">
 <h2>Next: <span class="kw">print</span> it</h2>
 <div class="main"><div class="steps"><div class="step done"><h3>Simulation</h3><p>both jobs, one gripper</p></div>
