@@ -48,6 +48,17 @@ def bars(data, vmax, unit, target=None, w=1000, h=560, cap=None):
                  f'<text x="{x + (bw - 60) / 2}" y="{y0 + 36}" font-size="24" text-anchor="middle" fill="{INK}">{name}</text>')
     return f'<svg viewBox="0 0 {w + 20} {h}" style="width:{w}px">' + ''.join(g) + '</svg>'
 
+MODELS = (HERE.parent / 'assets/models.json').read_text()
+
+def V3(model, w, h, extra=''):
+    return f'<div class="v3" data-model="{model}" data-w="{w}" data-h="{h}" {extra} style="width:{w}px;height:{h}px;cursor:grab;touch-action:none"></div>'
+
+def step(model, name, small, cut, roll, lesson, bad=(), us=False):
+    row = lambda k, v, b: f'<div style="display:flex;justify-content:space-between;border-top:1px solid #DADADA;padding:6px 4px"><span style="color:{MUTED}">{k}</span><span style="font-weight:600;color:{KW if b else INK}">{v}</span></div>'
+    return (f'<div style="width:316px;font-size:24px">{V3(model, 316, 350)}<p style="font-weight:600;font-size:28px;color:{KW if us else INK};margin:4px 0 10px">{name}</p>'
+            + row('2 mm held', small, 0 in bad) + row('cutting', cut, 1 in bad) + row('roll', roll, 2 in bad)
+            + f'<p style="margin-top:14px;color:{INK};line-height:1.3">{lesson}</p></div>')
+
 def cradle_svg():
     """Side section (closing axis horizontal, finger length vertical): handle between flat pads, and in the cradle."""
     def handle(cx, cy, rot=0, r=36, h=150):
@@ -78,6 +89,23 @@ S('table', f"""<h2>Earlier grippers do <span class="kw">one</span> job each</h2>
     ([('2-against-1 (GET-style)', INK), ('0 / 13', KW), ('0.44', KW), ('0.56', INK)], False),
     ([('Ours: bridge tip + cradle', KW), ('5 / 5', INK), ('≥ 2.0', INK), ('0.74', INK)], True)], [620, 330, 400, 360])}
 <p class="small" style="text-align:center;margin-top:44px">40 N per jaw, friction 0.5, each gripper at its own best grasp. 2.0 is the test limit. Target: 1 N·m.</p></div>""")
+
+S('ours-3d', f'''<h2>The gripper: a <span class="kw">cradle</span> at the root, a <span class="kw">bridge</span> at the tip</h2>
+<div class="main"><div class="split" style="gap:70px">{V3('ours', 900, 800, 'data-allhi="1" data-big="1"')}
+<div class="tldr" style="font-size:32px"><p><b>Cradle</b>: two ridges on each jaw, near the root. The knife handle sits between them and cannot turn.</p><br>
+<p><b>Bridge</b>: a plate that joins the two arms at the tip. The single finger closes on it, so a 2 mm part has a face to rest on.</p><br>
+<p style="display:flex;gap:16px"><button class="vb on" data-mode="knife">Knife</button><button class="vb" data-mode="small">2 mm part</button></p>
+<p class="small" style="margin-top:18px">Drag to turn. Red = the two parts we added.</p></div></div></div>''')
+
+S('iteration', f'''<h2>Five steps. Each one fixes <span class="kw">one</span> failure</h2>
+<div class="main"><div style="display:flex;justify-content:space-between;align-items:flex-start">
+{step('parallel', '1. Parallel jaw', '4 / 4', '0.26', '0.60', 'Flat pads only rub. The handle turns.', (1,))}
+{step('two_one', '2. Two against one', '0 / 13', '0.44', '0.56', 'Two arms resist the turn. But the finger passes between them.', (0, 1))}
+{step('wide', '3. Arms wider apart', '0 / 4', '0.66', '0.54', 'Friction grows with width, then stalls below 1.', (0, 1))}
+{step('cradle', '4. Add ridges', '0 / 11', '≥ 1.0', '0.69', 'Ridges block the turn. The pinched tip drops the part when pushed.', (0,))}
+{step('ours', '5. Add a bridge', '5 / 5', '≥ 2.0', '0.74', 'Both jobs in one gripper. Roll is still short of 1.', (2,), True)}
+</div>
+<p class="small" style="text-align:center;margin-top:26px">Torques in N·m at 40 N per jaw. Red part = what changed in that step. Cutting test limit: 1.0 at step 4, 2.0 at step 5. Step 4's 2 mm count is for its tip without the ridges.</p></div>''')
 
 S('div-knife', '<h2>Job 1:<br>the knife</h2>', 'divider')
 
@@ -137,7 +165,8 @@ S('backup-limits', """<h2>Backup: <span class="kw">limits</span></h2>
 <p>2-against-1 is our own GET-inspired geometry, not the GET gripper itself.</p>
 <p>The narrow gripper's best grasp sits below its pad, on bare plastic. Not yet checked in the second engine.</p></div></div>""")
 
-CSS = open(HERE / 'ref_css.txt').read()
+CSS = open(HERE / 'ref_css.txt').read() + '\n.vb{font:600 26px Inter,Arial,sans-serif;padding:10px 26px;border:2px solid #DADADA;border-radius:10px;background:#fff;color:#1A1A1A;cursor:pointer}.vb.on{border-color:#A3242A;color:#A3242A}'
+VIEW = '\n<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>\n<script>\nconst MODELS=__MODELS__;\nconst COL={single:0x5F7387,arms:0x9AA6B2,pad:0xD9A441,hi:0xA3242A,ridge:0x4A5560};\nfunction viewer(el){\n  const M=MODELS[el.dataset.model],W=+el.dataset.w,H=+el.dataset.h,big=!!el.dataset.big,allhi=!!el.dataset.allhi;\n  let r;try{r=new THREE.WebGLRenderer({antialias:true,alpha:true});}catch(e){el.textContent=\'3D view needs WebGL\';return;}\n  r.setPixelRatio(Math.min(devicePixelRatio||1,2));r.setSize(W,H);el.appendChild(r.domElement);\n  const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(28,W/H,10,2000);\n  cam.position.set(0,40,big?245:250);cam.lookAt(0,0,0);\n  scene.add(new THREE.HemisphereLight(0xffffff,0x8a8a8a,.95));\n  const dl=new THREE.DirectionalLight(0xffffff,.55);dl.position.set(120,220,260);scene.add(dl);\n  const turn=new THREE.Group(),fr=new THREE.Group();scene.add(turn);turn.add(fr);\n  fr.rotation.x=-Math.PI/2;fr.position.y=-M.L/2;            // finger z -> up\n  const jaws={\'-1\':new THREE.Group(),\'1\':new THREE.Group()};fr.add(jaws[\'-1\'],jaws[\'1\']);\n  const edge=new THREE.LineBasicMaterial({color:0x1A1A1A,transparent:true,opacity:.35});\n  function add(g,geo,color,hi,opacity){\n    geo=geo.toNonIndexed();geo.computeVertexNormals();\n    const m=new THREE.MeshStandardMaterial({color,roughness:.75,metalness:0,flatShading:true,polygonOffset:true,polygonOffsetFactor:hi?0:2,polygonOffsetUnits:hi?0:2,transparent:opacity<1,opacity,depthWrite:opacity>=1});\n    const mesh=new THREE.Mesh(geo,m);g.add(mesh);mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo,25),edge));return mesh;}\n  for(const p of M.parts){const geo=new THREE.BufferGeometry();geo.setAttribute(\'position\',new THREE.Float32BufferAttribute(p.v,3));geo.setIndex(p.f);\n    const role=(allhi&&p.role===\'ridge\')?\'hi\':p.role;add(jaws[p.side],geo,COL[role],role===\'hi\',1);}\n  // knife handle: 12 x 25 mm stadium, 100 mm long, across the fingers at the grasp height\n  const sh=new THREE.Shape(),rr=6,st=6.5;sh.moveTo(rr,-st);sh.lineTo(rr,st);sh.absarc(0,st,rr,0,Math.PI,false);sh.lineTo(-rr,-st);sh.absarc(0,-st,rr,Math.PI,2*Math.PI,false);\n  const hg=new THREE.ExtrudeGeometry(sh,{depth:100,bevelEnabled:false,curveSegments:10});\n  hg.applyMatrix4(new THREE.Matrix4().makeBasis(new THREE.Vector3(0,1,0),new THREE.Vector3(0,0,1),new THREE.Vector3(1,0,0)));\n  hg.translate(-50,0,M.grasp_z);\n  const handle=add(fr,hg,0x1A1A1A,true,.3);\n  const cube=add(fr,new THREE.BoxGeometry(2,2,2),0x1A1A1A,true,1);cube.position.set(0,0,M.L-6);cube.visible=false;\n  let gap=12,target=12,ry=.6,rx=.12,drag=null,idle=0,last=performance.now();\n  el.setMode=m=>{target=m===\'small\'?2:12;handle.visible=m!==\'small\';cube.visible=m===\'small\';};\n  const cv=r.domElement;\n  cv.addEventListener(\'pointerdown\',e=>{drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId);el.style.cursor=\'grabbing\';});\n  cv.addEventListener(\'pointermove\',e=>{if(!drag)return;ry+=(e.clientX-drag[0])*.01;rx=Math.max(-1.2,Math.min(1.2,rx+(e.clientY-drag[1])*.01));drag=[e.clientX,e.clientY];idle=2.5;});\n  const up=()=>{drag=null;el.style.cursor=\'grab\';};cv.addEventListener(\'pointerup\',up);cv.addEventListener(\'pointercancel\',up);\n  [\'touchstart\',\'touchend\'].forEach(t=>el.addEventListener(t,e=>e.stopPropagation()));\n  (function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;\n    if(!el.closest(\'section\').classList.contains(\'on\'))return;\n    if(!drag){idle-=dt;if(idle<=0)ry+=dt*.45;}\n    gap+=(target-gap)*Math.min(1,dt*6);jaws[\'-1\'].position.y=-gap/2;jaws[\'1\'].position.y=gap/2;\n    turn.rotation.set(rx,ry,0);r.render(scene,cam);})(last);\n}\ndocument.querySelectorAll(\'.v3\').forEach(viewer);\ndocument.querySelectorAll(\'.vb\').forEach(b=>b.onclick=()=>{const s=b.closest(\'section\');s.querySelectorAll(\'.vb\').forEach(x=>x.classList.toggle(\'on\',x===b));s.querySelectorAll(\'.v3\').forEach(v=>v.setMode&&v.setMode(b.dataset.mode));});\n</script>\n'.replace('__MODELS__', MODELS)
 html = f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -158,6 +187,7 @@ document.getElementById('prev').onclick=()=>show(i-1);document.getElementById('n
 let x0=null;addEventListener('touchstart',e=>x0=e.touches[0].clientX);addEventListener('touchend',e=>{{if(x0===null)return;const d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>40)show(i+(d<0?1:-1));x0=null;}});
 addEventListener('resize',fit);fit();show((parseInt(location.hash.slice(1))||1)-1);
 </script>
+{VIEW}
 </body></html>'''
 OUT.write_text(html)
 print('wrote', OUT, len(slides), 'slides', TB, PG, RD, NT)
