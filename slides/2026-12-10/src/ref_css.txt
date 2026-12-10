@@ -1,0 +1,91 @@
+
+html, body { margin:0; height:100%; background:#FFFFFF; overflow:hidden; }
+#stage { position:absolute; left:50%; top:50%; width:1920px; height:1080px; transform-origin:0 0; }
+#stage > section { position:absolute; inset:0; width:1920px; height:1080px; display:none; overflow:hidden; }
+#stage > section.on { display:flex; flex-direction:column; }
+.arrow { font-size:48px; color:#CFCBC0; }
+#nav { position:fixed; bottom:10px; left:50%; transform:translateX(-50%); color:#6B6B6B; font:14px Inter, Arial, sans-serif; user-select:none; }
+#nav button { background:none; border:1px solid #DADADA; color:#1A1A1A; border-radius:6px; padding:4px 12px; margin:0 6px; cursor:pointer; }
+/* Talk style: white page, one idea per slide, title top-left with a dark-red keyword, chart + TLDR on result slides.
+   One family (Inter), three sizes: 52 title / 32 body / 24 caption. */
+:root {
+  --ink: #1A1A1A;
+  --muted: #6B6B6B;
+  --faint: #C9C9C9;
+  --line: #DADADA;
+  --kw: #A3242A;
+  --accent: #C8551B;
+}
+section {
+  padding: 72px 112px;
+  background: #FFFFFF;
+  color: var(--ink);
+  font-family: 'Inter', Arial, sans-serif;
+  font-size: 32px;
+  line-height: 1.35;
+  box-sizing: border-box;
+}
+h1, h2, h3 { font-family: 'Inter', Arial, sans-serif; margin: 0; font-weight: 600; letter-spacing: -0.5px; }
+h1 { font-size: 72px; line-height: 1.1; }
+h2 { font-size: 52px; line-height: 1.15; }
+h3 { font-size: 32px; }
+p { margin: 0; }
+.kw { color: var(--kw); }
+.small { font-size: 24px; color: var(--muted); }
+.body { font-size: 32px; color: var(--ink); }
+
+/* section divider: one phrase, centred */
+section:not(.divider) { display: flex; flex-direction: column; }
+.main { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+section.divider { display: flex; align-items: center; justify-content: center; }
+section.divider h2 { font-size: 72px; color: var(--kw); text-align: center; }
+
+/* media */
+.vid { display: block; border-radius: 8px; }
+.fig { display: block; }
+.vidrow { display: flex; margin-top: 12px; }
+.vidrow p { flex: 1; font-size: 24px; color: var(--muted); text-align: center; }
+.vidrow p.us { color: var(--kw); font-weight: 600; }
+.center { display: flex; flex-direction: column; align-items: center; }
+
+/* chart + TLDR */
+.split { display: flex; gap: 56px; align-items: center; }
+.tldr { flex: 1; font-size: 36px; line-height: 1.45; }
+.tldr .t { color: var(--kw); font-weight: 600; }
+.tldr b { color: var(--kw); font-weight: 600; }
+
+/* box diagrams */
+.flow { display: flex; align-items: center; justify-content: center; gap: 28px; }
+.box { border-radius: 14px; padding: 26px 34px; font-size: 32px; font-weight: 600; text-align: center; }
+.box.wm { background: #E8875A; color: #FFFFFF; }
+.box.io { color: var(--ink); font-weight: 400; padding: 0; }
+.arrow { font-size: 40px; color: var(--muted); }
+.steps { display: flex; gap: 48px; justify-content: center; }
+.step { width: 520px; border-top: 6px solid var(--faint); padding-top: 22px; color: var(--faint); }
+.step h3 { color: inherit; }
+.step p { font-size: 28px; margin-top: 10px; color: inherit; }
+.step.on { border-color: var(--kw); color: var(--ink); }
+.step.on h3 { color: var(--kw); }
+.step.done { border-color: var(--ink); color: var(--muted); }
+
+/* numbers */
+.num { font-size: 52px; font-weight: 600; line-height: 1; color: var(--ink); }
+.num.bad { color: var(--accent); }
+.num.good { color: var(--kw); }
+
+/* cards (backup slides) */
+.row { display: flex; gap: 48px; }
+.col { display: flex; flex-direction: column; gap: 20px; }
+
+/* results tables */
+table.res { border-collapse: collapse; font-size: 24px; color: var(--ink); width: 100%; }
+table.res th { font-weight: 600; color: var(--muted); text-align: right; padding: 10px 16px; border-bottom: 2px solid var(--ink); }
+table.res th:first-child, table.res td:first-child { text-align: left; }
+table.res td { text-align: right; padding: 12px 16px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+table.res tr.ours td { color: var(--kw); font-weight: 600; }
+table.res .grp { text-align: center; border-bottom: 1px solid var(--line); }
+table.res b { font-weight: 600; }
+
+.rise { animation: rise 500ms ease-out both; animation-delay: calc(var(--i, 0) * 120ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+

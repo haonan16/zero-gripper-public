@@ -1,0 +1,249 @@
+"""Deck for the December 10 results (handle family, solver creep). python make_deck.py ../index.html"""
+import json, re, sys
+from pathlib import Path
+
+HERE = Path(__file__).parent
+OUT = Path(sys.argv[1])
+KW, INK, MUTED, FAINT = '#A3242A', '#1A1A1A', '#6B6B6B', '#C9C9C9'
+RIGID, SINGLE, PAD, OBJ = '#9AA6B2', '#5F7387', '#D9A441', '#A3242A'
+Z = Path('/mnt/nvme1/haonan/zero_gripper_runs')
+slides = []
+def S(sid, body, cls=''):
+    slides.append(f'<section id="{sid}"{(" class=" + chr(34) + cls + chr(34)) if cls else ""}>\n{body}\n</section>')
+
+def VID(src, alt, w=1560):
+    return f'<video src="assets/{src}" muted loop playsinline preload="auto" aria-label="{alt}" style="width:{w}px;display:block;margin:0 auto;border:1px solid #E6E6E6"></video>'
+
+def NUMS(*items):
+    cells = ''.join(f'<div style="text-align:center"><div style="font-size:56px;font-weight:600;color:{c}">{v}</div><div style="font-size:26px;color:#6B6B6B">{l}</div></div>' for v, l, c in items)
+    return f'<div style="display:flex;justify-content:center;gap:140px;margin-top:28px">{cells}</div>'
+
+def table(head, rows, widths):
+    th = ''.join(f'<th style="text-align:{"left" if i == 0 else "center"};padding:14px 24px;font-weight:600;color:{MUTED};font-size:26px;width:{w}px">{h}</th>' for i, (h, w) in enumerate(zip(head, widths)))
+    body = ''
+    for r, us in rows:
+        body += '<tr>' + ''.join(f'<td style="text-align:{"left" if i == 0 else "center"};padding:22px 24px;border-top:1px solid #DADADA;font-size:{34 if i else 32}px;font-weight:{600 if us or i else 400};color:{c}">{v}</td>'
+                                 for i, (v, c) in enumerate(r)) + '</tr>'
+    return f'<table style="border-collapse:collapse;margin:40px auto 0">{"<tr>" + th + "</tr>"}{body}</table>'
+
+def bars(data, vmax, unit, target=None, w=1000, h=560, cap=None):
+    x0, y0, top = 110, h - 90, 40
+    sy = (y0 - top) / vmax
+    g = [f'<line x1="{x0}" y1="{y0}" x2="{w}" y2="{y0}" stroke="{INK}" stroke-width="2"/>',
+         f'<text x="30" y="{(top + y0) / 2}" font-size="24" fill="{MUTED}" transform="rotate(-90 30 {(top + y0) / 2})" text-anchor="middle">{unit}</text>']
+    if target:
+        g.append(f'<line x1="{x0}" y1="{y0 - target * sy}" x2="{w}" y2="{y0 - target * sy}" stroke="{FAINT}" stroke-dasharray="8 8" stroke-width="2"/>'
+                 f'<text x="{w}" y="{y0 - target * sy - 10}" font-size="22" text-anchor="end" fill="{MUTED}">target {target:g}</text>')
+    bw = (w - x0 - 60) / len(data)
+    for k, (name, v, c) in enumerate(data):
+        x = x0 + 40 + k * bw
+        lab = f'≥ {v:.1f}' if cap and v >= cap else f'{v:.2f}'
+        g.append(f'<rect x="{x}" y="{y0 - v * sy:.0f}" width="{bw - 60:.0f}" height="{v * sy:.0f}" fill="{c}"/>'
+                 f'<text x="{x + (bw - 60) / 2}" y="{y0 - v * sy - 12:.0f}" font-size="26" text-anchor="middle" fill="{INK}">{lab}</text>'
+                 f'<text x="{x + (bw - 60) / 2}" y="{y0 + 36}" font-size="24" text-anchor="middle" fill="{INK}">{name}</text>')
+    return f'<svg viewBox="0 0 {w + 20} {h}" style="width:{w}px">' + ''.join(g) + '</svg>'
+
+MODELS = (HERE.parent / 'assets/models.json').read_text()
+
+def V3(model, w, h, extra=''):
+    return f'<div class="v3" data-model="{model}" data-w="{w}" data-h="{h}" {extra} style="width:{w}px;height:{h}px;cursor:grab;touch-action:none"></div>'
+
+def step(model, name, lesson, us=False):
+    return (f'<div style="width:316px">{V3(model, 316, 420)}<p style="font-weight:600;font-size:32px;color:{KW if us else INK};margin:8px 0 12px">{name}</p>'
+            f'<p style="font-size:26px;line-height:1.3">{lesson}</p></div>')
+
+def CAP(*items, w=1560):
+    return f'<div class="vidrow" style="width:{w}px;margin:14px auto 0">' + ''.join(f'<p class="{"us" if u else ""}" style="font-size:30px">{t}</p>' for t, u in items) + '</div>'
+
+def cradle_svg():
+    """Side section (closing axis horizontal, finger length vertical): handle between flat pads, and in the cradle."""
+    def handle(cx, cy, rot=0, r=36, h=150):
+        return f'<rect x="{cx - r}" y="{cy - h / 2}" width="{2 * r}" height="{h}" rx="{r}" fill="{OBJ}" transform="rotate({rot} {cx} {cy})"/>'
+    flat = (f'<g transform="translate(110,0)"><rect x="40" y="20" width="60" height="360" fill="{SINGLE}"/><rect x="100" y="60" width="10" height="300" fill="{PAD}"/>'
+            f'<rect x="192" y="60" width="10" height="300" fill="{PAD}"/><rect x="202" y="20" width="60" height="360" fill="{RIGID}"/>'
+            + handle(151, 200, 9) + f'<text x="151" y="430" font-size="28" text-anchor="middle" fill="{INK}">flat pads: the handle turns</text></g>')
+    def ridge(x, y, s, up):
+        d = 1 if up else -1
+        return f'<polygon fill="{INK}" points="{x},{y} {x + s * 44},{y - d * 46} {x + s * 44},{y - d * 60} {x},{y - d * 60}"/>'
+    cx = 760
+    cr = (f'<g><rect x="{cx - 120}" y="20" width="60" height="360" fill="{SINGLE}"/><rect x="{cx + 60}" y="20" width="60" height="360" fill="{RIGID}"/>'
+          + ridge(cx - 60, 142, 1, True) + ridge(cx - 60, 258, 1, False) + ridge(cx + 60, 142, -1, True) + ridge(cx + 60, 258, -1, False)
+          + handle(cx, 200, 0, 52, 190) + f'<text x="{cx}" y="430" font-size="28" text-anchor="middle" fill="{INK}">cradle: wedged on four lines</text></g>')
+    return '<svg viewBox="0 0 1000 450" style="width:1400px">' + flat + cr + '</svg>'
+
+def LESS(*items, w=1920):
+    return f'<div style="display:flex;width:{w}px;margin:6px auto 0">' + ''.join(f'<div style="flex:1;padding:0 14px;text-align:center"><p style="font-weight:600;font-size:28px;color:{KW if u else INK}">{n}</p><p style="font-size:24px;color:{MUTED};margin-top:6px;line-height:1.3">{t}</p></div>' for n, t, u in items) + '</div>'
+
+
+R100 = json.load(open(Z / 'handles_i100_20261210/results.json'))
+R10 = json.load(open(Z / 'handles_bridge_20261209/results.json'))
+HANDLES = [('nominal_12x25', 12, 25, 's'), ('thin_8x20', 8, 20, 's'), ('thick_16x30', 16, 30, 's'), ('tall_10x32', 10, 32, 's'),
+           ('round_18', 18, 18, 's'), ('oval_20x28', 20, 28, 'e'), ('boxy_14x22', 14, 22, 'r')]
+DZ = (-10, -5, 0, 5, 10)
+BLUE = '#3E6A99'
+
+def icon(t, h, kind, cx, cy, k=2.2, fill=OBJ):
+    if kind == 'e':
+        return f'<ellipse cx="{cx}" cy="{cy}" rx="{t * k / 2}" ry="{h * k / 2}" fill="{fill}"/>'
+    rx = 2 * k if kind == 'r' else t * k / 2
+    return f'<rect x="{cx - t * k / 2}" y="{cy - h * k / 2}" width="{t * k}" height="{h * k}" rx="{rx}" fill="{fill}"/>'
+
+def family_svg():
+    g = ''
+    for i, (n, t, h, kind) in enumerate(HANDLES):
+        cx = 130 + i * 235
+        g += icon(t, h, kind, cx, 170, 7) + f'<text x="{cx}" y="345" font-size="30" text-anchor="middle" fill="{INK}">{t} × {h}</text>'
+    return f'<svg viewBox="0 0 1680 370" style="width:1680px">{g}</svg>'
+
+def grid(res, gripper, title, us=False, w=520):
+    """7 handles x 5 positions. Cell = how hard the handle can be turned before it lets go (darker = more); open cell with a cross = let go almost at once."""
+    c0, r0, cw, ch = 86, 64, 80, 62
+    g = f'<text x="{c0 + 2.5 * cw}" y="30" font-size="30" font-weight="600" text-anchor="middle" fill="{KW if us else INK}">{title}</text>'
+    for i, (n, t, h, kind) in enumerate(HANDLES):
+        y = r0 + i * ch
+        g += icon(t, h, kind, 40, y + ch / 2 - 2, 1.5, MUTED)
+        for j, dz in enumerate(DZ):
+            v = next(r['score'] for r in res if r['gripper'] == gripper and r['handle'] == n and r['dz'] == dz)
+            x = c0 + j * cw
+            if v < .25:
+                g += (f'<rect x="{x + 3}" y="{y + 3}" width="{cw - 6}" height="{ch - 6}" fill="#fff" stroke="{KW}" stroke-width="2"/>'
+                      f'<path d="M{x + 28} {y + 19} l24 24 m0 -24 l-24 24" stroke="{KW}" stroke-width="3"/>')
+            else:
+                a = min(1., .25 + .75 * (v - .25) / .75)
+                g += f'<rect x="{x + 3}" y="{y + 3}" width="{cw - 6}" height="{ch - 6}" fill="{BLUE}" fill-opacity="{a:.2f}"/>'
+    for j, dz in enumerate(DZ):
+        g += f'<text x="{c0 + j * cw + cw / 2}" y="{r0 + 7 * ch + 30}" font-size="22" text-anchor="middle" fill="{MUTED}">{dz:+d}</text>'
+    return f'<svg viewBox="0 0 {c0 + 5 * cw + 10} {r0 + 7 * ch + 44}" style="width:{w}px">{g}</svg>'
+
+def slope_svg():
+    def panel(x0, deg, label, slides):
+        import math
+        L = 330; a = math.radians(deg); bx, by = x0, 330
+        ex, ey = bx + L * math.cos(a), by - L * math.sin(a)
+        fa = math.radians(26.6); fx, fy = bx + L * math.cos(fa), by - L * math.sin(fa)
+        t = .62; px, py = bx + t * L * math.cos(a), by - t * L * math.sin(a)
+        cx, cy = px - 46 * math.sin(a), py - 46 * math.cos(a)
+        g = (f'<polygon points="{bx},{by} {ex},{by} {ex},{ey}" fill="{INK}"/>'
+             f'<line x1="{bx}" y1="{by}" x2="{fx}" y2="{fy}" stroke="{KW}" stroke-width="3" stroke-dasharray="9 8"/>'
+             f'<circle cx="{cx}" cy="{cy}" r="46" fill="{OBJ}"/>'
+             f'<text x="{bx + 165}" y="{by + 50}" font-size="30" text-anchor="middle" fill="{INK}">face at {deg}°</text>'
+             f'<text x="{bx + 165}" y="{by + 92}" font-size="30" font-weight="600" text-anchor="middle" fill="{KW if slides else MUTED}">{label}</text>')
+        if slides:
+            sx, sy = cx - 70 * math.cos(a), cy + 70 * math.sin(a)
+            g += f'<line x1="{cx - 56 * math.cos(a)}" y1="{cy + 56 * math.sin(a)}" x2="{sx - 60 * math.cos(a)}" y2="{sy + 60 * math.sin(a)}" stroke="{KW}" stroke-width="5" marker-end="url(#ah)"/>'
+        return g
+    return (f'<svg viewBox="0 0 1200 440" style="width:1300px"><defs><marker id="ah" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="{KW}"/></marker></defs>'
+            + panel(120, 28, 'the handle stays put', False) + panel(700, 34, 'the handle slides home', True)
+            + f'<text x="600" y="40" font-size="26" text-anchor="middle" fill="{KW}">dashed: the steepest face friction can hold (27°)</text></svg>')
+
+def creep_svg():
+    xs = [220, 520, 820]; y0, top, vmax = 430, 50, .45
+    Y = lambda v: y0 - (y0 - top) * v / vmax
+    def line(vals, c, lab, dy):
+        pts = ' '.join(f'{x},{Y(v):.0f}' for x, v in zip(xs, vals))
+        return (f'<polyline points="{pts}" fill="none" stroke="{c}" stroke-width="5"/>' + ''.join(f'<circle cx="{x}" cy="{Y(v):.0f}" r="9" fill="{c}"/>' for x, v in zip(xs, vals))
+                + f'<text x="{xs[0] - 20}" y="{Y(vals[0]) + dy:.0f}" font-size="28" font-weight="600" fill="{c}" text-anchor="end">{lab}</text>')
+    g = (f'<line x1="140" y1="{y0}" x2="900" y2="{y0}" stroke="{INK}" stroke-width="2"/>'
+         + ''.join(f'<text x="{x}" y="{y0 + 40}" font-size="26" text-anchor="middle" fill="{INK}">{t}</text>' for x, t in zip(xs, ('5× slower', 'our test', '4× faster')))
+         + f'<text x="520" y="{y0 + 84}" font-size="24" text-anchor="middle" fill="{MUTED}">how fast the turning load is raised</text>'
+         + f'<text x="40" y="{(y0 + top) / 2}" font-size="24" fill="{MUTED}" transform="rotate(-90 40 {(y0 + top) / 2})" text-anchor="middle">load at release (N·m)</text>'
+         + line([.12, .27, .38], RIGID, 'old setting', 10) + line([.35, .38, .38], KW, 'fixed', -16))
+    return f'<svg viewBox="-60 0 1000 530" style="width:1000px">{g}</svg>'
+
+S('cover', f"""<h1 style="margin-top:24px">One cradle for <span class="kw">seven</span> knife handles</h1>
+<div class="main"><div class="center">{family_svg()}</div>
+<p class="small" style="text-align:center;margin-top:40px">Handle cross-sections, mm. Simulation results, December 10, 2026</p></div>""")
+
+S('problem', f"""<h2>Yesterday's gripper fit <span class="kw">one</span> handle, in one place</h2>
+<div class="main"><div class="split" style="gap:90px;justify-content:center">{grid(R100, 'prev_final', 'Yesterday', w=640)}
+<div class="tldr" style="flex:0 0 720px;font-size:34px"><p>Rows: seven handles.<br>Columns: handle placed up to 10 mm off the cradle.</p><br>
+<p><span style="color:{BLUE};font-weight:600">Blue</span> = held. Darker = held harder.<br><b>Crossed</b> = let go almost at once.</p><br>
+<p>Off-centre, the hold gets <b>weak</b> or is lost.</p></div></div></div>""")
+
+S('three', f"""<h2>Taller ridges with a steeper face hold them <span class="kw">all</span></h2>
+<div class="main"><div style="display:flex;justify-content:center;gap:70px">{grid(R100, 'prev_final', 'Yesterday')}{grid(R100, 'new', 'Last night')}{grid(R100, 'v2_s2_e197', 'Today', True)}</div>
+<p class="small" style="text-align:center;margin-top:30px">Columns: handle −10 to +10 mm off the cradle. Blue = held, crossed = let go. The light row is the round handle.</p></div>""")
+
+S('video-mis', f"""<h2>Handle 10 mm off: stuck on the ridge, or <span class="kw">slides home</span></h2>
+<div class="main">{VID('mis_cmp.mp4', 'Simulation seen along the knife handle, which starts 10 mm away from the cradle centre. In yesterday’s and last night’s grippers the handle ends up resting on a ridge and turns when loaded; in today’s gripper it slides to the centre of the cradle and stays', 1560)}
+{CAP(('yesterday: sits on a ridge', 0), ('last night: jammed on a ridge', 0), ('today: slides to the centre', 1))}</div>""")
+
+S('why-slope', f"""<h2>Why: the face must be well <span class="kw">steeper</span> than friction</h2>
+<div class="main"><div class="center">{slope_svg()}</div>
+<p class="body" style="text-align:center;margin-top:20px">Last night's ridges were only 2° steeper than friction: not enough.</p></div>""")
+
+S('video-fam', f"""<h2>Seven handles, all 10 mm off, all <span class="kw">slide home</span></h2>
+<div class="main" style="margin:0 -112px">{VID('fam_cmp.mp4', 'Simulation seen along the handle: seven handle shapes each start 10 mm from the cradle centre of today’s gripper; as the jaws close each slides to the centre', 1920).replace('border:1px solid #E6E6E6', 'border:0')}
+<p class="small" style="text-align:center;margin-top:16px">Today's gripper. After closing, each handle is turned about its own axis until it lets go.</p></div>""")
+
+S('view3d', f"""<h2>The three cradles. <span class="kw">Drag</span> to turn</h2>
+<div class="main"><div style="display:flex;justify-content:center;gap:40px">
+<div style="text-align:center">{V3('prev', 540, 700, 'data-allhi="1" data-gap="12"')}<p style="font-size:30px;font-weight:600">Yesterday</p><p class="small">ridges 6 mm high</p></div>
+<div style="text-align:center">{V3('dec9', 540, 700, 'data-allhi="1" data-gap="15"')}<p style="font-size:30px;font-weight:600">Last night</p><p class="small">10 mm high, shallow face</p></div>
+<div style="text-align:center">{V3('e197', 540, 700, 'data-allhi="1" data-gap="12"')}<p style="font-size:30px;font-weight:600;color:{KW}">Today</p><p class="small">10 mm high, steeper face</p></div></div></div>""")
+
+S('div-test', '<h2>A flaw in<br>our own test</h2>', 'divider')
+
+S('creep', f"""<h2>The old test let the handle <span class="kw">creep</span></h2>
+<div class="main"><div class="split">{creep_svg()}
+<div class="tldr"><p class="t">TLDR:</p><p>The simulator let a held handle turn <b>slowly</b>, so a slower test gave a lower number.<br><br>One solver setting fixes it. Round handle shown.</p></div></div></div>""")
+
+S('creep-effect', f"""<h2>Creep was doing the <span class="kw">centring</span></h2>
+<div class="main"><div style="display:flex;justify-content:center;gap:150px">{grid(R10, 'family_bridge', 'Last night, old test', w=600)}{grid(R100, 'new', 'Last night, fixed test', w=600)}</div>
+<p class="body" style="text-align:center;margin-top:30px">Same gripper. With the fix, three handles no longer slide home.</p></div>""")
+
+S('round', f"""<h2>The round handle: only <span class="kw">friction</span> holds it</h2>
+<div class="main"><div class="split">{bars([('40 N, grip 0.5', .37, RIGID), ('40 N, grip 1.0', .70, RIGID), ('80 N, grip 0.5', .74, RIGID), ('80 N, grip 1.0', 1.06, KW)], 1.25, 'held roll torque (N·m)', target=1.0, w=1050)}
+<div class="tldr"><p class="t">TLDR:</p><p>No ridge shape helps a round handle: best of <b>600 designs</b> is the same.<br><br>Stickier pads or more force do.</p></div></div></div>""")
+
+S('next', """<h2>Now: the search again, with the <span class="kw">fixed</span> test</h2>
+<div class="main"><div class="steps"><div class="step done"><h3>Seven handles</h3><p>one cradle holds them,<br>10 mm off-centre</p></div>
+<div class="step on"><h3>Search, fixed test</h3><p>600 designs,<br>running now</p></div>
+<div class="step"><h3>Pads vs ridges</h3><p>sticky pads, slippery ridges:<br>needs real friction values</p></div></div></div>""")
+
+S('div-backup', '<h2>Backup:<br>the numbers</h2>', 'divider')
+
+def mean(g, res=R100): v = [r['score'] for r in res if r['gripper'] == g]; return f'{sum(v) / len(v):.2f}', f'{min(v):.2f}'
+ROWS = [('Parallel jaw', 'parallel_jaw', 0), ('No ridges', 'no_cradle', 0), ('Yesterday (ridges 6 mm, 43°)', 'prev_final', 0), ('Last night (10 mm, 28°)', 'new', 0), ('Today (10 mm, 34°)', 'v2_s2_e197', 1)]
+S('numbers', f"""<h2>Backup: all <span class="kw">35</span> cases per gripper</h2>
+<div class="main">{table(['', 'mean (N·m)', 'worst (N·m)'], [([(n, KW if u else INK), (mean(g)[0], INK), (mean(g)[1], INK)], bool(u)) for n, g, u in ROWS], [760, 330, 330])}
+<p class="small" style="text-align:center;margin-top:44px">7 handles × 5 positions. Score = weaker of roll and cutting torque held, 40 N per jaw, friction 0.5, limit 2 N·m, fixed test.</p></div>""")
+
+S('backup-limits', """<h2>Backup: <span class="kw">limits</span></h2>
+<div class="main"><div class="tldr" style="flex:0;font-size:30px;line-height:1.6">
+<p>Simulation only, free space, no gravity, 40 N per jaw. Nothing is printed.</p>
+<p>Today's gripper was found by a search scored with the old test. The search with the fixed test is running.</p>
+<p>Every number shown before December 10 used the old test: roll low by 0.03 to 0.11 N·m on four handles checked.</p>
+<p>All surfaces have friction 0.5. Real ridges (nylon) and pads (silicone) differ.</p>
+<p>On the round handle today's gripper is weaker in cutting (0.53 N·m) than last night's (1.79).</p>
+<p>The 2 mm part test was not rerun on today's gripper.</p></div></div>""")
+
+ORDER = ['cover', 'problem', 'three', 'video-mis', 'why-slope', 'video-fam', 'view3d', 'div-test', 'creep', 'creep-effect', 'round', 'next', 'div-backup', 'numbers', 'backup-limits']
+_by = {re.search(r'id="([^"]+)"', s).group(1): s for s in slides}
+slides = [_by[k] for k in ORDER]
+CSS = open(HERE / 'ref_css.txt').read() + '\n.vb{font:600 26px Inter,Arial,sans-serif;padding:10px 26px;border:2px solid #DADADA;border-radius:10px;background:#fff;color:#1A1A1A;cursor:pointer}.vb.on{border-color:#A3242A;color:#A3242A}'
+VIEW = '\n<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>\n<script>\nconst MODELS=__MODELS__;\nconst COL={single:0x5F7387,arms:0x9AA6B2,pad:0xD9A441,hi:0xA3242A,ridge:0x4A5560};\nfunction viewer(el){\n  const M=MODELS[el.dataset.model],W=+el.dataset.w,H=+el.dataset.h,big=!!el.dataset.big,allhi=!!el.dataset.allhi;\n  let r;try{r=new THREE.WebGLRenderer({antialias:true,alpha:true});}catch(e){el.textContent=\'3D view needs WebGL\';return;}\n  r.setPixelRatio(Math.min(devicePixelRatio||1,2));r.setSize(W,H);el.appendChild(r.domElement);\n  const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(28,W/H,10,2000);\n  const tip=el.dataset.mode===\'small\';cam.position.set(0,tip?M.L/2:40,tip?205:(big?245:250));cam.lookAt(0,tip?M.L/2-32:0,0);\n  scene.add(new THREE.HemisphereLight(0xffffff,0x8a8a8a,.95));\n  const dl=new THREE.DirectionalLight(0xffffff,.55);dl.position.set(120,220,260);scene.add(dl);\n  const turn=new THREE.Group(),fr=new THREE.Group();scene.add(turn);turn.add(fr);\n  fr.rotation.x=-Math.PI/2;fr.position.y=-M.L/2;            // finger z -> up\n  const jaws={\'-1\':new THREE.Group(),\'1\':new THREE.Group()};fr.add(jaws[\'-1\'],jaws[\'1\']);\n  const edge=new THREE.LineBasicMaterial({color:0x1A1A1A,transparent:true,opacity:.35});\n  function add(g,geo,color,hi,opacity){\n    geo=geo.toNonIndexed();geo.computeVertexNormals();\n    const m=new THREE.MeshStandardMaterial({color,roughness:.75,metalness:0,flatShading:true,polygonOffset:true,polygonOffsetFactor:hi?0:2,polygonOffsetUnits:hi?0:2,transparent:opacity<1,opacity,depthWrite:opacity>=1});\n    const mesh=new THREE.Mesh(geo,m);g.add(mesh);mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo,25),edge));return mesh;}\n  for(const p of M.parts){const geo=new THREE.BufferGeometry();geo.setAttribute(\'position\',new THREE.Float32BufferAttribute(p.v,3));geo.setIndex(p.f);\n    const role=(allhi&&p.role===\'ridge\')?\'hi\':p.role;add(jaws[p.side],geo,COL[role],role===\'hi\',(tip&&p.side===-1)?.28:1);}\n  // knife handle: 12 x 25 mm stadium, 100 mm long, across the fingers at the grasp height\n  const sh=new THREE.Shape(),rr=+(el.dataset.hr||6),st=+(el.dataset.hs||6.5);sh.moveTo(rr,-st);sh.lineTo(rr,st);sh.absarc(0,st,rr,0,Math.PI,false);sh.lineTo(-rr,-st);sh.absarc(0,-st,rr,Math.PI,2*Math.PI,false);\n  const hg=new THREE.ExtrudeGeometry(sh,{depth:100,bevelEnabled:false,curveSegments:10});\n  hg.applyMatrix4(new THREE.Matrix4().makeBasis(new THREE.Vector3(0,1,0),new THREE.Vector3(0,0,1),new THREE.Vector3(1,0,0)));\n  hg.translate(-50,0,M.grasp_z);\n  const handle=add(fr,hg,0x1A1A1A,true,.3);\n  const cube=add(fr,new THREE.BoxGeometry(2,2,2),0x1A1A1A,true,1);cube.position.set(0,0,M.L-6);cube.visible=false;\n  const G0=+(el.dataset.gap||12);let gap=G0,target=G0,ry=.6,rx=.12,drag=null,idle=0,last=performance.now();\n  el.setMode=m=>{target=m===\'small\'?2:G0;handle.visible=m!==\'small\';cube.visible=m===\'small\';};\n  if(tip){ry=1.25;gap=target=2;el.setMode(\'small\');}\n  const cv=r.domElement;\n  cv.addEventListener(\'pointerdown\',e=>{drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId);el.style.cursor=\'grabbing\';});\n  cv.addEventListener(\'pointermove\',e=>{if(!drag)return;ry+=(e.clientX-drag[0])*.01;rx=Math.max(-1.2,Math.min(1.2,rx+(e.clientY-drag[1])*.01));drag=[e.clientX,e.clientY];idle=2.5;});\n  const up=()=>{drag=null;el.style.cursor=\'grab\';};cv.addEventListener(\'pointerup\',up);cv.addEventListener(\'pointercancel\',up);\n  [\'touchstart\',\'touchend\'].forEach(t=>el.addEventListener(t,e=>e.stopPropagation()));\n  (function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;\n    if(!el.closest(\'section\').classList.contains(\'on\'))return;\n    if(!drag){idle-=dt;if(idle<=0)ry+=dt*.45;}\n    gap+=(target-gap)*Math.min(1,dt*6);jaws[\'-1\'].position.y=-gap/2;jaws[\'1\'].position.y=gap/2;\n    turn.rotation.set(rx,ry,0);r.render(scene,cam);})(last);\n}\ndocument.querySelectorAll(\'.v3\').forEach(viewer);\ndocument.querySelectorAll(\'.vb\').forEach(b=>b.onclick=()=>{const s=b.closest(\'section\');s.querySelectorAll(\'.vb\').forEach(x=>x.classList.toggle(\'on\',x===b));s.querySelectorAll(\'.v3\').forEach(v=>v.setMode&&v.setMode(b.dataset.mode));});\n</script>\n'.replace('__MODELS__', MODELS)
+html = f'''<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seven Knife Handles</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap">
+<style>{CSS}</style></head>
+<body>
+<div id="stage">
+{chr(10).join(slides)}
+</div>
+<div id="nav"><button id="prev" aria-label="Previous slide">&#8592;</button><span id="count"></span><button id="next" aria-label="Next slide">&#8594;</button></div>
+<script>
+const S=[...document.querySelectorAll('#stage > section')];let i=0;
+function fit(){{const st=document.getElementById('stage');const s=Math.min(innerWidth/1920,(innerHeight-40)/1080);st.style.transform='scale('+s+') translate(-50%,-50%)';st.style.marginTop='-20px';}}
+function show(n){{i=Math.max(0,Math.min(S.length-1,n));S.forEach((s,j)=>{{s.classList.toggle('on',j===i);s.querySelectorAll('video').forEach(v=>{{if(j===i){{v.currentTime=0;v.play().catch(()=>{{}})}}else v.pause()}})}});document.getElementById('count').textContent=(i+1)+' / '+S.length;try{{history.replaceState(null,'','#'+(i+1))}}catch(e){{}}}}
+addEventListener('keydown',e=>{{if(['ArrowRight','PageDown',' '].includes(e.key))show(i+1);if(['ArrowLeft','PageUp'].includes(e.key))show(i-1);}});
+document.getElementById('prev').onclick=()=>show(i-1);document.getElementById('next').onclick=()=>show(i+1);
+let x0=null;addEventListener('touchstart',e=>x0=e.touches[0].clientX);addEventListener('touchend',e=>{{if(x0===null)return;const d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>40)show(i+(d<0?1:-1));x0=null;}});
+addEventListener('resize',fit);fit();show((parseInt(location.hash.slice(1))||1)-1);
+</script>
+{VIEW}
+</body></html>'''
+OUT.write_text(html)
+print('wrote', OUT, len(slides), 'slides')
