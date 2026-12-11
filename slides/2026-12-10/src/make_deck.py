@@ -432,6 +432,13 @@ S('methods', f'''<h2>Every <span class="kw">method</span> from the papers, same 
 <div class="main" style="margin-top:-10px"><div class="gen" data-src="assets/methods.json" data-w="285" data-h="400" style="display:flex;justify-content:center;gap:14px"></div>
 <div style="text-align:center;margin-top:26px"><svg class="genplot" viewBox="0 0 1500 250" style="width:1500px"></svg></div>
 <p class="small" style="text-align:center">12 slots per jaw: <b style="color:#A3242A">red</b> fin that locks, <b style="color:#B8860B">yellow</b> fin left free, <b style="color:#4A5560">dark</b> rigid ridge. Score: 2 handles × 4 grasps, faster test. Budget 800 proposals each; the plot counts different designs (a repeat is not simulated again).</p></div>''')
+def vmean(n):
+    v = [smean(vsweep(n), 'depth', d) for d in DEPTHS]; v = [x for x in v if x is not None]
+    return sum(v) / len(v) if v else 0.
+S('methods-valid', f"""<h2>On the full test, the <span class="kw">structure</span> matters more than the method</h2>
+<div class="main" style="text-align:center">{bars([('random', vmean('m_random'), RIGID), ('Transform2Act', vmean('m_t2a'), RIGID), ('CuCo', vmean('m_cuco'), RIGID), ('BodyGen', vmean('m_bodygen'), RIGID), ('LLM operator', vmean('m_llm'), RIGID), ('plain comb', vmean('comb'), SINGLE), ('flat tops', vmean('comb_square'), KW)], 1.0, 'mean torque held (N·m)', w=1500, h=600)}
+<p class="small" style="text-align:center;margin-top:10px">Each method's best slot row, re-tested on 7 handles at 8 places along the finger. The fast score used 2 handles; its gains over a plain comb did not carry over. Plain comb and flat tops: winners of the structure search.</p></div>""")
+
 S('div-methods', '<h2>All the methods<br>from the papers</h2>', 'divider')
 
 S('methods-map', f"""<h2>What we took from each <span class="kw">paper</span></h2>
@@ -473,7 +480,7 @@ S('evo', f"""<h2>The search <span class="kw">grows</span> the cradle, design by 
 <div><svg class="evoplot" viewBox="0 0 760 470" style="width:760px"></svg><p class="evocap body" style="text-align:center;margin-top:18px"></p>
 <p class="small" style="text-align:center;margin-top:14px">200 designs, each tested on 7 handles in 3 places. Ridges in red.</p></div></div></div>""")
 
-ORDER_ = ['cover', 'problem', 'three', 'video-mis', 'why-slope', 'video-fam', 'view3d', 'div-test', 'creep', 'creep-effect', 'round', 'div-pose', 'pose-problem', 'pose-saddle', 'pose-video', 'pose-video2', 'pose-fins', 'pose-tilt', 'pose-lock', 'div-gen', 'tree', 'gen', 'gen2', 'gen-valid', 'evo', 'div-methods', 'methods-map', 'methods', 'next', 'div-backup', 'numbers', 'backup-limits']
+ORDER_ = ['cover', 'problem', 'three', 'video-mis', 'why-slope', 'video-fam', 'view3d', 'div-test', 'creep', 'creep-effect', 'round', 'div-pose', 'pose-problem', 'pose-saddle', 'pose-video', 'pose-video2', 'pose-fins', 'pose-tilt', 'pose-lock', 'div-gen', 'tree', 'gen', 'gen2', 'gen-valid', 'evo', 'div-methods', 'methods-map', 'methods', 'methods-valid', 'next', 'div-backup', 'numbers', 'backup-limits']
 ORDER = [k for k in ORDER_ if not k.startswith('reconfig')]
 ORDER[ORDER.index('methods') + 1:ORDER.index('methods') + 1] = (['reconfig'] if HAS_RC else []) + (['reconfig-result'] if HAS_RR else [])
 _by = {re.search(r'id="([^"]+)"', s).group(1): s for s in slides}
