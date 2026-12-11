@@ -417,6 +417,17 @@ S('gen2', f'''<h2>Then four <span class="kw">edits</span> of the winning comb</h
 <div class="main" style="margin-top:-10px"><div class="gen" data-src="assets/gen2.json" data-w="400" data-h="470" style="display:flex;justify-content:center;gap:30px"></div>
 <div style="text-align:center;margin-top:26px"><svg class="genplot" viewBox="0 0 1500 250" style="width:1500px"></svg></div>
 <p class="small" style="text-align:center">Score: mean torque held over 4 handles × 5 grasps (root to tip, and tilted 20°). Moving or raised parts in red.</p></div>''')
+VAL = Z / 'validate_20261211'
+def vsweep(n):
+    f = VAL / n / 'results.json'
+    return json.load(open(f)) if f.exists() else []
+def valong(lab, n, c, b): return (lab, [smean(vsweep(n), 'depth', d) for d in DEPTHS], c, b)
+def vtilt(lab, n, c, b): return (lab, [smean(vsweep(n), 'tilt', t) for t in TILTS], c, b)
+S('gen-valid', f"""<h2>Full test: flat-topped fins hold <span class="kw">more</span>, everywhere but the tip</h2>
+<div class="main"><div class="split" style="gap:20px">{lines(along(('fixed cradle', 'rigid_free2', RIGID, 0)) + [valong('first comb', 'comb', SINGLE, 0), valong('no lock, stiff', 'comb_free_stiff', '#C9C9C9', 0), valong('flat tops', 'comb_square', KW, 1)], DEPTHS, DLAB, 'where on the finger the handle is held', w=930, vmax=1.25)}
+{lines(tilt(('fixed cradle', 'rigid_free2', RIGID, 0)) + [vtilt('first comb', 'comb', SINGLE, 0), vtilt('no lock, stiff', 'comb_free_stiff', '#C9C9C9', 0), vtilt('flat tops', 'comb_square', KW, 1)], TILTS, TLAB, 'handle tilted in the grasp', w=930, vmax=1.25)}</div>
+<p class="small" style="text-align:center;margin-top:10px">Search winners re-tested on 7 handles, slow ramp. Mean torque held, N·m.</p></div>""")
+
 S('methods', f'''<h2>Every <span class="kw">method</span> from the papers, same problem, same budget</h2>
 <div class="main" style="margin-top:-10px"><div class="gen" data-src="assets/methods.json" data-w="285" data-h="400" style="display:flex;justify-content:center;gap:14px"></div>
 <div style="text-align:center;margin-top:26px"><svg class="genplot" viewBox="0 0 1500 250" style="width:1500px"></svg></div>
@@ -462,7 +473,7 @@ S('evo', f"""<h2>The search <span class="kw">grows</span> the cradle, design by 
 <div><svg class="evoplot" viewBox="0 0 760 470" style="width:760px"></svg><p class="evocap body" style="text-align:center;margin-top:18px"></p>
 <p class="small" style="text-align:center;margin-top:14px">200 designs, each tested on 7 handles in 3 places. Ridges in red.</p></div></div></div>""")
 
-ORDER_ = ['cover', 'problem', 'three', 'video-mis', 'why-slope', 'video-fam', 'view3d', 'div-test', 'creep', 'creep-effect', 'round', 'div-pose', 'pose-problem', 'pose-saddle', 'pose-video', 'pose-video2', 'pose-fins', 'pose-tilt', 'pose-lock', 'div-gen', 'tree', 'gen', 'gen2', 'evo', 'div-methods', 'methods-map', 'methods', 'next', 'div-backup', 'numbers', 'backup-limits']
+ORDER_ = ['cover', 'problem', 'three', 'video-mis', 'why-slope', 'video-fam', 'view3d', 'div-test', 'creep', 'creep-effect', 'round', 'div-pose', 'pose-problem', 'pose-saddle', 'pose-video', 'pose-video2', 'pose-fins', 'pose-tilt', 'pose-lock', 'div-gen', 'tree', 'gen', 'gen2', 'gen-valid', 'evo', 'div-methods', 'methods-map', 'methods', 'next', 'div-backup', 'numbers', 'backup-limits']
 ORDER = [k for k in ORDER_ if not k.startswith('reconfig')]
 ORDER[ORDER.index('methods') + 1:ORDER.index('methods') + 1] = (['reconfig'] if HAS_RC else []) + (['reconfig-result'] if HAS_RR else [])
 _by = {re.search(r'id="([^"]+)"', s).group(1): s for s in slides}
