@@ -268,10 +268,14 @@ S('pose-tilt', f"""<h2>Tilted handles: the comb <span class="kw">follows</span><
 <div class="main"><div class="split">{lines(tilt(('fixed cradle', 'rigid_free2', RIGID, 0), ('sliding cradle', 'saddle_free2', SINGLE, 0), ('comb of fins', FINS, KW, 1)), TILTS, TLAB, 'handle tilted in the grasp', w=1000)}
 <div class="tldr"><p class="t">TLDR:</p><p>Tilted up to 20°: comb <b>0.8</b>, fixed cradle 0.56 to 0.73.<br><br>At 30° all three drop to about 0.4.</p></div></div></div>""")
 
+S('pose-lock', f"""<h2>How strong must the fin <span class="kw">lock</span> be? About 20 N</h2>
+<div class="main" style="text-align:center">{bars([('no lock', .41, RIGID), ('holds 10 N', .61, RIGID), ('20 N', .65, KW), ('50 N', .66, RIGID), ('100 N', .69, RIGID), ('never lets go', .71, RIGID)], .9, 'mean torque held (N·m)', w=1400, h=600)}
+<p class="small" style="text-align:center;margin-top:10px">Each fin's lock lets go above the force shown. 7 handles, 8 places along the finger.</p></div>""")
+
 S('next', """<h2>Now: the structure search keeps <span class="kw">running</span></h2>
 <div class="main"><div class="steps"><div class="step done"><h3>Any grasp pose</h3><p>comb of fins holds<br>root to tip, and tilted</p></div>
 <div class="step on"><h3>Structure search</h3><p>four structures,<br>then the winner's variants</p></div>
-<div class="step"><h3>A real lock</h3><p>the fin lock is ideal here;<br>one fin sees up to 310 N</p></div></div></div>""")
+<div class="step"><h3>A real lock</h3><p>needs about 20 N per fin;<br>the mechanism is not designed yet</p></div></div></div>""")
 
 S('div-backup', '<h2>Backup:<br>the numbers</h2>', 'divider')
 
@@ -285,7 +289,7 @@ S('backup-limits', """<h2>Backup: <span class="kw">limits</span></h2>
 <div class="main"><div class="tldr" style="flex:0;font-size:30px;line-height:1.6">
 <p>Simulation only, free space, no gravity, 40 N per jaw. Nothing is printed.</p>
 <p>Today's cradle was found by a search scored with the old test; the design-by-design replay uses that search.</p>
-<p>The comb is a mechanism model: ideal lock after closing, fins 3.9 mm thick, 8 mm travel, 0.3 N springs. One locked fin carried up to 310 N.</p>
+<p>The comb is a mechanism model: ideal lock after closing, fins 3.9 mm thick, 8 mm travel, 0.3 N springs. A lock that lets go at 20 N keeps 0.65 of the ideal 0.71 N·m; ideal locks see up to 470 N at loads beyond the score.</p>
 <p>Comb curves count 4 of 168 grasps as zero because the contact model was not trusted there (overlap above 1 mm).</p>
 <p>The comb was not tested on the 2 mm part.</p>
 <p>Every number shown before December 10 used the old test: roll low by 0.03 to 0.11 N·m on four handles checked.</p>
@@ -458,7 +462,7 @@ S('evo', f"""<h2>The search <span class="kw">grows</span> the cradle, design by 
 <div><svg class="evoplot" viewBox="0 0 760 470" style="width:760px"></svg><p class="evocap body" style="text-align:center;margin-top:18px"></p>
 <p class="small" style="text-align:center;margin-top:14px">200 designs, each tested on 7 handles in 3 places. Ridges in red.</p></div></div></div>""")
 
-ORDER_ = ['cover', 'problem', 'three', 'video-mis', 'why-slope', 'video-fam', 'view3d', 'div-test', 'creep', 'creep-effect', 'round', 'div-pose', 'pose-problem', 'pose-saddle', 'pose-video', 'pose-video2', 'pose-fins', 'pose-tilt', 'div-gen', 'tree', 'gen', 'gen2', 'evo', 'div-methods', 'methods-map', 'methods', 'next', 'div-backup', 'numbers', 'backup-limits']
+ORDER_ = ['cover', 'problem', 'three', 'video-mis', 'why-slope', 'video-fam', 'view3d', 'div-test', 'creep', 'creep-effect', 'round', 'div-pose', 'pose-problem', 'pose-saddle', 'pose-video', 'pose-video2', 'pose-fins', 'pose-tilt', 'pose-lock', 'div-gen', 'tree', 'gen', 'gen2', 'evo', 'div-methods', 'methods-map', 'methods', 'next', 'div-backup', 'numbers', 'backup-limits']
 ORDER = [k for k in ORDER_ if not k.startswith('reconfig')]
 ORDER[ORDER.index('methods') + 1:ORDER.index('methods') + 1] = (['reconfig'] if HAS_RC else []) + (['reconfig-result'] if HAS_RR else [])
 _by = {re.search(r'id="([^"]+)"', s).group(1): s for s in slides}
