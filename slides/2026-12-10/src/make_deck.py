@@ -416,7 +416,7 @@ S('gen2', f'''<h2>Then four <span class="kw">edits</span> of the winning comb</h
 S('methods', f'''<h2>Every <span class="kw">method</span> from the papers, same problem, same budget</h2>
 <div class="main" style="margin-top:-10px"><div class="gen" data-src="assets/methods.json" data-w="330" data-h="430" style="display:flex;justify-content:center;gap:14px"></div>
 <div style="text-align:center;margin-top:26px"><svg class="genplot" viewBox="0 0 1500 250" style="width:1500px"></svg></div>
-<p class="small" style="text-align:center">12 slots per jaw: <b style="color:#A3242A">red</b> fin that locks, <b style="color:#B8860B">yellow</b> fin left free, <b style="color:#4A5560">dark</b> rigid ridge. Score: 2 handles × 4 grasps, faster test. 800 designs each.</p></div>''')
+<p class="small" style="text-align:center">12 slots per jaw: <b style="color:#A3242A">red</b> fin that locks, <b style="color:#B8860B">yellow</b> fin left free, <b style="color:#4A5560">dark</b> rigid ridge. Score: 2 handles × 4 grasps, faster test. Budget 800 proposals each; the plot counts different designs (a repeat is not simulated again).</p></div>''')
 S('div-methods', '<h2>All the methods<br>from the papers</h2>', 'divider')
 
 S('methods-map', f"""<h2>What we took from each <span class="kw">paper</span></h2>

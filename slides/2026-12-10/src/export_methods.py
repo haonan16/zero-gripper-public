@@ -32,7 +32,11 @@ branches = []
 for arg in ARGV[3:]:
     name, label = arg.split('=', 1); f = root / name / 'history.jsonl'
     if not f.exists(): continue
-    H = [json.loads(l) for l in open(f)]; best, items = -1., []
+    H, seen = [], set()   # a design proposed again is not simulated again: count different designs only
+    for l in open(f):
+        h = json.loads(l); k = json.dumps(h['design'])
+        if k not in seen: seen.add(k); H.append(h)
+    best, items = -1., []
     for i, h in enumerate(H):
         new = h['score'] > best + 1e-9; best = max(best, h['score'])
         it = {'i': i, 'score': round(h['score'], 3), 'best': round(best, 3)}
