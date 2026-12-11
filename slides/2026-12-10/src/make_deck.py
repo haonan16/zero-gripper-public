@@ -382,8 +382,35 @@ document.querySelectorAll('.gen').forEach(gen);
 
 S('div-gen', '<h2>Generating the gripper:<br>structure, then shape</h2>', 'divider')
 
+def tree_svg():
+    """structure tree with the best score of each branch so far (read from the exported files)"""
+    g1 = {b['name']: b for b in json.load(open(HERE.parent / 'assets/gen.json'))['branches']}
+    g2 = {b['name']: b for b in json.load(open(HERE.parent / 'assets/gen2.json'))['branches']} if (HERE.parent / 'assets/gen2.json').exists() else {}
+    def node(x, y, lab, b, sub=''):
+        on = b is not None and b['best'] >= max([q['best'] for q in list(g1.values()) + list(g2.values())]) - 1e-9
+        c = KW if on else INK
+        return (f'<rect x="{x - 170}" y="{y - 62}" width="340" height="124" rx="14" fill="#fff" stroke="{c}" stroke-width="{4 if on else 2}"/>'
+                f'<text x="{x}" y="{y - 14}" font-size="30" font-weight="600" fill="{c}" text-anchor="middle">{lab}</text>'
+                f'<text x="{x}" y="{y + 26}" font-size="26" fill="{MUTED}" text-anchor="middle">{sub or (f"{b["best"]:.2f} N·m, {len(b["items"])} designs" if b else "queued")}</text>')
+    xs1 = [260, 660, 1060, 1460]; n1 = [('flat', 'flat'), ('cradle', 'cradle'), ('comb', 'comb, locks'), ('comb_free', 'comb, free')]
+    xs2 = [260, 660, 1060, 1460]; n2 = [('comb_one', 'comb on one jaw'), ('pins', 'fins split in two'), ('comb_square', 'flat-topped fins'), ('comb_free_stiff', 'no lock, stiff springs')]
+    h = f'<text x="860" y="40" font-size="26" fill="{MUTED}" text-anchor="middle">generation 1: what sits on the grasp face</text>'
+    h += f'<text x="860" y="400" font-size="26" fill="{MUTED}" text-anchor="middle">generation 2: one change to the leader</text>'
+    for x in xs2: h += f'<path d="M1060 192 C1060 300 {x} 330 {x} 438" fill="none" stroke="#C9C9C9" stroke-width="3"/>'
+    for x, (k, lab) in zip(xs1, n1): h += node(x, 130, lab, g1.get(k))
+    for x, (k, lab) in zip(xs2, n2): h += node(x, 500, lab, g2.get(k))
+    return f'<svg viewBox="0 0 1720 580" style="width:1720px">{h}</svg>'
+
+S('tree', f"""<h2>The search edits the <span class="kw">structure</span>, not only sizes</h2>
+<div class="main" style="margin:0 -60px"><div class="center">{tree_svg()}</div>
+<p class="small" style="text-align:center;margin-top:20px">Best score so far per structure: mean torque held over 4 handles × 5 grasps. Red = current leader. Searches still running.</p></div>""")
+
 S('gen', f'''<h2>Four structures <span class="kw">compete</span>; search tunes each</h2>
 <div class="main" style="margin-top:-10px"><div class="gen" data-src="assets/gen.json" data-w="400" data-h="470" style="display:flex;justify-content:center;gap:30px"></div>
+<div style="text-align:center;margin-top:26px"><svg class="genplot" viewBox="0 0 1500 250" style="width:1500px"></svg></div>
+<p class="small" style="text-align:center">Score: mean torque held over 4 handles × 5 grasps (root to tip, and tilted 20°). Moving or raised parts in red.</p></div>''')
+S('gen2', f'''<h2>Then four <span class="kw">edits</span> of the winning comb</h2>
+<div class="main" style="margin-top:-10px"><div class="gen" data-src="assets/gen2.json" data-w="400" data-h="470" style="display:flex;justify-content:center;gap:30px"></div>
 <div style="text-align:center;margin-top:26px"><svg class="genplot" viewBox="0 0 1500 250" style="width:1500px"></svg></div>
 <p class="small" style="text-align:center">Score: mean torque held over 4 handles × 5 grasps (root to tip, and tilted 20°). Moving or raised parts in red.</p></div>''')
 
@@ -392,7 +419,7 @@ S('evo', f"""<h2>The search <span class="kw">grows</span> the cradle, design by 
 <div><svg class="evoplot" viewBox="0 0 760 470" style="width:760px"></svg><p class="evocap body" style="text-align:center;margin-top:18px"></p>
 <p class="small" style="text-align:center;margin-top:14px">200 designs, each tested on 7 handles in 3 places. Ridges in red.</p></div></div></div>""")
 
-ORDER = ['cover', 'problem', 'three', 'video-mis', 'why-slope', 'video-fam', 'view3d', 'div-test', 'creep', 'creep-effect', 'round', 'div-pose', 'pose-problem', 'pose-saddle', 'pose-video', 'pose-video2', 'pose-fins', 'pose-tilt', 'div-gen', 'gen', 'evo', 'next', 'div-backup', 'numbers', 'backup-limits']
+ORDER = ['cover', 'problem', 'three', 'video-mis', 'why-slope', 'video-fam', 'view3d', 'div-test', 'creep', 'creep-effect', 'round', 'div-pose', 'pose-problem', 'pose-saddle', 'pose-video', 'pose-video2', 'pose-fins', 'pose-tilt', 'div-gen', 'tree', 'gen', 'gen2', 'evo', 'next', 'div-backup', 'numbers', 'backup-limits']
 _by = {re.search(r'id="([^"]+)"', s).group(1): s for s in slides}
 slides = [_by[k] for k in ORDER]
 CSS = open(HERE / 'ref_css.txt').read() + '\n.vb{font:600 26px Inter,Arial,sans-serif;padding:10px 26px;border:2px solid #DADADA;border-radius:10px;background:#fff;color:#1A1A1A;cursor:pointer}.vb.on{border-color:#A3242A;color:#A3242A}'

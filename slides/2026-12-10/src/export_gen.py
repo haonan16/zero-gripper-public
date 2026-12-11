@@ -44,10 +44,13 @@ def fins(p, spec):
     z0, z1 = spec.get('z0_mm', f['base_plate_mm'] * 1000 + 2) / 1000, spec.get('z1_mm', (L - f['bridge_mm']) * 1000 - 1) / 1000
     n = int((z1 - z0) / pitch); t = pitch - gap; side = spec.get('side_clear_mm', .6) / 1000
     out = []
+    split = int(spec.get('split', 1))
     for jaw, sgn in (('A', 1), ('B', -1)):
+        if jaw not in spec.get('jaws', 'AB'): continue
         for i in range(n):
             z = z0 + (i + .5) * pitch
             cols = [(0., min(d['single_w'](z - t / 2), d['single_w'](z + t / 2)) / 2 - side)] if jaw == 'A' else [(s * d['centre'](z), d['arm_w'](z + t / 2) / 2 - side) for s in (-1, 1)]
+            cols = [(xc + (2 * q + 1 - split) * hw / split, hw / split - (gap / 2 if split > 1 else 0)) for xc, hw in cols for q in range(split)]
             for xc, hw in cols:
                 b = trimesh.creation.box((2 * hw, h, t)); b.apply_translation((xc, sgn * (pad + h / 2), z))
                 out.append((b, -1 if jaw == 'A' else 1))
@@ -68,7 +71,8 @@ for arg in ARGV[3:]:
             p = yaml.safe_load(open(d / 'finger.yaml'))['provenance']['parameters']
             M = {k: trimesh.load(d / f'{k}.obj', process=False) for k in ('body', 'opposing')}
             parts = [dict(zip('vf', flat(M['body'])), role='single', side=-1), dict(zip('vf', flat(M['opposing'])), role='arms', side=1)]
-            hi = (ridges(p) if p.get('cradle_deg', 0) > 0 else []) + (fins(p, {k: h['params'][k] for k in ('pitch_mm', 'h_mm') if k in h['params']}) if 'pitch_mm' in h['params'] else [])
+            spec = {k: h["params"][k] for k in ("pitch_mm", "h_mm") if k in h["params"]} | {"comb_one": {"jaws": "A"}, "pins": {"split": 2}}.get(name, {})
+            hi = (ridges(p) if p.get('cradle_deg', 0) > 0 else []) + (fins(p, spec) if 'pitch_mm' in h['params'] else [])
             parts += [dict(zip('vf', flat(m)), role='hi', side=s) for m, s in hi]
             it |= {'new': True, 'parts': parts}
         items.append(it)
