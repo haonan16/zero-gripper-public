@@ -414,20 +414,21 @@ S('gen2', f'''<h2>Then four <span class="kw">edits</span> of the winning comb</h
 <div style="text-align:center;margin-top:26px"><svg class="genplot" viewBox="0 0 1500 250" style="width:1500px"></svg></div>
 <p class="small" style="text-align:center">Score: mean torque held over 4 handles × 5 grasps (root to tip, and tilted 20°). Moving or raised parts in red.</p></div>''')
 S('methods', f'''<h2>Every <span class="kw">method</span> from the papers, same problem, same budget</h2>
-<div class="main" style="margin-top:-10px"><div class="gen" data-src="assets/methods.json" data-w="330" data-h="430" style="display:flex;justify-content:center;gap:14px"></div>
+<div class="main" style="margin-top:-10px"><div class="gen" data-src="assets/methods.json" data-w="285" data-h="400" style="display:flex;justify-content:center;gap:14px"></div>
 <div style="text-align:center;margin-top:26px"><svg class="genplot" viewBox="0 0 1500 250" style="width:1500px"></svg></div>
 <p class="small" style="text-align:center">12 slots per jaw: <b style="color:#A3242A">red</b> fin that locks, <b style="color:#B8860B">yellow</b> fin left free, <b style="color:#4A5560">dark</b> rigid ridge. Score: 2 handles × 4 grasps, faster test. Budget 800 proposals each; the plot counts different designs (a repeat is not simulated again).</p></div>''')
 S('div-methods', '<h2>All the methods<br>from the papers</h2>', 'divider')
 
 S('methods-map', f"""<h2>What we took from each <span class="kw">paper</span></h2>
-<div class="main">{table(['paper', 'its method', 'here'], [
- ([('Snake co-design', INK), ('trust-region Bayesian search (TuRBO)', INK), ('their optimizer, on sizes and on slots', INK)], False),
- ([('Transform2Act', INK), ('edit skeleton, then attributes, then act; GNN, PPO', INK), ('skeleton = what sits in each slot', INK)], False),
- ([('BodyGen', INK), ('same, transformer with topology encoding', INK), ('same episode, transformer policy', INK)], False),
- ([('CuCo (OpenReview)', INK), ('cellular automaton grows the body; curriculum', INK), ('row grows 3, 6, 12 cells', INK)], False),
- ([('Learning to Reconfigure', INK), ('learn which joints lock; scheduler picks', INK), ('next: which fins lock, per task', MUTED)], False),
- ([('SuperDex', INK), ('contact simulator', INK), ('2 mm part test; final check', INK)], False)], [430, 720, 560])}
-<p class="small" style="text-align:center;margin-top:30px">Their released code handles capsule or voxel robots only, so the algorithms were rewritten on our design space.</p></div>""")
+<div class="main" style="margin-top:-20px">{table(['paper', 'its method', 'here'], [
+ ([('Snake co-design', INK), ('trust-region search (TuRBO)', INK), ('their optimizer, on slots', INK)], False),
+ ([('', INK), ('language model as search operator', INK), ('their prompt, 24 per call', INK)], False),
+ ([('Transform2Act', INK), ('edit skeleton, then sizes; GNN, PPO', INK), ('skeleton = part in each slot', INK)], False),
+ ([('BodyGen', INK), ('same, with a transformer', INK), ('same episode, transformer', INK)], False),
+ ([('CuCo (OpenReview)', INK), ('automaton grows the body; curriculum', INK), ('row grows 3, 6, 12 cells', INK)], False),
+ ([('Learning to Reconfigure', INK), ('learn which joints lock; scheduler', INK), ('which fins lock, per grasp', INK)], False),
+ ([('SuperDex', INK), ('contact simulator', INK), ('2 mm part test; final check', INK)], False)], [420, 700, 560])}
+<p class="small" style="text-align:center;margin-top:18px">Their released code handles capsule or voxel robots only, so the algorithms were rewritten on our design space.</p></div>""")
 
 
 # Learning to Reconfigure on the comb: shown once the run has data (refresh.sh copies it into assets)
