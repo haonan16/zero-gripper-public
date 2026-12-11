@@ -430,12 +430,36 @@ S('methods-map', f"""<h2>What we took from each <span class="kw">paper</span></h
 <p class="small" style="text-align:center;margin-top:30px">Their released code handles capsule or voxel robots only, so the algorithms were rewritten on our design space.</p></div>""")
 
 
+# Learning to Reconfigure on the comb: shown once the run has data (refresh.sh copies it into assets)
+_rc = HERE.parent / 'assets' / 'reconfig.json'
+HAS_RC = _rc.exists() and len(json.load(open(_rc))['branches']) > 0
+if HAS_RC:
+    S('reconfig', f"""<h2>One comb, a learned <span class="kw">setting</span> for each grasp</h2>
+<div class="main" style="margin-top:-10px"><div class="gen" data-src="assets/reconfig.json" data-w="330" data-h="430" style="display:flex;justify-content:center;gap:14px"></div>
+<div style="text-align:center;margin-top:26px"><svg class="genplot" viewBox="0 0 1500 250" style="width:1500px"></svg></div>
+<p class="small" style="text-align:center">Learning to Reconfigure: the hardware stays, each fin learns lock or free and a pre-set height. <b style="color:#A3242A">Red</b> locks, <b style="color:#B8860B">yellow</b> stays free. Score on that grasp only, 2 handles.</p></div>""")
+_rr = HERE.parent / 'assets' / 'reconfig_result.json'
+HAS_RR = _rr.exists()
+if HAS_RR:
+    _r = json.load(open(_rr)); _T = [('root', 'at the root'), ('tip', 'at the tip'), ('tilted', 'tilted 20°'), ('middle', 'in the middle'), ('between', 'new: between'), ('tilted_back', 'new: tilted back')]
+    _C = ['passive_comb', 'one_for_all', 'scheduler']
+    def _row(t, lab):
+        v = [_r[c][t] for c in _C]; m = max(v)
+        return ([(lab, INK)] + [(f'{x:.2f}', KW if x >= m - 1e-9 else INK) for x in v] + [(_r['scheduler_picks'][t].replace('primitive_', '').replace('_', ' '), MUTED)], False)
+    _mean = [sum(_r[c][t] for t, _ in _T) / len(_T) for c in _C]
+    S('reconfig-result', f"""<h2>Does choosing a setting beat the <span class="kw">passive</span> comb?</h2>
+<div class="main">{table(['handle held', 'passive comb', 'one learned setting', 'scheduler picks', 'setting picked'], [_row(t, l) for t, l in _T] +
+ [([('mean', INK)] + [(f'{x:.2f}', KW if x >= max(_mean) - 1e-9 else INK) for x in _mean] + [('', MUTED)], True)], [380, 300, 360, 320, 320])}
+<p class="small" style="text-align:center;margin-top:26px">Torque held, N·m, 2 handles. Passive comb: every fin up and locking after closing. The last two grasps were never trained on.</p></div>""")
+
 S('evo', f"""<h2>The search <span class="kw">grows</span> the cradle, design by design</h2>
 <div class="main"><div class="split" style="gap:40px"><div class="evo" data-src="assets/evo.json" data-w="760" data-h="700" style="width:760px;height:700px"></div>
 <div><svg class="evoplot" viewBox="0 0 760 470" style="width:760px"></svg><p class="evocap body" style="text-align:center;margin-top:18px"></p>
 <p class="small" style="text-align:center;margin-top:14px">200 designs, each tested on 7 handles in 3 places. Ridges in red.</p></div></div></div>""")
 
-ORDER = ['cover', 'problem', 'three', 'video-mis', 'why-slope', 'video-fam', 'view3d', 'div-test', 'creep', 'creep-effect', 'round', 'div-pose', 'pose-problem', 'pose-saddle', 'pose-video', 'pose-video2', 'pose-fins', 'pose-tilt', 'div-gen', 'tree', 'gen', 'gen2', 'evo', 'div-methods', 'methods-map', 'methods', 'next', 'div-backup', 'numbers', 'backup-limits']
+ORDER_ = ['cover', 'problem', 'three', 'video-mis', 'why-slope', 'video-fam', 'view3d', 'div-test', 'creep', 'creep-effect', 'round', 'div-pose', 'pose-problem', 'pose-saddle', 'pose-video', 'pose-video2', 'pose-fins', 'pose-tilt', 'div-gen', 'tree', 'gen', 'gen2', 'evo', 'div-methods', 'methods-map', 'methods', 'next', 'div-backup', 'numbers', 'backup-limits']
+ORDER = [k for k in ORDER_ if not k.startswith('reconfig')]
+ORDER[ORDER.index('methods') + 1:ORDER.index('methods') + 1] = (['reconfig'] if HAS_RC else []) + (['reconfig-result'] if HAS_RR else [])
 _by = {re.search(r'id="([^"]+)"', s).group(1): s for s in slides}
 slides = [_by[k] for k in ORDER]
 CSS = open(HERE / 'ref_css.txt').read() + '\n.vb{font:600 26px Inter,Arial,sans-serif;padding:10px 26px;border:2px solid #DADADA;border-radius:10px;background:#fff;color:#1A1A1A;cursor:pointer}.vb.on{border-color:#A3242A;color:#A3242A}'
