@@ -391,12 +391,12 @@ def tree_svg():
         c = KW if on else INK
         return (f'<rect x="{x - 170}" y="{y - 62}" width="340" height="124" rx="14" fill="#fff" stroke="{c}" stroke-width="{4 if on else 2}"/>'
                 f'<text x="{x}" y="{y - 14}" font-size="30" font-weight="600" fill="{c}" text-anchor="middle">{lab}</text>'
-                f'<text x="{x}" y="{y + 26}" font-size="26" fill="{MUTED}" text-anchor="middle">{sub or (f"{b["best"]:.2f} N·m, {len(b["items"])} designs" if b else "queued")}</text>')
+                f'<text x="{x}" y="{y + 26}" font-size="26" fill="{MUTED}" text-anchor="middle">{sub or (f"{b["best"]:.2f} N·m, {len(b["items"])} tried" if b else "queued")}</text>')
     xs1 = [260, 660, 1060, 1460]; n1 = [('flat', 'flat'), ('cradle', 'cradle'), ('comb', 'comb, locks'), ('comb_free', 'comb, free')]
     xs2 = [260, 660, 1060, 1460]; n2 = [('comb_one', 'comb on one jaw'), ('pins', 'fins split in two'), ('comb_square', 'flat-topped fins'), ('comb_free_stiff', 'no lock, stiff springs')]
     h = f'<text x="860" y="40" font-size="26" fill="{MUTED}" text-anchor="middle">generation 1: what sits on the grasp face</text>'
-    h += f'<text x="860" y="400" font-size="26" fill="{MUTED}" text-anchor="middle">generation 2: one change to the leader</text>'
     for x in xs2: h += f'<path d="M1060 192 C1060 300 {x} 330 {x} 438" fill="none" stroke="#C9C9C9" stroke-width="3"/>'
+    h += f'<rect x="620" y="372" width="480" height="40" fill="#fff"/><text x="860" y="402" font-size="26" fill="{MUTED}" text-anchor="middle">generation 2: one change to the leader</text>'
     for x, (k, lab) in zip(xs1, n1): h += node(x, 130, lab, g1.get(k))
     for x, (k, lab) in zip(xs2, n2): h += node(x, 500, lab, g2.get(k))
     return f'<svg viewBox="0 0 1720 580" style="width:1720px">{h}</svg>'
