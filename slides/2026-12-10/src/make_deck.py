@@ -372,7 +372,7 @@ function gen(el){
         v.lab.style.color=on?'#A3242A':'#1A1A1A';v.sc.textContent='best of '+(n+1)+': '+cur[j].toFixed(2)+' N·m';});}
     show();
     (function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;if(!sec.classList.contains('on')){k=0;t=0;hold=0;return;}
-      ry+=dt*.35;t+=dt;if(t>(hold||.45)){t=0;if(k>=N-1){hold=hold?0:5;if(!hold)k=0;}else k++;show();}
+      ry+=dt*.35;t+=dt;if(t>(hold||.45)){t=0;if(k>=N-1){hold=hold?0:5;if(!hold)k=0;}else k=Math.min(N-1,k+Math.max(1,Math.ceil(N/50)));show();}
       for(const v of V)if(v){v.turn.rotation.set(.12,ry,0);v.r.render(v.scene,v.cam);}})(last);
   });
 }
@@ -413,13 +413,29 @@ S('gen2', f'''<h2>Then four <span class="kw">edits</span> of the winning comb</h
 <div class="main" style="margin-top:-10px"><div class="gen" data-src="assets/gen2.json" data-w="400" data-h="470" style="display:flex;justify-content:center;gap:30px"></div>
 <div style="text-align:center;margin-top:26px"><svg class="genplot" viewBox="0 0 1500 250" style="width:1500px"></svg></div>
 <p class="small" style="text-align:center">Score: mean torque held over 4 handles × 5 grasps (root to tip, and tilted 20°). Moving or raised parts in red.</p></div>''')
+S('methods', f'''<h2>Every <span class="kw">method</span> from the papers, same problem, same budget</h2>
+<div class="main" style="margin-top:-10px"><div class="gen" data-src="assets/methods.json" data-w="330" data-h="430" style="display:flex;justify-content:center;gap:14px"></div>
+<div style="text-align:center;margin-top:26px"><svg class="genplot" viewBox="0 0 1500 250" style="width:1500px"></svg></div>
+<p class="small" style="text-align:center">12 slots per jaw: <b style="color:#A3242A">red</b> fin that locks, <b style="color:#B8860B">yellow</b> fin left free, <b style="color:#4A5560">dark</b> rigid ridge. Score: 2 handles × 4 grasps, faster test. 800 designs each.</p></div>''')
+S('div-methods', '<h2>All the methods<br>from the papers</h2>', 'divider')
+
+S('methods-map', f"""<h2>What we took from each <span class="kw">paper</span></h2>
+<div class="main">{table(['paper', 'its method', 'here'], [
+ ([('Snake co-design', INK), ('trust-region Bayesian search (TuRBO)', INK), ('their optimizer, on sizes and on slots', INK)], False),
+ ([('Transform2Act', INK), ('edit skeleton, then attributes, then act; GNN, PPO', INK), ('skeleton = what sits in each slot', INK)], False),
+ ([('BodyGen', INK), ('same, transformer with topology encoding', INK), ('same episode, transformer policy', INK)], False),
+ ([('CuCo (OpenReview)', INK), ('cellular automaton grows the body; curriculum', INK), ('row grows 3, 6, 12 cells', INK)], False),
+ ([('Learning to Reconfigure', INK), ('learn which joints lock; scheduler picks', INK), ('next: which fins lock, per task', MUTED)], False),
+ ([('SuperDex', INK), ('contact simulator', INK), ('2 mm part test; final check', INK)], False)], [430, 720, 560])}
+<p class="small" style="text-align:center;margin-top:30px">Their released code handles capsule or voxel robots only, so the algorithms were rewritten on our design space.</p></div>""")
+
 
 S('evo', f"""<h2>The search <span class="kw">grows</span> the cradle, design by design</h2>
 <div class="main"><div class="split" style="gap:40px"><div class="evo" data-src="assets/evo.json" data-w="760" data-h="700" style="width:760px;height:700px"></div>
 <div><svg class="evoplot" viewBox="0 0 760 470" style="width:760px"></svg><p class="evocap body" style="text-align:center;margin-top:18px"></p>
 <p class="small" style="text-align:center;margin-top:14px">200 designs, each tested on 7 handles in 3 places. Ridges in red.</p></div></div></div>""")
 
-ORDER = ['cover', 'problem', 'three', 'video-mis', 'why-slope', 'video-fam', 'view3d', 'div-test', 'creep', 'creep-effect', 'round', 'div-pose', 'pose-problem', 'pose-saddle', 'pose-video', 'pose-video2', 'pose-fins', 'pose-tilt', 'div-gen', 'tree', 'gen', 'gen2', 'evo', 'next', 'div-backup', 'numbers', 'backup-limits']
+ORDER = ['cover', 'problem', 'three', 'video-mis', 'why-slope', 'video-fam', 'view3d', 'div-test', 'creep', 'creep-effect', 'round', 'div-pose', 'pose-problem', 'pose-saddle', 'pose-video', 'pose-video2', 'pose-fins', 'pose-tilt', 'div-gen', 'tree', 'gen', 'gen2', 'evo', 'div-methods', 'methods-map', 'methods', 'next', 'div-backup', 'numbers', 'backup-limits']
 _by = {re.search(r'id="([^"]+)"', s).group(1): s for s in slides}
 slides = [_by[k] for k in ORDER]
 CSS = open(HERE / 'ref_css.txt').read() + '\n.vb{font:600 26px Inter,Arial,sans-serif;padding:10px 26px;border:2px solid #DADADA;border-radius:10px;background:#fff;color:#1A1A1A;cursor:pointer}.vb.on{border-color:#A3242A;color:#A3242A}'

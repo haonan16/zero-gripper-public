@@ -57,26 +57,27 @@ def fins(p, spec):
     return out
 
 
-branches = []
-for arg in ARGV[3:]:
-    name, label = arg.split('=', 1); run = gen / name
-    if not (run / 'history.jsonl').exists(): continue
-    H = [json.loads(l) for l in open(run / 'history.jsonl')]
-    best, items = -1., []
-    for i, h in enumerate(H):
-        new = h['score'] > best + 1e-9; best = max(best, h['score'])
-        it = {'i': i, 'score': round(h['score'], 3), 'best': round(best, 3)}
-        d = run / 'evals' / h['eval'] / 'design'
-        if new and (d / 'finger.yaml').exists():
-            p = yaml.safe_load(open(d / 'finger.yaml'))['provenance']['parameters']
-            M = {k: trimesh.load(d / f'{k}.obj', process=False) for k in ('body', 'opposing')}
-            parts = [dict(zip('vf', flat(M['body'])), role='single', side=-1), dict(zip('vf', flat(M['opposing'])), role='arms', side=1)]
-            spec = {k: h["params"][k] for k in ("pitch_mm", "h_mm") if k in h["params"]} | {"comb_one": {"jaws": "A"}, "pins": {"split": 2}}.get(name, {})
-            hi = (ridges(p) if p.get('cradle_deg', 0) > 0 else []) + (fins(p, spec) if 'pitch_mm' in h['params'] else [])
-            parts += [dict(zip('vf', flat(m)), role='hi', side=s) for m, s in hi]
-            it |= {'new': True, 'parts': parts}
-        items.append(it)
-    branches.append({'name': name, 'label': label, 'items': items, 'best': round(best, 3)})
-    print(name, len(items), 'designs, best', round(best, 3))
-out.write_text(json.dumps({'L': 83.198, 'branches': branches}, separators=(',', ':')))
-print(out.stat().st_size, 'bytes')
+if __name__ == '__main__':
+    branches = []
+    for arg in ARGV[3:]:
+        name, label = arg.split('=', 1); run = gen / name
+        if not (run / 'history.jsonl').exists(): continue
+        H = [json.loads(l) for l in open(run / 'history.jsonl')]
+        best, items = -1., []
+        for i, h in enumerate(H):
+            new = h['score'] > best + 1e-9; best = max(best, h['score'])
+            it = {'i': i, 'score': round(h['score'], 3), 'best': round(best, 3)}
+            d = run / 'evals' / h['eval'] / 'design'
+            if new and (d / 'finger.yaml').exists():
+                p = yaml.safe_load(open(d / 'finger.yaml'))['provenance']['parameters']
+                M = {k: trimesh.load(d / f'{k}.obj', process=False) for k in ('body', 'opposing')}
+                parts = [dict(zip('vf', flat(M['body'])), role='single', side=-1), dict(zip('vf', flat(M['opposing'])), role='arms', side=1)]
+                spec = {k: h["params"][k] for k in ("pitch_mm", "h_mm") if k in h["params"]} | {"comb_one": {"jaws": "A"}, "pins": {"split": 2}}.get(name, {})
+                hi = (ridges(p) if p.get('cradle_deg', 0) > 0 else []) + (fins(p, spec) if 'pitch_mm' in h['params'] else [])
+                parts += [dict(zip('vf', flat(m)), role='hi', side=s) for m, s in hi]
+                it |= {'new': True, 'parts': parts}
+            items.append(it)
+        branches.append({'name': name, 'label': label, 'items': items, 'best': round(best, 3)})
+        print(name, len(items), 'designs, best', round(best, 3))
+    out.write_text(json.dumps({'L': 83.198, 'branches': branches}, separators=(',', ':')))
+    print(out.stat().st_size, 'bytes')
