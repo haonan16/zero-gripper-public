@@ -150,6 +150,49 @@ def creep_svg():
          + line([.12, .27, .38], RIGID, 'old setting', 10) + line([.35, .38, .38], KW, 'fixed', -16))
     return f'<svg viewBox="-60 0 1000 530" style="width:1000px">{g}</svg>'
 
+# ---- grasp pose section (added Dec 10 evening): sweeps of saddle_sweep.py ----
+SW = Z / 'saddle_20261210/sweep'
+def sweep(name):
+    f = SW / name / 'results.json'
+    return json.load(open(f)) if f.exists() else []
+def smean(res, kind, v):
+    x = [r['score'] for r in res if r['set'] == kind and r['value'] == v]
+    return sum(x) / len(x) if x else None
+DEPTHS = [.2, .3, .42, .55, .65, .75, .85, .92]
+TILTS = [[-30, 0], [-20, 0], [-10, 0], [10, 0], [20, 0], [30, 0]]
+def lines(series, xs, xlab, xtitle, w=900, h=520, vmax=1.0, note=None):
+    """series: [(label, [values or None], colour, bold)]"""
+    x0, y0, top, x1 = 110, h - 100, 30, w - 190
+    sx = (x1 - x0) / (len(xs) - 1); sy = (y0 - top) / vmax
+    g = [f'<line x1="{x0}" y1="{y0}" x2="{x1 + 20}" y2="{y0}" stroke="{INK}" stroke-width="2"/>',
+         f'<text x="34" y="{(top + y0) / 2}" font-size="24" fill="{MUTED}" transform="rotate(-90 34 {(top + y0) / 2})" text-anchor="middle">torque held (N·m)</text>',
+         f'<text x="{(x0 + x1) / 2}" y="{h - 16}" font-size="24" fill="{MUTED}" text-anchor="middle">{xtitle}</text>']
+    for t in (0, .5, 1.):
+        if t <= vmax:
+            g.append(f'<text x="{x0 - 16}" y="{y0 - t * sy + 8}" font-size="22" fill="{MUTED}" text-anchor="end">{t:g}</text>'
+                     + (f'<line x1="{x0}" y1="{y0 - t * sy}" x2="{x1 + 20}" y2="{y0 - t * sy}" stroke="#E6E6E6" stroke-width="1"/>' if t else ''))
+    for k, l in enumerate(xlab):
+        g.append(f'<text x="{x0 + k * sx}" y="{y0 + 34}" font-size="22" fill="{INK}" text-anchor="middle">{l}</text>')
+    ends = []
+    for lab, vals, c, bold in series:
+        pts = [(x0 + k * sx, y0 - v * sy) for k, v in enumerate(vals) if v is not None]
+        if not pts: continue
+        g.append(f'<polyline points="{" ".join(f"{x:.0f},{y:.0f}" for x, y in pts)}" fill="none" stroke="{c}" stroke-width="{6 if bold else 4}" stroke-linejoin="round"/>'
+                 + ''.join(f'<circle cx="{x:.0f}" cy="{y:.0f}" r="{7 if bold else 5}" fill="{c}"/>' for x, y in pts))
+        ends.append([pts[-1][1], lab, c, bold])
+    ends.sort()
+    for k in range(1, len(ends)):                      # keep the direct labels apart
+        ends[k][0] = max(ends[k][0], ends[k - 1][0] + 30)
+    for y, lab, c, bold in ends:
+        g.append(f'<text x="{x1 + 30}" y="{y + 8:.0f}" font-size="24" font-weight="{600 if bold else 400}" fill="{c}">{lab}</text>')
+    return f'<svg viewBox="0 0 {w} {h}" style="width:{w}px">' + ''.join(g) + '</svg>'
+def along(*names_):
+    return [(lab, [smean(sweep(n), 'depth', d) for d in DEPTHS], c, b) for lab, n, c, b in names_]
+def tilt(*names_):
+    return [(lab, [smean(sweep(n), 'tilt', t) for t in TILTS], c, b) for lab, n, c, b in names_]
+DLAB = ['root', '', '0.4', '', '0.65', '', '', 'tip']
+TLAB = ['−30°', '−20°', '−10°', '10°', '20°', '30°']
+
 S('cover', f"""<h1 style="margin-top:24px">One cradle for <span class="kw">seven</span> knife handles</h1>
 <div class="main"><div class="center">{family_svg()}</div>
 <p class="small" style="text-align:center;margin-top:40px">Handle cross-sections, mm. Simulation results, December 10, 2026</p></div>""")
@@ -196,10 +239,39 @@ S('round', f"""<h2>The round handle: only <span class="kw">friction</span> holds
 <div class="main"><div class="split">{bars([('40 N, grip 0.5', .37, RIGID), ('40 N, grip 1.0', .70, RIGID), ('80 N, grip 0.5', .74, RIGID), ('80 N, grip 1.0', 1.06, KW)], 1.25, 'held roll torque (N·m)', target=1.0, w=1050)}
 <div class="tldr"><p class="t">TLDR:</p><p>No ridge shape helps a round handle: best of <b>600 designs</b> is the same.<br><br>Stickier pads or more force do.</p></div></div></div>""")
 
-S('next', """<h2>Now: the search again, with the <span class="kw">fixed</span> test</h2>
-<div class="main"><div class="steps"><div class="step done"><h3>Seven handles</h3><p>one cradle holds them,<br>10 mm off-centre</p></div>
-<div class="step on"><h3>Search, fixed test</h3><p>600 designs,<br>running now</p></div>
-<div class="step"><h3>Pads vs ridges</h3><p>sticky pads, slippery ridges:<br>needs real friction values</p></div></div></div>""")
+FINS = 'fins_lock3'
+S('div-pose', '<h2>What if the knife is held<br>somewhere else?</h2>', 'divider')
+
+S('pose-problem', f"""<h2>The cradle holds in <span class="kw">one</span> place</h2>
+<div class="main"><div class="split">{lines(along(('fixed cradle', 'rigid_free2', RIGID, 1)), DEPTHS, DLAB, 'where on the finger the handle is held')}
+<div class="tldr"><p class="t">TLDR:</p><p>Held at the cradle: <b>0.75</b>.<br>Held past the upper ridge: 0.2 to 0.4.<br>At the root: 0.2.<br><br>Mean of seven handles.</p></div></div></div>""")
+
+S('pose-saddle', f"""<h2>A cradle that slides and turns: better at <span class="kw">tilt</span> only</h2>
+<div class="main"><div style="display:flex;justify-content:center;gap:40px">
+{lines(along(('fixed', 'rigid_free2', RIGID, 0), ('slides, turns', 'saddle_free2', KW, 1)), DEPTHS, DLAB, 'where on the finger', w=860)}
+{lines(tilt(('fixed', 'rigid_free2', RIGID, 0), ('slides, turns', 'saddle_free2', KW, 1)), TILTS, TLAB, 'handle tilted in the grasp', w=860)}</div>
+<p class="body" style="text-align:center;margin-top:10px">It cannot go to a handle that lands outside its ridges.</p></div>""")
+
+S('pose-video', f"""<h2>A comb of fins makes the seat <span class="kw">where</span> the handle lands</h2>
+<div class="main">{VID('pos_cmp.mp4', 'Simulation seen along the knife handle, held at 0.65 of the finger length. With the fixed cradle and with the sliding cradle the handle sits beyond the ridges and turns at a quarter newton metre. With the comb, the fins under the handle sink and the fins beside it stay up and hold it', 1560)}
+{CAP(('fixed cradle: handle beyond the ridges', 0), ('sliding cradle: the same', 0), ('comb: fins sink under the handle', 1))}</div>""")
+
+S('pose-video2', f"""<h2>One comb, <span class="kw">four</span> different grasps</h2>
+<div class="main">{VID('comb_poses.mp4', 'Simulation seen along the knife handle, four grasps with the same comb gripper: handle near the root of the finger, at the middle, near the tip, and tilted 20 degrees. In each the fins under the handle sink and the neighbouring fins stay up on both sides of it', 1560)}
+{CAP(('near the root', 0), ('middle', 0), ('near the tip', 0), ('tilted 20°', 0))}</div>""")
+
+S('pose-fins', f"""<h2>The comb holds from root to <span class="kw">tip</span></h2>
+<div class="main"><div class="split">{lines(along(('fixed cradle', 'rigid_free2', RIGID, 0), ('sliding cradle', 'saddle_free2', SINGLE, 0), ('comb, free', 'fins_free2', '#C9C9C9', 0), ('comb of fins', FINS, KW, 1)), DEPTHS, DLAB, 'where on the finger the handle is held', w=1000)}
+<div class="tldr"><p class="t">TLDR:</p><p>Comb: <b>0.55 to 0.95</b> anywhere on the finger.<br>Fixed cradle: 0.17 to 0.75.<br><br>The fins must <b>lock</b> once the jaws close. Left free (light gray), they give way.</p></div></div></div>""")
+
+S('pose-tilt', f"""<h2>Tilted handles: the comb <span class="kw">follows</span></h2>
+<div class="main"><div class="split">{lines(tilt(('fixed cradle', 'rigid_free2', RIGID, 0), ('sliding cradle', 'saddle_free2', SINGLE, 0), ('comb of fins', FINS, KW, 1)), TILTS, TLAB, 'handle tilted in the grasp', w=1000)}
+<div class="tldr"><p class="t">TLDR:</p><p>Tilted up to 20°: comb <b>0.8</b>, fixed cradle 0.56 to 0.73.<br><br>At 30° all three drop to about 0.4.</p></div></div></div>""")
+
+S('next', """<h2>Now: the structure search keeps <span class="kw">running</span></h2>
+<div class="main"><div class="steps"><div class="step done"><h3>Any grasp pose</h3><p>comb of fins holds<br>root to tip, and tilted</p></div>
+<div class="step on"><h3>Structure search</h3><p>four structures,<br>then the winner's variants</p></div>
+<div class="step"><h3>A real lock</h3><p>the fin lock is ideal here;<br>one fin sees up to 310 N</p></div></div></div>""")
 
 S('div-backup', '<h2>Backup:<br>the numbers</h2>', 'divider')
 
@@ -212,13 +284,115 @@ S('numbers', f"""<h2>Backup: all <span class="kw">35</span> cases per gripper</h
 S('backup-limits', """<h2>Backup: <span class="kw">limits</span></h2>
 <div class="main"><div class="tldr" style="flex:0;font-size:30px;line-height:1.6">
 <p>Simulation only, free space, no gravity, 40 N per jaw. Nothing is printed.</p>
-<p>Today's gripper was found by a search scored with the old test. The search with the fixed test is running.</p>
+<p>Today's cradle was found by a search scored with the old test; the design-by-design replay uses that search.</p>
+<p>The comb is a mechanism model: ideal lock after closing, fins 3.9 mm thick, 8 mm travel, 0.3 N springs. One locked fin carried up to 310 N.</p>
+<p>Comb curves count 4 of 168 grasps as zero because the contact model was not trusted there (overlap above 1 mm).</p>
+<p>The comb was not tested on the 2 mm part.</p>
 <p>Every number shown before December 10 used the old test: roll low by 0.03 to 0.11 N·m on four handles checked.</p>
 <p>All surfaces have friction 0.5. Real ridges (nylon) and pads (silicone) differ.</p>
 <p>On the round handle today's gripper is weaker in cutting (0.53 N·m) than last night's (1.79).</p>
 <p>The 2 mm part test was not rerun on today's gripper.</p></div></div>""")
 
-ORDER = ['cover', 'problem', 'three', 'video-mis', 'why-slope', 'video-fam', 'view3d', 'div-test', 'creep', 'creep-effect', 'round', 'next', 'div-backup', 'numbers', 'backup-limits']
+EVO = r'''
+<script>
+function evo(el){
+  const W=+el.dataset.w,H=+el.dataset.h,sec=el.closest('section'),svg=sec.querySelector('.evoplot'),cap=sec.querySelector('.evocap');
+  fetch(el.dataset.src).then(r=>r.json()).then(D=>{
+    let r;try{r=new THREE.WebGLRenderer({antialias:true,alpha:true});}catch(e){el.textContent='3D view needs WebGL';return;}
+    r.setPixelRatio(Math.min(devicePixelRatio||1,2));r.setSize(W,H);el.appendChild(r.domElement);
+    const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(28,W/H,10,2000);cam.position.set(0,40,265);cam.lookAt(0,0,0);
+    scene.add(new THREE.HemisphereLight(0xffffff,0x8a8a8a,.95));const dl=new THREE.DirectionalLight(0xffffff,.55);dl.position.set(120,220,260);scene.add(dl);
+    const turn=new THREE.Group(),fr=new THREE.Group();scene.add(turn);turn.add(fr);fr.rotation.x=-Math.PI/2;fr.position.y=-D.L/2;
+    const edge=new THREE.LineBasicMaterial({color:0x1A1A1A,transparent:true,opacity:.35});
+    const frames=D.items.filter(d=>d.parts),groups=frames.map(d=>{const g=new THREE.Group();g.visible=false;fr.add(g);
+      for(const p of d.parts){let geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(p.v,3));geo.setIndex(p.f);geo=geo.toNonIndexed();geo.computeVertexNormals();
+        const hi=p.role==='hi',m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:COL[p.role],roughness:.75,flatShading:true,polygonOffset:true,polygonOffsetFactor:hi?0:2,polygonOffsetUnits:hi?0:2}));
+        m.position.y=p.side*7;m.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo,25),edge));g.add(m);}
+      return g;});
+    // plot: every design a dot, best so far a line
+    const N=D.items.length,PW=760,PH=470,x0=90,y0=PH-70,sx=(PW-x0-30)/(N-1),sy=(y0-30)/.8,X=i=>x0+i*sx,Y=v=>y0-Math.min(v,.8)*sy;
+    let h='<line x1="'+x0+'" y1="'+y0+'" x2="'+(PW-20)+'" y2="'+y0+'" stroke="#1A1A1A" stroke-width="2"/>';
+    for(const t of [0,.4,.8])h+='<text x="'+(x0-14)+'" y="'+(Y(t)+8)+'" font-size="22" fill="#6B6B6B" text-anchor="end">'+t+'</text>';
+    h+='<text x="'+(x0+PW)/2+'" y="'+(PH-14)+'" font-size="24" fill="#6B6B6B" text-anchor="middle">designs tried, in order</text>';
+    h+='<text x="30" y="'+(y0+30)/2+'" font-size="24" fill="#6B6B6B" text-anchor="middle" transform="rotate(-90 30 '+(y0+30)/2+')">score (N·m)</text>';
+    h+=D.items.map(d=>'<circle cx="'+X(d.i).toFixed(0)+'" cy="'+Y(d.score).toFixed(0)+'" r="4" fill="#C9C9C9"/>').join('');
+    h+='<polyline id="evoline" fill="none" stroke="#A3242A" stroke-width="5" points=""/><circle id="evodot" r="11" fill="none" stroke="#1A1A1A" stroke-width="3"/>';
+    svg.innerHTML=h;const line=svg.querySelector('#evoline'),dot=svg.querySelector('#evodot');
+    let k=0,t=0,ry=.6,last=performance.now(),hold=0;
+    function show(){groups.forEach((g,j)=>g.visible=j===k);const d=frames[k];
+      line.setAttribute('points',D.items.filter(q=>q.i<=d.i).map(q=>X(q.i).toFixed(0)+','+Y(q.best).toFixed(0)).join(' '));
+      dot.setAttribute('cx',X(d.i));dot.setAttribute('cy',Y(d.score));
+      cap.innerHTML='design '+(d.i+1)+' of '+N+' &nbsp; score '+d.score.toFixed(2)+(d['new']?' &nbsp; <b style="color:#A3242A">new best</b>':'');}
+    show();
+    (function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;if(!sec.classList.contains('on')){k=0;t=0;hold=0;return;}
+      ry+=dt*.35;t+=dt;const need=hold||(frames[k]['new']?.9:.22);
+      if(t>need){t=0;if(k===frames.length-1){hold=hold?0:3;if(!hold)k=0;}else k++;show();}
+      turn.rotation.set(.12,ry,0);r.render(scene,cam);})(last);
+  });
+}
+document.querySelectorAll('.evo').forEach(evo);
+</script>
+'''
+
+GEN = r'''
+<script>
+function gen(el){
+  const sec=el.closest('section'),svg=sec.querySelector('.genplot'),row=el,W=+el.dataset.w,H=+el.dataset.h;
+  fetch(el.dataset.src).then(r=>r.json()).then(D=>{
+    const B=D.branches,N=Math.max(...B.map(b=>b.items.length)),top=Math.max(...B.map(b=>b.best));
+    const edge=new THREE.LineBasicMaterial({color:0x1A1A1A,transparent:true,opacity:.35});
+    const V=B.map(b=>{const box=document.createElement('div');box.style.cssText='text-align:center;width:'+W+'px';row.appendChild(box);
+      const cv=document.createElement('div');box.appendChild(cv);const lab=document.createElement('p');lab.style.cssText='font-size:30px;font-weight:600;margin-top:6px';lab.textContent=b.label;box.appendChild(lab);
+      const sc=document.createElement('p');sc.className='small';box.appendChild(sc);
+      let r;try{r=new THREE.WebGLRenderer({antialias:true,alpha:true});}catch(e){cv.textContent='3D view needs WebGL';return null;}
+      r.setPixelRatio(Math.min(devicePixelRatio||1,2));r.setSize(W,H);cv.appendChild(r.domElement);
+      const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(28,W/H,10,2000);cam.position.set(0,40,290);cam.lookAt(0,0,0);
+      scene.add(new THREE.HemisphereLight(0xffffff,0x8a8a8a,.95));const dl=new THREE.DirectionalLight(0xffffff,.55);dl.position.set(120,220,260);scene.add(dl);
+      const turn=new THREE.Group(),fr=new THREE.Group();scene.add(turn);turn.add(fr);fr.rotation.x=-Math.PI/2;fr.position.y=-D.L/2;
+      const frames=b.items.filter(d=>d.parts),groups=frames.map(d=>{const g=new THREE.Group();g.visible=false;fr.add(g);
+        for(const p of d.parts){let geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(p.v,3));geo.setIndex(p.f);geo=geo.toNonIndexed();geo.computeVertexNormals();
+          const hi=p.role==='hi',m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:COL[p.role],roughness:.75,flatShading:true,polygonOffset:true,polygonOffsetFactor:hi?0:2,polygonOffsetUnits:hi?0:2}));
+          m.position.y=p.side*9;m.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo,25),edge));g.add(m);}
+        return g;});
+      return {b,r,scene,cam,turn,frames,groups,lab,sc};});
+    const PW=1500,PH=250,x0=110,y0=PH-58,sx=(PW-x0-260)/Math.max(1,N-1),vmax=Math.max(.8,Math.ceil(top*5)/5),sy=(y0-14)/vmax,X=i=>x0+i*sx,Y=v=>y0-Math.min(v,vmax)*sy;
+    let h='<line x1="'+x0+'" y1="'+y0+'" x2="'+(X(N-1)+10)+'" y2="'+y0+'" stroke="#1A1A1A" stroke-width="2"/>';
+    for(const t of [0,vmax/2,vmax])h+='<text x="'+(x0-14)+'" y="'+(Y(t)+8)+'" font-size="22" fill="#6B6B6B" text-anchor="end">'+(+t.toFixed(1))+'</text>';
+    h+='<text x="'+(x0+X(N-1))/2+'" y="'+(PH-8)+'" font-size="24" fill="#6B6B6B" text-anchor="middle">designs tried per structure</text>';
+    h+='<text x="30" y="'+(y0+14)/2+'" font-size="22" fill="#6B6B6B" text-anchor="middle" transform="rotate(-90 30 '+(y0+14)/2+')">best (N·m)</text>';
+    B.forEach((b,j)=>{h+='<polyline class="gl" data-j="'+j+'" fill="none" stroke="#9A9A9A" stroke-width="4" stroke-linejoin="round" points=""/><text class="gt" data-j="'+j+'" font-size="24" fill="#6B6B6B"></text>';});
+    svg.innerHTML=h;const L=[...svg.querySelectorAll('.gl')],T=[...svg.querySelectorAll('.gt')];
+    let k=0,t=0,ry=.6,last=performance.now(),hold=0;
+    function show(){const cur=B.map(b=>{const q=b.items[Math.min(k,b.items.length-1)];return k<0?0:q.best;}),lead=cur.indexOf(Math.max(...cur));
+      const ys=B.map((b,j)=>[Y(cur[j]),j]).sort((a,c)=>a[0]-c[0]);for(let q=1;q<ys.length;q++)ys[q][0]=Math.max(ys[q][0],ys[q-1][0]+28);
+      B.forEach((b,j)=>{const n=Math.min(k,b.items.length-1),on=j===lead;
+        L[j].setAttribute('points',b.items.slice(0,n+1).map(q=>X(q.i).toFixed(0)+','+Y(q.best).toFixed(0)).join(' '));L[j].setAttribute('stroke',on?'#A3242A':'#9A9A9A');L[j].setAttribute('stroke-width',on?6:4);
+        const y=ys.find(q=>q[1]===j)[0];T[j].setAttribute('x',X(N-1)+26);T[j].setAttribute('y',y+8);T[j].setAttribute('fill',on?'#A3242A':'#6B6B6B');T[j].setAttribute('font-weight',on?600:400);T[j].textContent=b.label+' '+cur[j].toFixed(2);
+        const v=V[j];if(!v)return;let f=-1;v.frames.forEach((d,q)=>{if(d.i<=n)f=q;});v.groups.forEach((g,q)=>g.visible=q===f);
+        v.lab.style.color=on?'#A3242A':'#1A1A1A';v.sc.textContent='best of '+(n+1)+': '+cur[j].toFixed(2)+' N·m';});}
+    show();
+    (function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;if(!sec.classList.contains('on')){k=0;t=0;hold=0;return;}
+      ry+=dt*.35;t+=dt;if(t>(hold||.45)){t=0;if(k>=N-1){hold=hold?0:5;if(!hold)k=0;}else k++;show();}
+      for(const v of V)if(v){v.turn.rotation.set(.12,ry,0);v.r.render(v.scene,v.cam);}})(last);
+  });
+}
+document.querySelectorAll('.gen').forEach(gen);
+</script>
+'''
+
+S('div-gen', '<h2>Generating the gripper:<br>structure, then shape</h2>', 'divider')
+
+S('gen', f'''<h2>Four structures <span class="kw">compete</span>; search tunes each</h2>
+<div class="main" style="margin-top:-10px"><div class="gen" data-src="assets/gen.json" data-w="400" data-h="470" style="display:flex;justify-content:center;gap:30px"></div>
+<div style="text-align:center;margin-top:26px"><svg class="genplot" viewBox="0 0 1500 250" style="width:1500px"></svg></div>
+<p class="small" style="text-align:center">Score: mean torque held over 4 handles × 5 grasps (root to tip, and tilted 20°). Moving or raised parts in red.</p></div>''')
+
+S('evo', f"""<h2>The search <span class="kw">grows</span> the cradle, design by design</h2>
+<div class="main"><div class="split" style="gap:40px"><div class="evo" data-src="assets/evo.json" data-w="760" data-h="700" style="width:760px;height:700px"></div>
+<div><svg class="evoplot" viewBox="0 0 760 470" style="width:760px"></svg><p class="evocap body" style="text-align:center;margin-top:18px"></p>
+<p class="small" style="text-align:center;margin-top:14px">200 designs, each tested on 7 handles in 3 places. Ridges in red.</p></div></div></div>""")
+
+ORDER = ['cover', 'problem', 'three', 'video-mis', 'why-slope', 'video-fam', 'view3d', 'div-test', 'creep', 'creep-effect', 'round', 'div-pose', 'pose-problem', 'pose-saddle', 'pose-video', 'pose-video2', 'pose-fins', 'pose-tilt', 'div-gen', 'gen', 'evo', 'next', 'div-backup', 'numbers', 'backup-limits']
 _by = {re.search(r'id="([^"]+)"', s).group(1): s for s in slides}
 slides = [_by[k] for k in ORDER]
 CSS = open(HERE / 'ref_css.txt').read() + '\n.vb{font:600 26px Inter,Arial,sans-serif;padding:10px 26px;border:2px solid #DADADA;border-radius:10px;background:#fff;color:#1A1A1A;cursor:pointer}.vb.on{border-color:#A3242A;color:#A3242A}'
@@ -245,5 +419,6 @@ addEventListener('resize',fit);fit();show((parseInt(location.hash.slice(1))||1)-
 </script>
 {VIEW}
 </body></html>'''
+html = html.replace('</body></html>', EVO + GEN + '</body></html>')
 OUT.write_text(html)
 print('wrote', OUT, len(slides), 'slides')
