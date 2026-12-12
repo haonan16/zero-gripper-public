@@ -439,6 +439,13 @@ S('methods-valid', f"""<h2>On the full test, the <span class="kw">structure</spa
 <div class="main" style="text-align:center">{bars([('random', vmean('m_random'), RIGID), ('Transform2Act', vmean('m_t2a'), RIGID), ('CuCo', vmean('m_cuco'), RIGID), ('BodyGen', vmean('m_bodygen'), RIGID), ('LLM operator', vmean('m_llm'), RIGID), ('plain comb', vmean('comb'), SINGLE), ('flat tops', vmean('comb_square'), KW)], 1.0, 'mean torque held (N·m)', w=1500, h=600)}
 <p class="small" style="text-align:center;margin-top:10px">Each method's best slot row, re-tested on 7 handles at 8 places along the finger. The fast score used 2 handles; its gains over a plain comb did not carry over. Plain comb and flat tops: winners of the structure search.</p></div>""")
 
+HAS_M2 = (HERE.parent / 'assets' / 'methods2.json').exists() and len(json.load(open(HERE.parent / 'assets' / 'methods2.json'))['branches']) > 0
+if HAS_M2:
+    S('methods2', f'''<h2>Round two: same methods on the <span class="kw">flat-topped</span> comb, four handles</h2>
+<div class="main" style="margin-top:-10px"><div class="gen" data-src="assets/methods2.json" data-w="285" data-h="400" style="display:flex;justify-content:center;gap:14px"></div>
+<div style="text-align:center;margin-top:26px"><svg class="genplot" viewBox="0 0 1500 250" style="width:1500px"></svg></div>
+<p class="small" style="text-align:center">16 slots per jaw on the validated flat-topped finger. Score: 4 handles × 4 grasps. <b style="color:#A3242A">Red</b> locks, <b style="color:#B8860B">yellow</b> free, <b style="color:#4A5560">dark</b> rigid. Running.</p></div>''')
+
 S('div-methods', '<h2>All the methods<br>from the papers</h2>', 'divider')
 
 S('methods-map', f"""<h2>What we took from each <span class="kw">paper</span></h2>
@@ -482,6 +489,7 @@ S('evo', f"""<h2>The search <span class="kw">grows</span> the cradle, design by 
 
 ORDER_ = ['cover', 'problem', 'three', 'video-mis', 'why-slope', 'video-fam', 'view3d', 'div-test', 'creep', 'creep-effect', 'round', 'div-pose', 'pose-problem', 'pose-saddle', 'pose-video', 'pose-video2', 'pose-fins', 'pose-tilt', 'pose-lock', 'div-gen', 'tree', 'gen', 'gen2', 'gen-valid', 'evo', 'div-methods', 'methods-map', 'methods', 'methods-valid', 'next', 'div-backup', 'numbers', 'backup-limits']
 ORDER = [k for k in ORDER_ if not k.startswith('reconfig')]
+if HAS_M2: ORDER.insert(ORDER.index('methods-valid') + 1, 'methods2')
 ORDER[ORDER.index('methods') + 1:ORDER.index('methods') + 1] = (['reconfig'] if HAS_RC else []) + (['reconfig-result'] if HAS_RR else [])
 _by = {re.search(r'id="([^"]+)"', s).group(1): s for s in slides}
 slides = [_by[k] for k in ORDER]
