@@ -490,7 +490,8 @@ S('evo', f"""<h2>The search <span class="kw">grows</span> the cradle, design by 
 ORDER_ = ['cover', 'problem', 'three', 'video-mis', 'why-slope', 'video-fam', 'view3d', 'div-test', 'creep', 'creep-effect', 'round', 'div-pose', 'pose-problem', 'pose-saddle', 'pose-video', 'pose-video2', 'pose-fins', 'pose-tilt', 'pose-lock', 'div-gen', 'tree', 'gen', 'gen2', 'gen-valid', 'evo', 'div-methods', 'methods-map', 'methods', 'methods-valid', 'next', 'div-backup', 'numbers', 'backup-limits']
 ORDER = [k for k in ORDER_ if not k.startswith('reconfig')]
 if HAS_M2: ORDER.insert(ORDER.index('methods-valid') + 1, 'methods2')
-ORDER[ORDER.index('methods') + 1:ORDER.index('methods') + 1] = (['reconfig'] if HAS_RC else []) + (['reconfig-result'] if HAS_RR else [])
+_at = ORDER.index('methods2' if HAS_M2 else 'methods-valid') + 1
+ORDER[_at:_at] = (['reconfig'] if HAS_RC else []) + (['reconfig-result'] if HAS_RR else [])
 _by = {re.search(r'id="([^"]+)"', s).group(1): s for s in slides}
 slides = [_by[k] for k in ORDER]
 CSS = open(HERE / 'ref_css.txt').read() + '\n.vb{font:600 26px Inter,Arial,sans-serif;padding:10px 26px;border:2px solid #DADADA;border-radius:10px;background:#fff;color:#1A1A1A;cursor:pointer}.vb.on{border-color:#A3242A;color:#A3242A}'
