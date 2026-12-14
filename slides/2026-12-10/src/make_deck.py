@@ -512,10 +512,10 @@ if HAS_ROB:
 HAS_LK = all((VAL2 / f'lock{b}' / 'results.json').exists() for b in (10, 20, 50))
 if HAS_LK:
     _lk = [('10 N', 'lock10'), ('20 N', 'lock20'), ('50 N', 'lock50'), ('ideal lock', 'm_llm')]
-    S('lock2', f"""<h2>Taller fins ask <span class="kw">more</span> of the lock: 50 N keeps 85%</h2>
+    S('lock2', f"""<h2>The searched row needs a <span class="kw">strong</span> lock: 50 N keeps 85%</h2>
 <div class="main"><div class="split" style="gap:20px"><div style="text-align:center">{bars([(l, v2mean(n), KW if n == 'm_llm' else RIGID) for l, n in _lk], 1.2, 'held straight (N·m)', w=900, h=560)}</div>
 <div style="text-align:center">{bars([(l, v2mean(n, 'tilt'), KW if n == 'm_llm' else RIGID) for l, n in _lk], 1.2, 'held tilted (N·m)', w=900, h=560)}</div></div>
-<p class="small" style="text-align:center;margin-top:10px">Round-two best design; each fin lets go above the force shown. 7 handles. On the first comb 20 N kept 90%; here the fins are 9 mm tall and the torque is higher. The lock itself is still not designed.</p></div>""")
+<p class="small" style="text-align:center;margin-top:10px">Round-two best design; each fin lets go above the force shown. 7 handles. Uniform flat-topped comb at the same lock: {v2mean('uniform_lock20'):.2f} / {v2mean('uniform_lock20', 'tilt'):.2f} at 20 N, {v2mean('uniform_lock50'):.2f} / {v2mean('uniform_lock50', 'tilt'):.2f} at 50 N: the searched row pays off only with a strong lock. The lock itself is not designed.</p></div>""")
 
 ORDER_ = ['cover', 'problem', 'three', 'video-mis', 'why-slope', 'video-fam', 'view3d', 'div-test', 'creep', 'creep-effect', 'round', 'div-pose', 'pose-problem', 'pose-saddle', 'pose-video', 'pose-video2', 'pose-fins', 'pose-tilt', 'pose-lock', 'div-gen', 'tree', 'gen', 'gen2', 'gen-valid', 'evo', 'div-methods', 'methods-map', 'methods', 'methods-valid', 'next', 'div-backup', 'numbers', 'backup-limits']
 ORDER = [k for k in ORDER_ if not k.startswith('reconfig')]
