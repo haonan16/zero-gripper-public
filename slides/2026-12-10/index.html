@@ -287,6 +287,57 @@ table.res b { font-weight: 600; }
 <div class="step on"><h3>Structure search</h3><p>four structures,<br>then the winner's variants</p></div>
 <div class="step"><h3>A real lock</h3><p>needs about 20 N per fin;<br>the mechanism is not designed yet</p></div></div></div>
 </section>
+<section id="material-backbone">
+<h2>A <span class="kw">PLA backbone</span> reduces jaw travel</h2>
+      <p class="body" style="margin-top:20px">Two 80 mm straight fingers grip a guided cylinder at midspan. One finger is shown per design.</p>
+      <div class="main"><div class="row" style="justify-content:space-around;align-items:end"><div style="width:47%;text-align:center">
+          <h3>All-TPU finger</h3><svg viewBox="0 0 700 355" width="640" role="img" aria-label="Finger cross-section with a guided cylinder at midspan">
+      <circle cx="350" cy="133" r="112" fill="#F0F2F3" stroke="#667079" stroke-width="3"/>
+      <text x="350" y="142" text-anchor="middle" fill="#414950">Ø28 mm</text>
+      <rect x="30" y="245" width="640" height="96" fill="#D9A441"/>
+      <text x="350" y="302.0" text-anchor="middle">TPU-95A · 12 mm</text>
+    </svg>
+          <div style="font-size:58px;font-weight:600;color:#A3242A">0.83 mm</div>
+          <p>jaw travel to reach 3 N</p><p class="small" style="margin-top:14px">2.20 N resistance after a 1 mm pull</p>
+        </div><div style="width:47%;text-align:center">
+          <h3>PLA-backed finger</h3><svg viewBox="0 0 700 355" width="640" role="img" aria-label="Finger cross-section with a guided cylinder at midspan">
+      <circle cx="350" cy="133" r="112" fill="#F0F2F3" stroke="#667079" stroke-width="3"/>
+      <text x="350" y="142" text-anchor="middle" fill="#414950">Ø28 mm</text>
+      <rect x="30" y="245" width="640" height="48" fill="#D9A441"/>
+      <text x="350" y="278.0" text-anchor="middle">TPU-95A · 6 mm</text><rect x="30" y="293" width="640" height="48" fill="#5F7387"/><text x="350" y="326" text-anchor="middle" fill="white">PLA · 6 mm</text>
+    </svg>
+          <div style="font-size:58px;font-weight:600;color:#A3242A">0.055 mm</div>
+          <p>jaw travel to reach 3 N</p><p class="small" style="margin-top:14px">2.21 N resistance after a 1 mm pull</p>
+        </div></div>
+      <p style="text-align:center;margin-top:46px">The all-TPU finger needed <b style="color:#A3242A">15×</b> as much travel for a similar pull resistance.</p></div>
+      <p class="small">Dec 13 · 2D simulation with a bonded interface and friction coefficient 0.5. Jaw spacing is fixed during the pull.</p>
+</section>
+<section id="material-holes">
+<h2>A <span class="kw">4 mm shift</span> changes whether holes help</h2>
+      <p class="body" style="margin-top:20px">Each jaw has 6 mm of TPU on 6 mm of PLA. Diagrams show the starting contact on the oval-hole design.</p>
+      <div class="main"><p style="text-align:center;font-weight:600">Pull resistance of both jaws after 1 mm of cylinder motion (N)</p>
+      <div style="margin-top:-36px"><table style="border-collapse:collapse;margin:40px auto 0"><tr><th style="text-align:left;padding:14px 24px;font-weight:600;color:#6B6B6B;font-size:26px;width:400px">TPU face</th><th style="text-align:center;padding:14px 24px;font-weight:600;color:#6B6B6B;font-size:26px;width:335px"><svg viewBox="0 0 240 247" width="220" role="img" aria-label="Cylinder contact at 40 millimeters from the finger base">
+      <circle cx="120" cy="90.0" r="84.0" fill="#F0F2F3" stroke="#667079" stroke-width="2"/>
+      <rect x="0" y="174" width="240" height="36" fill="#D9A441"/><ellipse cx="24" cy="192" rx="21" ry="12" fill="white"/><ellipse cx="72" cy="192" rx="21" ry="12" fill="white"/><ellipse cx="120" cy="192" rx="21" ry="12" fill="white"/><ellipse cx="168" cy="192" rx="21" ry="12" fill="white"/><ellipse cx="216" cy="192" rx="21" ry="12" fill="white"/>
+      <rect x="0" y="210" width="240" height="36" fill="#5F7387"/>
+      <path d="M 120 90.0 V 210" stroke="#A3242A" stroke-width="2" stroke-dasharray="5 4"/>
+      <circle cx="120" cy="174" r="4" fill="#A3242A"/>
+    </svg><br>Over a hole<br><span style="font-weight:400">Ø28 · height 40 mm</span></th><th style="text-align:center;padding:14px 24px;font-weight:600;color:#6B6B6B;font-size:26px;width:335px"><svg viewBox="0 0 240 247" width="220" role="img" aria-label="Cylinder contact at 44 millimeters from the finger base">
+      <circle cx="144" cy="90.0" r="84.0" fill="#F0F2F3" stroke="#667079" stroke-width="2"/>
+      <rect x="0" y="174" width="240" height="36" fill="#D9A441"/><ellipse cx="24" cy="192" rx="21" ry="12" fill="white"/><ellipse cx="72" cy="192" rx="21" ry="12" fill="white"/><ellipse cx="120" cy="192" rx="21" ry="12" fill="white"/><ellipse cx="168" cy="192" rx="21" ry="12" fill="white"/><ellipse cx="216" cy="192" rx="21" ry="12" fill="white"/>
+      <rect x="0" y="210" width="240" height="36" fill="#5F7387"/>
+      <path d="M 144 90.0 V 210" stroke="#A3242A" stroke-width="2" stroke-dasharray="5 4"/>
+      <circle cx="144" cy="174" r="4" fill="#A3242A"/>
+    </svg><br>Shifted 4 mm<br><span style="font-weight:400">Ø28 · height 44 mm</span></th><th style="text-align:center;padding:14px 24px;font-weight:600;color:#6B6B6B;font-size:26px;width:335px"><svg viewBox="0 0 240 247" width="220" role="img" aria-label="Cylinder contact at 37 millimeters from the finger base">
+      <circle cx="102" cy="114.0" r="60.0" fill="#F0F2F3" stroke="#667079" stroke-width="2"/>
+      <rect x="0" y="174" width="240" height="36" fill="#D9A441"/><ellipse cx="24" cy="192" rx="21" ry="12" fill="white"/><ellipse cx="72" cy="192" rx="21" ry="12" fill="white"/><ellipse cx="120" cy="192" rx="21" ry="12" fill="white"/><ellipse cx="168" cy="192" rx="21" ry="12" fill="white"/><ellipse cx="216" cy="192" rx="21" ry="12" fill="white"/>
+      <rect x="0" y="210" width="240" height="36" fill="#5F7387"/>
+      <path d="M 102 114.0 V 210" stroke="#A3242A" stroke-width="2" stroke-dasharray="5 4"/>
+      <circle cx="102" cy="174" r="4" fill="#A3242A"/>
+    </svg><br>Smaller cylinder<br><span style="font-weight:400">Ø20 · height 37 mm</span></th></tr><tr><td style="text-align:left;padding:22px 24px;border-top:1px solid #DADADA;font-size:32px;font-weight:400;color:#1A1A1A">Solid</td><td style="text-align:center;padding:22px 24px;border-top:1px solid #DADADA;font-size:34px;font-weight:600;color:#1A1A1A">2.20</td><td style="text-align:center;padding:22px 24px;border-top:1px solid #DADADA;font-size:34px;font-weight:600;color:#1A1A1A">2.23</td><td style="text-align:center;padding:22px 24px;border-top:1px solid #DADADA;font-size:34px;font-weight:600;color:#1A1A1A">2.19</td></tr><tr><td style="text-align:left;padding:22px 24px;border-top:1px solid #DADADA;font-size:32px;font-weight:400;color:#1A1A1A">Ø4 mm round holes</td><td style="text-align:center;padding:22px 24px;border-top:1px solid #DADADA;font-size:34px;font-weight:600;color:#1A1A1A">2.64</td><td style="text-align:center;padding:22px 24px;border-top:1px solid #DADADA;font-size:34px;font-weight:600;color:#1A1A1A">2.17</td><td style="text-align:center;padding:22px 24px;border-top:1px solid #DADADA;font-size:34px;font-weight:600;color:#1A1A1A">1.96</td></tr><tr><td style="text-align:left;padding:22px 24px;border-top:1px solid #DADADA;font-size:32px;font-weight:400;color:#1A1A1A">4 × 7 mm oval holes</td><td style="text-align:center;padding:22px 24px;border-top:1px solid #DADADA;font-size:34px;font-weight:600;color:#1A1A1A">3.17</td><td style="text-align:center;padding:22px 24px;border-top:1px solid #DADADA;font-size:34px;font-weight:600;color:#1A1A1A">2.17</td><td style="text-align:center;padding:22px 24px;border-top:1px solid #DADADA;font-size:34px;font-weight:600;color:#1A1A1A">1.65</td></tr></table></div>
+      <p style="text-align:center;margin-top:34px">The oval pad gained <b style="color:#A3242A">44%</b> over solid at a hole center. A 4 mm shift erased the gain.</p></div>
+      <p class="small">16 designs screened · 6 designs checked with nonlinear contact · 3 N initial force per jaw · finer contact mesh changed the nine values by &lt;0.017 N.</p>
+</section>
 <section id="div-backup" class="divider">
 <h2>Backup:<br>the numbers</h2>
 </section>
@@ -309,13 +360,13 @@ table.res b { font-weight: 600; }
 <p>The 2 mm part test was not rerun on today's gripper.</p></div></div>
 </section>
 </div>
-<div id="nav"><button id="prev" aria-label="Previous slide">&#8592;</button><span id="count"></span><button id="next" aria-label="Next slide">&#8594;</button></div>
+<div id="nav"><button id="prev" aria-label="Previous slide">&#8592;</button><span id="count"></span><button id="next-slide" aria-label="Next slide">&#8594;</button></div>
 <script>
 const S=[...document.querySelectorAll('#stage > section')];let i=0;
 function fit(){const st=document.getElementById('stage');const s=Math.min(innerWidth/1920,(innerHeight-40)/1080);st.style.transform='scale('+s+') translate(-50%,-50%)';st.style.marginTop='-20px';}
 function show(n){i=Math.max(0,Math.min(S.length-1,n));S.forEach((s,j)=>{s.classList.toggle('on',j===i);s.querySelectorAll('video').forEach(v=>{if(j===i){v.currentTime=0;v.play().catch(()=>{})}else v.pause()})});document.getElementById('count').textContent=(i+1)+' / '+S.length;try{history.replaceState(null,'','#'+(i+1))}catch(e){}}
 addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' '].includes(e.key))show(i+1);if(['ArrowLeft','PageUp'].includes(e.key))show(i-1);});
-document.getElementById('prev').onclick=()=>show(i-1);document.getElementById('next').onclick=()=>show(i+1);
+document.getElementById('prev').onclick=()=>show(i-1);document.getElementById('next-slide').onclick=()=>show(i+1);
 let x0=null;addEventListener('touchstart',e=>x0=e.touches[0].clientX);addEventListener('touchend',e=>{if(x0===null)return;const d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>40)show(i+(d<0?1:-1));x0=null;});
 addEventListener('resize',fit);fit();show((parseInt(location.hash.slice(1))||1)-1);
 </script>

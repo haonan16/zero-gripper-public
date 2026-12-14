@@ -2,6 +2,8 @@
 import json, re, sys
 from pathlib import Path
 
+from material_slides import add_material_slides
+
 HERE = Path(__file__).parent
 OUT = Path(sys.argv[1])
 KW, INK, MUTED, FAINT = '#A3242A', '#1A1A1A', '#6B6B6B', '#C9C9C9'
@@ -277,6 +279,8 @@ S('next', """<h2>Now: the structure search keeps <span class="kw">running</span>
 <div class="step on"><h3>Structure search</h3><p>four structures,<br>then the winner's variants</p></div>
 <div class="step"><h3>A real lock</h3><p>needs about 20 N per fin;<br>the mechanism is not designed yet</p></div></div></div>""")
 
+add_material_slides(S, table, {'pla': SINGLE, 'tpu': PAD, 'ink': INK, 'kw': KW})
+
 S('div-backup', '<h2>Backup:<br>the numbers</h2>', 'divider')
 
 def mean(g, res=R100): v = [r['score'] for r in res if r['gripper'] == g]; return f'{sum(v) / len(v):.2f}', f'{min(v):.2f}'
@@ -517,7 +521,7 @@ if HAS_LK:
 <div style="text-align:center">{bars([(l, v2mean(n, 'tilt'), KW if n == 'm_llm' else RIGID) for l, n in _lk], 1.2, 'held tilted (N·m)', w=900, h=560)}</div></div>
 <p class="small" style="text-align:center;margin-top:10px">Round-two best design; each fin lets go above the force shown. 7 handles. Uniform flat-topped comb at the same lock: {v2mean('uniform_lock20'):.2f} / {v2mean('uniform_lock20', 'tilt'):.2f} at 20 N, {v2mean('uniform_lock50'):.2f} / {v2mean('uniform_lock50', 'tilt'):.2f} at 50 N: the searched row pays off only with a strong lock. The lock itself is not designed.</p></div>""")
 
-ORDER_ = ['cover', 'problem', 'three', 'video-mis', 'why-slope', 'video-fam', 'view3d', 'div-test', 'creep', 'creep-effect', 'round', 'div-pose', 'pose-problem', 'pose-saddle', 'pose-video', 'pose-video2', 'pose-fins', 'pose-tilt', 'pose-lock', 'div-gen', 'tree', 'gen', 'gen2', 'gen-valid', 'evo', 'div-methods', 'methods-map', 'methods', 'methods-valid', 'next', 'div-backup', 'numbers', 'backup-limits']
+ORDER_ = ['cover', 'problem', 'three', 'video-mis', 'why-slope', 'video-fam', 'view3d', 'div-test', 'creep', 'creep-effect', 'round', 'div-pose', 'pose-problem', 'pose-saddle', 'pose-video', 'pose-video2', 'pose-fins', 'pose-tilt', 'pose-lock', 'div-gen', 'tree', 'gen', 'gen2', 'gen-valid', 'evo', 'div-methods', 'methods-map', 'methods', 'methods-valid', 'next', 'material-backbone', 'material-holes', 'div-backup', 'numbers', 'backup-limits']
 ORDER = [k for k in ORDER_ if not k.startswith('reconfig')]
 if HAS_M2: ORDER.insert(ORDER.index('methods-valid') + 1, 'methods2')
 if HAS_M2 and HAS_V2: ORDER.insert(ORDER.index('methods2') + 1, 'methods2-valid')
@@ -539,13 +543,13 @@ html = f'''<!doctype html>
 <div id="stage">
 {chr(10).join(slides)}
 </div>
-<div id="nav"><button id="prev" aria-label="Previous slide">&#8592;</button><span id="count"></span><button id="next" aria-label="Next slide">&#8594;</button></div>
+<div id="nav"><button id="prev" aria-label="Previous slide">&#8592;</button><span id="count"></span><button id="next-slide" aria-label="Next slide">&#8594;</button></div>
 <script>
 const S=[...document.querySelectorAll('#stage > section')];let i=0;
 function fit(){{const st=document.getElementById('stage');const s=Math.min(innerWidth/1920,(innerHeight-40)/1080);st.style.transform='scale('+s+') translate(-50%,-50%)';st.style.marginTop='-20px';}}
 function show(n){{i=Math.max(0,Math.min(S.length-1,n));S.forEach((s,j)=>{{s.classList.toggle('on',j===i);s.querySelectorAll('video').forEach(v=>{{if(j===i){{v.currentTime=0;v.play().catch(()=>{{}})}}else v.pause()}})}});document.getElementById('count').textContent=(i+1)+' / '+S.length;try{{history.replaceState(null,'','#'+(i+1))}}catch(e){{}}}}
 addEventListener('keydown',e=>{{if(['ArrowRight','PageDown',' '].includes(e.key))show(i+1);if(['ArrowLeft','PageUp'].includes(e.key))show(i-1);}});
-document.getElementById('prev').onclick=()=>show(i-1);document.getElementById('next').onclick=()=>show(i+1);
+document.getElementById('prev').onclick=()=>show(i-1);document.getElementById('next-slide').onclick=()=>show(i+1);
 let x0=null;addEventListener('touchstart',e=>x0=e.touches[0].clientX);addEventListener('touchend',e=>{{if(x0===null)return;const d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>40)show(i+(d<0?1:-1));x0=null;}});
 addEventListener('resize',fit);fit();show((parseInt(location.hash.slice(1))||1)-1);
 </script>

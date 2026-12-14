@@ -1,0 +1,41 @@
+{
+  "solid_comparison": {
+    "all_tpu": {
+      "motion_from_initial_gap_mm": 0.83282,
+      "pair_pull_resistance_at_1mm_N": 2.19572
+    },
+    "pla_tpu": {
+      "motion_from_initial_gap_mm": 0.05498,
+      "pair_pull_resistance_at_1mm_N": 2.20876
+    }
+  },
+  "perforation_comparison": [
+    {
+      "diameter_mm": 28,
+      "height_mm": 40,
+      "resistance_N": {
+        "solid": 2.20306,
+        "round4": 2.64205,
+        "oval4x7": 3.1741
+      }
+    },
+    {
+      "diameter_mm": 28,
+      "height_mm": 44,
+      "resistance_N": {
+        "solid": 2.2264,
+        "round4": 2.17075,
+        "oval4x7": 2.17057
+      }
+    },
+    {
+      "diameter_mm": 20,
+      "height_mm": 37,
+      "resistance_N": {
+        "solid": 2.19383,
+        "round4": 1.96154,
+        "oval4x7": 1.64702
+      }
+    }
+  ]
+}
