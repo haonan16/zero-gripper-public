@@ -444,7 +444,7 @@ if HAS_M2:
     S('methods2', f'''<h2>Round two: same methods on the <span class="kw">flat-topped</span> comb, four handles</h2>
 <div class="main" style="margin-top:-10px"><div class="gen" data-src="assets/methods2.json" data-w="285" data-h="400" style="display:flex;justify-content:center;gap:14px"></div>
 <div style="text-align:center;margin-top:26px"><svg class="genplot" viewBox="0 0 1500 250" style="width:1500px"></svg></div>
-<p class="small" style="text-align:center">16 slots per jaw on the validated flat-topped finger. Score: 4 handles × 4 grasps. <b style="color:#A3242A">Red</b> locks, <b style="color:#B8860B">yellow</b> free, <b style="color:#4A5560">dark</b> rigid. Running.</p></div>''')
+<p class="small" style="text-align:center">16 slots per jaw on the validated flat-topped finger. Score: 4 handles × 4 grasps. <b style="color:#A3242A">Red</b> locks, <b style="color:#B8860B">yellow</b> free, <b style="color:#4A5560">dark</b> rigid. 400 designs per method.</p></div>''')
 
 S('div-methods', '<h2>All the methods<br>from the papers</h2>', 'divider')
 
@@ -487,10 +487,34 @@ S('evo', f"""<h2>The search <span class="kw">grows</span> the cradle, design by 
 <div><svg class="evoplot" viewBox="0 0 760 470" style="width:760px"></svg><p class="evocap body" style="text-align:center;margin-top:18px"></p>
 <p class="small" style="text-align:center;margin-top:14px">200 designs, each tested on 7 handles in 3 places. Ridges in red.</p></div></div></div>""")
 
+VAL2 = Z / 'validate2_20261212'; ROB = Z / 'robust_20261213'
+def v2sweep(n, root=None):
+    f = (root or VAL2) / n / 'results.json'
+    return json.load(open(f)) if f.exists() else []
+def v2mean(n, kind='depth', root=None):
+    v = [smean(v2sweep(n, root), kind, d) for d in (DEPTHS if kind == 'depth' else TILTS)]; v = [x for x in v if x is not None]
+    return sum(v) / len(v) if v else 0.
+def v2along(lab, n, c, b, root=None): return (lab, [smean(v2sweep(n, root), 'depth', d) for d in DEPTHS], c, b)
+HAS_V2 = all((VAL2 / f'm_{m}' / 'results.json').exists() for m in ('random', 'turbo', 't2a', 'bodygen', 'cuco', 'llm'))
+if HAS_V2:
+    _m2 = [('random', 'm_random'), ('TuRBO', 'm_turbo'), ('T2Act', 'm_t2a'), ('BodyGen', 'm_bodygen'), ('CuCo', 'm_cuco'), ('LLM', 'm_llm')]
+    S('methods2-valid', f"""<h2>Held straight, every method now <span class="kw">beats</span> the uniform comb</h2>
+<div class="main"><div class="split" style="gap:20px"><div style="text-align:center">{bars([(l, v2mean(n), KW if n == 'm_llm' else RIGID) for l, n in _m2] + [('uniform', vmean('comb_square'), SINGLE)], 1.2, 'held straight (N·m)', w=900, h=560)}</div>
+<div style="text-align:center">{bars([(l, v2mean(n, 'tilt'), KW if n == 'm_llm' else RIGID) for l, n in _m2] + [('uniform', sum(smean(vsweep('comb_square'), 'tilt', t) for t in TILTS) / len(TILTS), SINGLE)], 1.2, 'held tilted (N·m)', w=900, h=560)}</div></div>
+<p class="small" style="text-align:center;margin-top:10px">Each method's best slot row on 7 handles. Left: 8 places along the finger. Right: tilted 10° to 30°. Uniform: equal flat-topped fins from the structure search. Tilted, only Transform2Act, BodyGen and the LLM operator beat it; random search falls to 0.71.</p></div>""")
+HAS_ROB = all((ROB / f'{d}_{k}' / 'results.json').exists() for d in ('winner', 'comb') for k in ('mu03', 'mu08', 'F20', 'F80'))
+if HAS_ROB:
+    S('robust', f"""<h2>Friction and grip force: torque <span class="kw">rises</span> with both</h2>
+<div class="main"><div class="split" style="gap:20px">{lines([v2along('friction 0.3', 'winner_mu03', '#C9C9C9', 0, ROB), v2along('0.5', 'm_llm', RIGID, 0), v2along('0.8', 'winner_mu08', KW, 1, ROB)], DEPTHS, DLAB, 'where on the finger the handle is held', w=930, vmax=2.0)}
+{lines([v2along('20 N per jaw', 'winner_F20', '#C9C9C9', 0, ROB), v2along('40 N', 'm_llm', RIGID, 0), v2along('80 N', 'winner_F80', KW, 1, ROB)], DEPTHS, DLAB, 'where on the finger the handle is held', w=930, vmax=2.0)}</div>
+<p class="small" style="text-align:center;margin-top:10px">Round-two best design, 7 handles. Mean along the finger: friction 0.3 / 0.5 / 0.8 gives {v2mean('winner_mu03', root=ROB):.2f} / {v2mean('m_llm'):.2f} / {v2mean('winner_mu08', root=ROB):.2f} N·m (uniform flat tops: {v2mean('comb_mu03', root=ROB):.2f} / {vmean('comb_square'):.2f} / {v2mean('comb_mu08', root=ROB):.2f}); 20 / 40 / 80 N gives {v2mean('winner_F20', root=ROB):.2f} / {v2mean('m_llm'):.2f} / {v2mean('winner_F80', root=ROB):.2f} (uniform: {v2mean('comb_F20', root=ROB):.2f} / {vmean('comb_square'):.2f} / {v2mean('comb_F80', root=ROB):.2f}).</p></div>""")
+
 ORDER_ = ['cover', 'problem', 'three', 'video-mis', 'why-slope', 'video-fam', 'view3d', 'div-test', 'creep', 'creep-effect', 'round', 'div-pose', 'pose-problem', 'pose-saddle', 'pose-video', 'pose-video2', 'pose-fins', 'pose-tilt', 'pose-lock', 'div-gen', 'tree', 'gen', 'gen2', 'gen-valid', 'evo', 'div-methods', 'methods-map', 'methods', 'methods-valid', 'next', 'div-backup', 'numbers', 'backup-limits']
 ORDER = [k for k in ORDER_ if not k.startswith('reconfig')]
 if HAS_M2: ORDER.insert(ORDER.index('methods-valid') + 1, 'methods2')
-_at = ORDER.index('methods2' if HAS_M2 else 'methods-valid') + 1
+if HAS_M2 and HAS_V2: ORDER.insert(ORDER.index('methods2') + 1, 'methods2-valid')
+if HAS_M2 and HAS_V2 and HAS_ROB: ORDER.insert(ORDER.index('methods2-valid') + 1, 'robust')
+_at = ORDER.index('robust' if 'robust' in ORDER else 'methods2-valid' if 'methods2-valid' in ORDER else 'methods2' if HAS_M2 else 'methods-valid') + 1
 ORDER[_at:_at] = (['reconfig'] if HAS_RC else []) + (['reconfig-result'] if HAS_RR else [])
 _by = {re.search(r'id="([^"]+)"', s).group(1): s for s in slides}
 slides = [_by[k] for k in ORDER]
