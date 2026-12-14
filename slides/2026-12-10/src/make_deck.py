@@ -509,12 +509,21 @@ if HAS_ROB:
 {lines([v2along('20 N per jaw', 'winner_F20', '#C9C9C9', 0, ROB), v2along('40 N', 'm_llm', RIGID, 0), v2along('80 N', 'winner_F80', KW, 1, ROB)], DEPTHS, DLAB, 'where on the finger the handle is held', w=930, vmax=2.0)}</div>
 <p class="small" style="text-align:center;margin-top:10px">Round-two best design, 7 handles. Mean along the finger: friction 0.3 / 0.5 / 0.8 gives {v2mean('winner_mu03', root=ROB):.2f} / {v2mean('m_llm'):.2f} / {v2mean('winner_mu08', root=ROB):.2f} N·m (uniform flat tops: {v2mean('comb_mu03', root=ROB):.2f} / {vmean('comb_square'):.2f} / {v2mean('comb_mu08', root=ROB):.2f}); 20 / 40 / 80 N gives {v2mean('winner_F20', root=ROB):.2f} / {v2mean('m_llm'):.2f} / {v2mean('winner_F80', root=ROB):.2f} (uniform: {v2mean('comb_F20', root=ROB):.2f} / {vmean('comb_square'):.2f} / {v2mean('comb_F80', root=ROB):.2f}).</p></div>""")
 
+HAS_LK = all((VAL2 / f'lock{b}' / 'results.json').exists() for b in (10, 20, 50))
+if HAS_LK:
+    _lk = [('10 N', 'lock10'), ('20 N', 'lock20'), ('50 N', 'lock50'), ('ideal lock', 'm_llm')]
+    S('lock2', f"""<h2>Taller fins ask <span class="kw">more</span> of the lock: 50 N keeps 85%</h2>
+<div class="main"><div class="split" style="gap:20px"><div style="text-align:center">{bars([(l, v2mean(n), KW if n == 'm_llm' else RIGID) for l, n in _lk], 1.2, 'held straight (N·m)', w=900, h=560)}</div>
+<div style="text-align:center">{bars([(l, v2mean(n, 'tilt'), KW if n == 'm_llm' else RIGID) for l, n in _lk], 1.2, 'held tilted (N·m)', w=900, h=560)}</div></div>
+<p class="small" style="text-align:center;margin-top:10px">Round-two best design; each fin lets go above the force shown. 7 handles. On the first comb 20 N kept 90%; here the fins are 9 mm tall and the torque is higher. The lock itself is still not designed.</p></div>""")
+
 ORDER_ = ['cover', 'problem', 'three', 'video-mis', 'why-slope', 'video-fam', 'view3d', 'div-test', 'creep', 'creep-effect', 'round', 'div-pose', 'pose-problem', 'pose-saddle', 'pose-video', 'pose-video2', 'pose-fins', 'pose-tilt', 'pose-lock', 'div-gen', 'tree', 'gen', 'gen2', 'gen-valid', 'evo', 'div-methods', 'methods-map', 'methods', 'methods-valid', 'next', 'div-backup', 'numbers', 'backup-limits']
 ORDER = [k for k in ORDER_ if not k.startswith('reconfig')]
 if HAS_M2: ORDER.insert(ORDER.index('methods-valid') + 1, 'methods2')
 if HAS_M2 and HAS_V2: ORDER.insert(ORDER.index('methods2') + 1, 'methods2-valid')
 if HAS_M2 and HAS_V2 and HAS_ROB: ORDER.insert(ORDER.index('methods2-valid') + 1, 'robust')
-_at = ORDER.index('robust' if 'robust' in ORDER else 'methods2-valid' if 'methods2-valid' in ORDER else 'methods2' if HAS_M2 else 'methods-valid') + 1
+if 'robust' in ORDER and HAS_LK: ORDER.insert(ORDER.index('robust') + 1, 'lock2')
+_at = ORDER.index('lock2' if 'lock2' in ORDER else 'robust' if 'robust' in ORDER else 'methods2-valid' if 'methods2-valid' in ORDER else 'methods2' if HAS_M2 else 'methods-valid') + 1
 ORDER[_at:_at] = (['reconfig'] if HAS_RC else []) + (['reconfig-result'] if HAS_RR else [])
 _by = {re.search(r'id="([^"]+)"', s).group(1): s for s in slides}
 slides = [_by[k] for k in ORDER]
