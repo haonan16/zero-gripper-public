@@ -521,6 +521,25 @@ if HAS_LK:
 <div style="text-align:center">{bars([(l, v2mean(n, 'tilt'), KW if n == 'm_llm' else RIGID) for l, n in _lk], 1.2, 'held tilted (N·m)', w=900, h=560)}</div></div>
 <p class="small" style="text-align:center;margin-top:10px">Round-two best design; each fin lets go above the force shown. 7 handles. Uniform flat-topped comb at the same lock: {v2mean('uniform_lock20'):.2f} / {v2mean('uniform_lock20', 'tilt'):.2f} at 20 N, {v2mean('uniform_lock50'):.2f} / {v2mean('uniform_lock50', 'tilt'):.2f} at 50 N: the searched row pays off only with a strong lock. The lock itself is not designed.</p></div>""")
 
+_rr2 = HERE.parent / 'assets' / 'reconfig2_result.json'
+HAS_RR2 = _rr2.exists()
+if HAS_RR2:
+    _r2 = json.load(open(_rr2))
+    def _row2(t, lab):
+        v = [_r2[c][t] for c in _C]; m = max(v)
+        return ([(lab, INK)] + [(f'{x:.2f}', KW if x >= m - 1e-9 else INK) for x in v] + [(_r2['scheduler_picks'][t].replace('primitive_', '').replace('_', ' '), MUTED)], False)
+    _mean2 = [sum(_r2[c][t] for t, _ in _T) / len(_T) for c in _C]
+    S('reconfig2-result', f"""<h2>With four handles, <span class="kw">one</span> learned setting is nearly enough</h2>
+<div class="main">{table(['handle held', 'passive comb', 'one learned setting', 'scheduler picks', 'setting picked'], [_row2(t, l) for t, l in _T] +
+ [([('mean', INK)] + [(f'{x:.2f}', KW if x >= max(_mean2) - 1e-9 else INK) for x in _mean2] + [('', MUTED)], True)], [380, 300, 360, 320, 320])}
+<p class="small" style="text-align:center;margin-top:26px">Round two: flat-topped comb, 16 slots, 4 handles, N·m. Choosing a setting per grasp adds 0.02 over one setting for all; both beat the passive comb by 0.2. One training run.</p></div>""")
+SEEDS = {'random': (1.251, 1.037, 1.099), 'TuRBO': (1.315, 1.573, 1.330), 'Transform2Act': (1.402, 1.396, 1.442), 'BodyGen': (1.447, 1.420, 1.388), 'CuCo': (1.514, 1.401, 1.399)}
+def _srow(l, v):
+    return ([(l, INK)] + [(f'{x:.2f}', INK) for x in v] + [(f'{sum(v) / 3:.2f}', KW if l != 'random' else INK)], False)
+S('seeds', f"""<h2>Three seeds: the methods are <span class="kw">tied</span>, all well above random</h2>
+<div class="main">{table(['method', 'seed 0', 'seed 1', 'seed 2', 'mean'], [_srow(l, v) for l, v in SEEDS.items()] + [([('LLM operator', INK), ('1.48', INK), ('', INK), ('', INK), ('one run', MUTED)], False)], [420, 260, 260, 260, 260])}
+<p class="small" style="text-align:center;margin-top:26px">Best fast score after 400 designs (4 handles × 4 grasps, N·m). TuRBO alone spans 1.32 to 1.57, more than the gap between any two methods' means.</p></div>""")
+
 ORDER_ = ['cover', 'problem', 'three', 'video-mis', 'why-slope', 'video-fam', 'view3d', 'div-test', 'creep', 'creep-effect', 'round', 'div-pose', 'pose-problem', 'pose-saddle', 'pose-video', 'pose-video2', 'pose-fins', 'pose-tilt', 'pose-lock', 'div-gen', 'tree', 'gen', 'gen2', 'gen-valid', 'evo', 'div-methods', 'methods-map', 'methods', 'methods-valid', 'next', 'material-backbone', 'material-holes', 'div-backup', 'numbers', 'backup-limits']
 ORDER = [k for k in ORDER_ if not k.startswith('reconfig')]
 if HAS_M2: ORDER.insert(ORDER.index('methods-valid') + 1, 'methods2')
@@ -529,6 +548,8 @@ if HAS_M2 and HAS_V2 and HAS_ROB: ORDER.insert(ORDER.index('methods2-valid') + 1
 if 'robust' in ORDER and HAS_LK: ORDER.insert(ORDER.index('robust') + 1, 'lock2')
 _at = ORDER.index('lock2' if 'lock2' in ORDER else 'robust' if 'robust' in ORDER else 'methods2-valid' if 'methods2-valid' in ORDER else 'methods2' if HAS_M2 else 'methods-valid') + 1
 ORDER[_at:_at] = (['reconfig'] if HAS_RC else []) + (['reconfig-result'] if HAS_RR else [])
+if HAS_RR and HAS_RR2: ORDER.insert(ORDER.index('reconfig-result') + 1, 'reconfig2-result')
+if 'methods2-valid' in ORDER: ORDER.insert(ORDER.index('methods2-valid') + 1, 'seeds')
 _by = {re.search(r'id="([^"]+)"', s).group(1): s for s in slides}
 slides = [_by[k] for k in ORDER]
 CSS = open(HERE / 'ref_css.txt').read() + '\n.vb{font:600 26px Inter,Arial,sans-serif;padding:10px 26px;border:2px solid #DADADA;border-radius:10px;background:#fff;color:#1A1A1A;cursor:pointer}.vb.on{border-color:#A3242A;color:#A3242A}'
