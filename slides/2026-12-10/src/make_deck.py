@@ -541,7 +541,7 @@ if HAS_V3:
 UNI_H = list(range(3, 13))
 UNI = {'ideal': [.678, .982, .955, 1.226, 1.2, 1.348, 1.382, 1.285, 1.254, 1.2], '20N': [.699, .974, .783, 1.006, .895, .924, 1.013, .874, .891, .827]}
 S('uniform-rows', f"""<h2>One <span class="kw">number</span>, the fin height, gets 91% of the search</h2>
-<div class="main" style="text-align:center">{lines([('ideal lock', UNI['ideal'], KW, 1), ('best searched, ideal', [1.514] * 10, '#E3B4B6', 0), ('20 N lock', UNI['20N'], RIGID, 1), ('best searched, 20 N', [1.103] * 10, '#B8C0C8', 0)], UNI_H, [str(h) for h in UNI_H], 'height of every fin (mm), all 16 slots locked fins', w=1500, h=600, vmax=1.6)}
+<div class="main" style="text-align:center">{lines([('ideal lock', UNI['ideal'], KW, 1), ('best found', [1.514] * 10, '#E3B4B6', 0), ('20 N lock', UNI['20N'], RIGID, 1), ('best found', [1.103] * 10, '#B8C0C8', 0)], UNI_H, [str(h) for h in UNI_H], 'height of every fin (mm), all 16 slots locked fins', w=1500, h=600, vmax=1.6)}
 <p class="small" style="text-align:center;margin-top:10px">Fast score, 4 handles × 4 grasps, N·m. A row of 9 mm locked fins scores 1.38 with an ideal lock and 1.01 with a 20 N lock; random search needs 400 designs to reach 1.25 and 1.06, and the best of six methods reaches 1.51 and 1.10.</p></div>""")
 
 _rr2 = HERE.parent / 'assets' / 'reconfig2_result.json'
