@@ -526,16 +526,16 @@ _m3 = [('random', 'm_random'), ('TuRBO', 'm_turbo'), ('T2Act', 'm_t2a'), ('BodyG
 HAS_V3 = all((VAL3 / n / 'results.json').exists() for _, n in _m3)
 if HAS_V3:
     _z3 = [('LLM, no scores', 'm_llm_zeroshot')] if (VAL3 / 'm_llm_zeroshot' / 'results.json').exists() else []
-    _ref3 = [('round 2 best', 'lock20', VAL2), ('uniform', 'uniform_lock20', VAL2)]
+    _ref3 = [('round 2 best', 'lock20', VAL2), ('uniform flat tops', 'uniform_lock20', VAL2)]
     _all3 = [(l, n, VAL3) for l, n in _m3 + _z3] + _ref3
-    _b3 = lambda kind: max(v2mean(n, kind, r) for _, n, r in _all3[:len(_m3) + len(_z3)])
-    def _bars3(kind, lab):
-        top = _b3(kind)
-        return bars([(l, v2mean(n, kind, r), KW if r is VAL3 and v2mean(n, kind, r) >= top - 1e-9 else (SINGLE if r is VAL2 else RIGID)) for l, n, r in _all3], 1.2, lab, w=900, h=560)
-    S('methods3-valid', f"""<h2>Searched with the real lock: round three <span class="kw">{'beats' if _b3('depth') > v2mean('uniform_lock20', root=VAL2) + .03 else 'ties'}</span> the uniform comb</h2>
-<div class="main"><div class="split" style="gap:20px"><div style="text-align:center">{_bars3('depth', 'held straight (N·m)')}</div>
-<div style="text-align:center">{_bars3('tilt', 'held tilted (N·m)')}</div></div>
-<p class="small" style="text-align:center;margin-top:10px">Round three: every locked fin lets go above 20 N, in the search score and in this test. Each method's best row after 400 designs, 7 handles; left 8 places along the finger, right tilted 10° to 30°. Grey: round-two best and the uniform flat-topped comb, both with the same 20 N lock.{' LLM, no scores: 24 designs proposed from the task text alone, best one shown.' if _z3 else ''}</p></div>""")
+    _rows3 = sorted(((l, v2mean(n, 'depth', r), v2mean(n, 'tilt', r), r is VAL2) for l, n, r in _all3), key=lambda x: -x[1] - x[2])
+    _top3 = max(x[1] + x[2] for x in _rows3 if not x[3])
+    def _r3(l, a, t, ref):
+        c = MUTED if ref else (KW if a + t >= _top3 - 1e-9 else INK)
+        return ([(l + (' (20 N lock)' if ref else ''), c), (f'{a:.2f}', c), (f'{t:.2f}', c)], False)
+    S('methods3-valid', f"""<h2>With a 20 N lock, straight grasps hit a <span class="kw">ceiling</span> near 0.8 N·m</h2>
+<div class="main">{table(['best row of', 'held straight', 'held tilted'], [_r3(*x) for x in _rows3], [620, 330, 330])}
+<p class="small" style="text-align:center;margin-top:22px">N·m, 7 handles; straight: 8 places along the finger, tilted: 10° to 30°. Round three: every locked fin lets go above 20 N, in the search score and in this test; 400 designs per method. LLM, no scores: 24 designs from the task text alone; its best is sixteen 9 mm locked fins and ties the searched LLM row. Tilted, CuCo and both LLM rows gain 0.12 to 0.15 over the uniform comb.</p></div>""")
 
 # Dec 18: every slot a locked fin of one height (fast score, 4 handles x 4 grasps), uniform_rows.py
 UNI_H = list(range(3, 13))
