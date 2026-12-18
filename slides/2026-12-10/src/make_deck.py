@@ -521,6 +521,22 @@ if HAS_LK:
 <div style="text-align:center">{bars([(l, v2mean(n, 'tilt'), KW if n == 'm_llm' else RIGID) for l, n in _lk], 1.2, 'held tilted (N·m)', w=900, h=560)}</div></div>
 <p class="small" style="text-align:center;margin-top:10px">Round-two best design; each fin lets go above the force shown. 7 handles. Uniform flat-topped comb at the same lock: {v2mean('uniform_lock20'):.2f} / {v2mean('uniform_lock20', 'tilt'):.2f} at 20 N, {v2mean('uniform_lock50'):.2f} / {v2mean('uniform_lock50', 'tilt'):.2f} at 50 N: the searched row pays off only with a strong lock. The lock itself is not designed.</p></div>""")
 
+VAL3 = Z / 'validate3_20261218'
+_m3 = [('random', 'm_random'), ('TuRBO', 'm_turbo'), ('T2Act', 'm_t2a'), ('BodyGen', 'm_bodygen'), ('CuCo', 'm_cuco'), ('LLM', 'm_llm')]
+HAS_V3 = all((VAL3 / n / 'results.json').exists() for _, n in _m3)
+if HAS_V3:
+    _z3 = [('LLM, no scores', 'm_llm_zeroshot')] if (VAL3 / 'm_llm_zeroshot' / 'results.json').exists() else []
+    _ref3 = [('round 2 best', 'lock20', VAL2), ('uniform', 'uniform_lock20', VAL2)]
+    _all3 = [(l, n, VAL3) for l, n in _m3 + _z3] + _ref3
+    _b3 = lambda kind: max(v2mean(n, kind, r) for _, n, r in _all3[:len(_m3) + len(_z3)])
+    def _bars3(kind, lab):
+        top = _b3(kind)
+        return bars([(l, v2mean(n, kind, r), KW if r is VAL3 and v2mean(n, kind, r) >= top - 1e-9 else (SINGLE if r is VAL2 else RIGID)) for l, n, r in _all3], 1.2, lab, w=900, h=560)
+    S('methods3-valid', f"""<h2>Searched with the real lock: round three <span class="kw">{'beats' if _b3('depth') > v2mean('uniform_lock20', root=VAL2) + .03 else 'ties'}</span> the uniform comb</h2>
+<div class="main"><div class="split" style="gap:20px"><div style="text-align:center">{_bars3('depth', 'held straight (N·m)')}</div>
+<div style="text-align:center">{_bars3('tilt', 'held tilted (N·m)')}</div></div>
+<p class="small" style="text-align:center;margin-top:10px">Round three: every locked fin lets go above 20 N, in the search score and in this test. Each method's best row after 400 designs, 7 handles; left 8 places along the finger, right tilted 10° to 30°. Grey: round-two best and the uniform flat-topped comb, both with the same 20 N lock.{' LLM, no scores: 24 designs proposed from the task text alone, best one shown.' if _z3 else ''}</p></div>""")
+
 _rr2 = HERE.parent / 'assets' / 'reconfig2_result.json'
 HAS_RR2 = _rr2.exists()
 if HAS_RR2:
@@ -550,6 +566,7 @@ _at = ORDER.index('lock2' if 'lock2' in ORDER else 'robust' if 'robust' in ORDER
 ORDER[_at:_at] = (['reconfig'] if HAS_RC else []) + (['reconfig-result'] if HAS_RR else [])
 if HAS_RR and HAS_RR2: ORDER.insert(ORDER.index('reconfig-result') + 1, 'reconfig2-result')
 if 'methods2-valid' in ORDER: ORDER.insert(ORDER.index('methods2-valid') + 1, 'seeds')
+if 'lock2' in ORDER and HAS_V3: ORDER.insert(ORDER.index('lock2') + 1, 'methods3-valid')
 _by = {re.search(r'id="([^"]+)"', s).group(1): s for s in slides}
 slides = [_by[k] for k in ORDER]
 CSS = open(HERE / 'ref_css.txt').read() + '\n.vb{font:600 26px Inter,Arial,sans-serif;padding:10px 26px;border:2px solid #DADADA;border-radius:10px;background:#fff;color:#1A1A1A;cursor:pointer}.vb.on{border-color:#A3242A;color:#A3242A}'
