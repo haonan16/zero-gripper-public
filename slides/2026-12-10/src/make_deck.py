@@ -537,6 +537,13 @@ if HAS_V3:
 <div style="text-align:center">{_bars3('tilt', 'held tilted (N·m)')}</div></div>
 <p class="small" style="text-align:center;margin-top:10px">Round three: every locked fin lets go above 20 N, in the search score and in this test. Each method's best row after 400 designs, 7 handles; left 8 places along the finger, right tilted 10° to 30°. Grey: round-two best and the uniform flat-topped comb, both with the same 20 N lock.{' LLM, no scores: 24 designs proposed from the task text alone, best one shown.' if _z3 else ''}</p></div>""")
 
+# Dec 18: every slot a locked fin of one height (fast score, 4 handles x 4 grasps), uniform_rows.py
+UNI_H = list(range(3, 13))
+UNI = {'ideal': [.678, .982, .955, 1.226, 1.2, 1.348, 1.382, 1.285, 1.254, 1.2], '20N': [.699, .974, .783, 1.006, .895, .924, 1.013, .874, .891, .827]}
+S('uniform-rows', f"""<h2>One <span class="kw">number</span>, the fin height, gets 91% of the search</h2>
+<div class="main" style="text-align:center">{lines([('ideal lock', UNI['ideal'], KW, 1), ('best searched, ideal', [1.514] * 10, '#E3B4B6', 0), ('20 N lock', UNI['20N'], RIGID, 1), ('best searched, 20 N', [1.103] * 10, '#B8C0C8', 0)], UNI_H, [str(h) for h in UNI_H], 'height of every fin (mm), all 16 slots locked fins', w=1500, h=600, vmax=1.6)}
+<p class="small" style="text-align:center;margin-top:10px">Fast score, 4 handles × 4 grasps, N·m. A row of 9 mm locked fins scores 1.38 with an ideal lock and 1.01 with a 20 N lock; random search needs 400 designs to reach 1.25 and 1.06, and the best of six methods reaches 1.51 and 1.10.</p></div>""")
+
 _rr2 = HERE.parent / 'assets' / 'reconfig2_result.json'
 HAS_RR2 = _rr2.exists()
 if HAS_RR2:
@@ -567,6 +574,7 @@ ORDER[_at:_at] = (['reconfig'] if HAS_RC else []) + (['reconfig-result'] if HAS_
 if HAS_RR and HAS_RR2: ORDER.insert(ORDER.index('reconfig-result') + 1, 'reconfig2-result')
 if 'methods2-valid' in ORDER: ORDER.insert(ORDER.index('methods2-valid') + 1, 'seeds')
 if 'lock2' in ORDER and HAS_V3: ORDER.insert(ORDER.index('lock2') + 1, 'methods3-valid')
+if 'seeds' in ORDER: ORDER.insert(ORDER.index('seeds') + 1, 'uniform-rows')
 _by = {re.search(r'id="([^"]+)"', s).group(1): s for s in slides}
 slides = [_by[k] for k in ORDER]
 CSS = open(HERE / 'ref_css.txt').read() + '\n.vb{font:600 26px Inter,Arial,sans-serif;padding:10px 26px;border:2px solid #DADADA;border-radius:10px;background:#fff;color:#1A1A1A;cursor:pointer}.vb.on{border-color:#A3242A;color:#A3242A}'
