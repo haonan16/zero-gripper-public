@@ -551,6 +551,24 @@ if HAS_LK3:
 <div style="text-align:center"><p class="small">held tilted</p>{_lk3('tilt')}</div></div>
 <p class="small" style="text-align:center;margin-top:10px">7 handles, N·m. 9 mm row: sixteen 9 mm locked fins, proposed by the language model with no scores. CuCo's row was searched with the 20 N lock, the round-two row with an ideal lock: each is best near the lock it was searched with. What to build next is the lock.</p></div>""")
 
+_fast3 = [('random', 'm_random', 1.061), ('TuRBO', 'm_turbo', 1.031), ('T2Act', 'm_t2a', .993), ('BodyGen', 'm_bodygen', .894), ('CuCo', 'm_cuco', .994),
+          ('LLM', 'm_llm', 1.103), ('LLM, no scores', 'm_llm_zeroshot', 1.013), ('LLM + per-grasp', 'm_llm_diag', 1.154)]
+if HAS_V3 and all((VAL3 / n / 'results.json').exists() for _, n, _ in _fast3):
+    def _scatter(pts, w=1300, h=640):
+        x0, x1, y0, y1 = 140, w - 260, h - 100, 40; fx = lambda v: x0 + (v - .85) / (1.2 - .85) * (x1 - x0); fy = lambda v: y0 - (v - .6) / (.95 - .6) * (y0 - y1)
+        g = [f'<line x1="{x0}" y1="{y0}" x2="{x1}" y2="{y0}" stroke="{INK}" stroke-width="2"/>', f'<line x1="{x0}" y1="{y0}" x2="{x0}" y2="{y1}" stroke="{INK}" stroke-width="2"/>',
+             f'<text x="{(x0 + x1) / 2}" y="{h - 20}" font-size="24" fill="{MUTED}" text-anchor="middle">search score (4 handles × 4 grasps, N·m)</text>',
+             f'<text x="40" y="{(y0 + y1) / 2}" font-size="24" fill="{MUTED}" text-anchor="middle" transform="rotate(-90 40 {(y0 + y1) / 2})">full test (7 handles, N·m)</text>']
+        for t in (.9, 1., 1.1, 1.2): g.append(f'<text x="{fx(t)}" y="{y0 + 34}" font-size="22" fill="{INK}" text-anchor="middle">{t:.1f}</text>')
+        for t in (.6, .7, .8, .9): g.append(f'<text x="{x0 - 14}" y="{fy(t) + 8}" font-size="22" fill="{INK}" text-anchor="end">{t:.1f}</text><line x1="{x0}" y1="{fy(t)}" x2="{x1}" y2="{fy(t)}" stroke="#EEE"/>')
+        for l, f, v, c in pts:
+            g.append(f'<circle cx="{fx(f):.0f}" cy="{fy(v):.0f}" r="11" fill="{c}"/><text x="{fx(f) + 18:.0f}" y="{fy(v) + 8:.0f}" font-size="24" fill="{c}">{l}</text>')
+        return f'<svg viewBox="0 0 {w} {h}" style="width:{w}px">' + ''.join(g) + '</svg>'
+    _pts = [(l, f, (v2mean(n, 'depth', VAL3) + v2mean(n, 'tilt', VAL3)) / 2, KW if n == 'm_llm_diag' else RIGID) for l, n, f in _fast3]
+    S('fast-vs-full', f"""<h2>A higher search score no longer means a better <span class="kw">grip</span></h2>
+<div class="main" style="text-align:center">{_scatter(_pts)}
+<p class="small" style="text-align:center;margin-top:6px">Round three (20 N lock), each method's best row. Full test: mean of held straight and held tilted. Giving the language model the 16 per-grasp scores lifts the search score to 1.15 but the full test falls to 0.77: the search fits the four handles and four grasps it is scored on.</p></div>""")
+
 # Dec 18: every slot a locked fin of one height (fast score, 4 handles x 4 grasps), uniform_rows.py
 UNI_H = list(range(3, 13))
 UNI = {'ideal': [.678, .982, .955, 1.226, 1.2, 1.348, 1.382, 1.285, 1.254, 1.2], '20N': [.699, .974, .783, 1.006, .895, .924, 1.013, .874, .891, .827]}
@@ -590,6 +608,7 @@ if 'methods2-valid' in ORDER: ORDER.insert(ORDER.index('methods2-valid') + 1, 's
 if 'lock2' in ORDER and HAS_V3: ORDER.insert(ORDER.index('lock2') + 1, 'methods3-valid')
 if 'seeds' in ORDER: ORDER.insert(ORDER.index('seeds') + 1, 'uniform-rows')
 if 'methods3-valid' in ORDER and HAS_LK3: ORDER.insert(ORDER.index('methods3-valid') + 1, 'lock3')
+if 'methods3-valid' in ORDER and 'fast-vs-full' in [re.search(r'id="([^"]+)"', s).group(1) for s in slides]: ORDER.insert(ORDER.index('methods3-valid') + 1, 'fast-vs-full')
 _by = {re.search(r'id="([^"]+)"', s).group(1): s for s in slides}
 slides = [_by[k] for k in ORDER]
 CSS = open(HERE / 'ref_css.txt').read() + '\n.vb{font:600 26px Inter,Arial,sans-serif;padding:10px 26px;border:2px solid #DADADA;border-radius:10px;background:#fff;color:#1A1A1A;cursor:pointer}.vb.on{border-color:#A3242A;color:#A3242A}'
