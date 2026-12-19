@@ -537,6 +537,20 @@ if HAS_V3:
 <div class="main">{table(['best row of', 'held straight', 'held tilted'], [_r3(*x) for x in _rows3], [620, 330, 330]).replace('padding:22px 24px', 'padding:11px 24px').replace('margin:40px auto 0', 'margin:10px auto 0')}
 <p class="small" style="text-align:center;margin-top:22px">N·m, 7 handles; straight: 8 places along the finger, tilted: 10° to 30°. Round three: every locked fin lets go above 20 N, in the search score and in this test; 400 designs per method. LLM, no scores: 24 designs from the task text alone; its best is sixteen 9 mm locked fins and ties the searched LLM row. Tilted, CuCo and both LLM rows gain 0.12 to 0.15 over the uniform comb.</p></div>""")
 
+HAS_LK3 = HAS_V3 and all((VAL3 / f'{n}_lock{b}' / 'results.json').exists() for n in ('cuco', 'llm_zeroshot') for b in ('50', 'none'))
+if HAS_LK3:
+    _lx = ['20 N', '50 N', 'ideal']
+    def _lk3(kind):
+        S_ = [('CuCo row', [v2mean('m_cuco', kind, VAL3), v2mean('cuco_lock50', kind, VAL3), v2mean('cuco_locknone', kind, VAL3)], RIGID, 0),
+              ('9 mm row', [v2mean('m_llm_zeroshot', kind, VAL3), v2mean('llm_zeroshot_lock50', kind, VAL3), v2mean('llm_zeroshot_locknone', kind, VAL3)], KW, 1),
+              ('round 2 best', [v2mean('lock20', kind), v2mean('lock50', kind), v2mean('m_llm', kind)], '#5F7387', 0),
+              ('uniform flat', [v2mean('uniform_lock20', kind), v2mean('uniform_lock50', kind), vmean('comb_square') if kind == 'depth' else sum(smean(vsweep('comb_square'), 'tilt', t) for t in TILTS) / len(TILTS)], '#C9C9C9', 0)]
+        return lines(S_, _lx, _lx, 'lock strength (fin lets go above)', w=900, h=560, vmax=1.3)
+    S('lock3', f"""<h2>Lock strength moves torque as much as the <span class="kw">row</span> does</h2>
+<div class="main"><div class="split" style="gap:20px"><div style="text-align:center"><p class="small">held straight</p>{_lk3('depth')}</div>
+<div style="text-align:center"><p class="small">held tilted</p>{_lk3('tilt')}</div></div>
+<p class="small" style="text-align:center;margin-top:10px">7 handles, N·m. 9 mm row: sixteen 9 mm locked fins, proposed by the language model with no scores. CuCo's row was searched with the 20 N lock, the round-two row with an ideal lock: each is best near the lock it was searched with. What to build next is the lock.</p></div>""")
+
 # Dec 18: every slot a locked fin of one height (fast score, 4 handles x 4 grasps), uniform_rows.py
 UNI_H = list(range(3, 13))
 UNI = {'ideal': [.678, .982, .955, 1.226, 1.2, 1.348, 1.382, 1.285, 1.254, 1.2], '20N': [.699, .974, .783, 1.006, .895, .924, 1.013, .874, .891, .827]}
@@ -575,6 +589,7 @@ if HAS_RR and HAS_RR2: ORDER.insert(ORDER.index('reconfig-result') + 1, 'reconfi
 if 'methods2-valid' in ORDER: ORDER.insert(ORDER.index('methods2-valid') + 1, 'seeds')
 if 'lock2' in ORDER and HAS_V3: ORDER.insert(ORDER.index('lock2') + 1, 'methods3-valid')
 if 'seeds' in ORDER: ORDER.insert(ORDER.index('seeds') + 1, 'uniform-rows')
+if 'methods3-valid' in ORDER and HAS_LK3: ORDER.insert(ORDER.index('methods3-valid') + 1, 'lock3')
 _by = {re.search(r'id="([^"]+)"', s).group(1): s for s in slides}
 slides = [_by[k] for k in ORDER]
 CSS = open(HERE / 'ref_css.txt').read() + '\n.vb{font:600 26px Inter,Arial,sans-serif;padding:10px 26px;border:2px solid #DADADA;border-radius:10px;background:#fff;color:#1A1A1A;cursor:pointer}.vb.on{border-color:#A3242A;color:#A3242A}'
