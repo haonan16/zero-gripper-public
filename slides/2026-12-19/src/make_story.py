@@ -7,6 +7,7 @@ HERE = Path(__file__).resolve().parent
 OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE.parent / 'index.html'
 Z = Path('/mnt/nvme1/haonan/zero_gripper_runs')
 C3, V3, V2, C4 = Z / 'codesign3_20261217', Z / 'validate3_20261218', Z / 'validate2_20261212', Z / 'codesign4_20261219'
+V4 = Z / 'validate4_20261220'
 INK, MUTED, FAINT, KW = '#1A1A1A', '#6B6B6B', '#C9C9C9', '#A3242A'
 SLATE, GOLD, RIDGE = '#5F7387', '#D9A441', '#4A5560'
 L, N, P = 83.2, 16, 4.13
@@ -342,9 +343,17 @@ if (C4 / 'llm' / 'history.jsonl').exists():
         return out
     h4 = hist('llm', C4); s4 = [('random', logc('random'), FAINT, 0), ('CuCo', logc('cuco'), SLATE, 0), ('Language model', best_curve(h4, 24), KW, 1)]
     xm = max(p[-1][0] for _, p, _, _ in s4)
+    R34 = []
+    for m, lab, col in METHODS:
+        a4 = full('m_' + m, 'depth', V4)
+        if a4 is None: continue
+        a3 = (full('m_' + m, 'depth') + full('m_' + m, 'tilt')) / 2; b4 = (a4 + full('m_' + m, 'tilt', V4)) / 2
+        R34 += [(f'{lab}, round 3', a3, FAINT), ('round 4', b4, KW if m == 'llm' else SLATE)]
+    side = f"""<div style="text-align:center"><p class="small">full test of each winner (112 grasps, N·m)</p>{hbars(R34, 1.0, w=700)}</div>""" if R34 else ''
+    done = all((C4 / m / 'history.jsonl').exists() and sum(1 for _ in open(C4 / m / 'history.jsonl')) >= 400 for m in ('random', 'cuco', 'llm'))
     S('round4', 'Next', f"""<h2>Round four: the search score now uses all <span class="kw">seven</span> handles</h2>
-<div class="main center">{curves(s4, max(xm, 100), .5, 1.2, 'best search score so far (N·m)', yt=[.6, .8, 1.0, 1.2], xt=[x for x in range(0, xm + 1, 50)])}
-<p class="small">7 handles × 4 grasps per design, 7× slower; still running. When it finishes: the full test of each winner, to see whether the wider score stops the overfitting.</p></div>""")
+<div class="main"><div class="split" style="gap:30px;align-items:center">{curves(s4, max(xm, 100), .5, 1.2, 'best search score so far (N·m)', w=1000 if R34 else 1500, yt=[.6, .8, 1.0, 1.2], xt=[x for x in range(0, xm + 1, 100)])}{side}</div>
+<p class="small" style="text-align:center">7 handles × 4 grasps per design, 7× slower{'' if done else ', language model still running'}. Mean of straight and tilted. So far the wider score does <b>not</b> raise the full test: random picks the same row as in round 3, CuCo's new row is a little worse.</p></div>""")
 
 S('next', 'Next', f"""<h2>Next</h2>
 <div class="main"><div class="body" style="font-size:40px;line-height:1.7">
