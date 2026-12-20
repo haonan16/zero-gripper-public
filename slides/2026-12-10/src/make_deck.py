@@ -551,6 +551,24 @@ if HAS_LK3:
 <div style="text-align:center"><p class="small">held tilted</p>{_lk3('tilt')}</div></div>
 <p class="small" style="text-align:center;margin-top:10px">7 handles, N·m. 9 mm row: sixteen 9 mm locked fins, proposed by the language model with no scores. CuCo's row was searched with the 20 N lock, the round-two row with an ideal lock: each is best near the lock it was searched with. What to build next is the lock.</p></div>""")
 
+R4 = Path('/mnt/nvme1/haonan/zero_gripper_runs/codesign4_20261219')
+HAS_R4 = (R4 / 'llm' / 'history.jsonl').exists()
+if HAS_R4:
+    def _r4log(m):
+        d = {}
+        for ln in open(R4 / f'{m}.log'):
+            t = ln.split()
+            if len(t) > 2 and t[0] == m: d[int(t[1])] = float(t[-1])
+        return d
+    _h = [json.loads(l) for l in open(R4 / 'llm' / 'history.jsonl')]
+    _r4 = {'CuCo': _r4log('cuco'), 'random': _r4log('random'), 'LLM': {i + 1: h['best'] for i, h in enumerate(_h) if (i + 1) % 24 == 0}}
+    _upto = lambda d, x: max([v for n, v in d.items() if n <= x], default=None) if x < max(d) + 24 else None
+    _n4 = max(max(d) for d in _r4.values()); _xs4 = list(range(24, _n4 + 1, 24))
+    _s4 = [(k, [_upto(_r4[k], x) for x in _xs4], c, b) for k, c, b in (('random', '#C9C9C9', 0), ('CuCo', RIGID, 0), ('LLM', KW, 1))]
+    S('round4', f"""<h2>Round four scores every design on all <span class="kw">seven</span> handles</h2>
+<div class="main" style="text-align:center">{lines(_s4, _xs4, [str(x) if x % 48 == 0 else '' for x in _xs4], 'designs scored', w=1500, h=600, vmax=1.2)}
+<p class="small" style="text-align:center;margin-top:10px">Best search score so far (mean over 7 handles × 4 grasps, 20 N lock; 7× the simulations per design of round three). Still running. Language model starts from random's first 24. Round two, per-grasp feedback: search score 1.54, but the full test gives {v2mean('m_llm_diag'):.2f} straight / {v2mean('m_llm_diag', 'tilt'):.2f} tilted, level with the plain language model ({v2mean('m_llm'):.2f} / {v2mean('m_llm', 'tilt'):.2f}).</p></div>""")
+
 _fast3 = [('random', 'm_random', 1.061), ('TuRBO', 'm_turbo', 1.031), ('T2Act', 'm_t2a', .993), ('BodyGen', 'm_bodygen', .894), ('CuCo', 'm_cuco', .994),
           ('LLM', 'm_llm', 1.103), ('LLM, no scores', 'm_llm_zeroshot', 1.013), ('LLM + per-grasp', 'm_llm_diag', 1.154)]
 if HAS_V3 and all((VAL3 / n / 'results.json').exists() for _, n, _ in _fast3):
@@ -609,6 +627,7 @@ if 'lock2' in ORDER and HAS_V3: ORDER.insert(ORDER.index('lock2') + 1, 'methods3
 if 'seeds' in ORDER: ORDER.insert(ORDER.index('seeds') + 1, 'uniform-rows')
 if 'methods3-valid' in ORDER and HAS_LK3: ORDER.insert(ORDER.index('methods3-valid') + 1, 'lock3')
 if 'methods3-valid' in ORDER and 'fast-vs-full' in [re.search(r'id="([^"]+)"', s).group(1) for s in slides]: ORDER.insert(ORDER.index('methods3-valid') + 1, 'fast-vs-full')
+if HAS_R4: ORDER.insert(ORDER.index('lock3' if 'lock3' in ORDER else 'methods3-valid') + 1, 'round4')
 _by = {re.search(r'id="([^"]+)"', s).group(1): s for s in slides}
 slides = [_by[k] for k in ORDER]
 CSS = open(HERE / 'ref_css.txt').read() + '\n.vb{font:600 26px Inter,Arial,sans-serif;padding:10px 26px;border:2px solid #DADADA;border-radius:10px;background:#fff;color:#1A1A1A;cursor:pointer}.vb.on{border-color:#A3242A;color:#A3242A}'
