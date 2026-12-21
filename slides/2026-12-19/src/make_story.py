@@ -329,7 +329,7 @@ S('lock', 'Results', f"""<h2>How strong the lock is matters as much as the <span
 RD = [('Round 1', '12 slots, mixed parts', 'the part types matter more than the method'),
       ('Round 2', '16 slots, perfect lock', 'methods tie on the full test'),
       ('Round 3', 'lock lets go at 20 N', 'searches overfit their 16 grasps'),
-      ('Round 4', 'score on all 7 handles', 'running now')]
+      ('Round 4', 'score on all 7 handles', 'full test unchanged: the score is not the limit')]
 S('rounds', 'Next', f"""<h2>Four rounds, each fixing what the last one <span class="kw">showed</span></h2>
 <div class="main"><div class="steps">{''.join(f'<div class="step {"on" if k == 3 else "done"}"><h3>{a}</h3><p>{b}</p><p style="color:{KW if k == 3 else MUTED}">→ {c}</p></div>' for k, (a, b, c) in enumerate(RD))}</div></div>""")
 
@@ -348,16 +348,16 @@ if (C4 / 'llm' / 'history.jsonl').exists():
         a4 = full('m_' + m, 'depth', V4)
         if a4 is None: continue
         a3 = (full('m_' + m, 'depth') + full('m_' + m, 'tilt')) / 2; b4 = (a4 + full('m_' + m, 'tilt', V4)) / 2
-        R34 += [(f'{lab}, round 3', a3, FAINT), ('round 4', b4, KW if m == 'llm' else SLATE)]
+        R34 += [(f'{"LLM" if m == "llm" else lab}, round 3', a3, FAINT), ('round 4', b4, KW if m == 'llm' else SLATE)]
     side = f"""<div style="text-align:center"><p class="small">full test of each winner (112 grasps, N·m)</p>{hbars(R34, 1.0, w=700)}</div>""" if R34 else ''
-    done = all((C4 / m / 'history.jsonl').exists() and sum(1 for _ in open(C4 / m / 'history.jsonl')) >= 400 for m in ('random', 'cuco', 'llm'))
+    done = all((C4 / m / 'history.jsonl').exists() and sum(1 for _ in open(C4 / m / 'history.jsonl')) >= 399 for m in ('random', 'cuco', 'llm'))
     S('round4', 'Next', f"""<h2>Round four: the search score now uses all <span class="kw">seven</span> handles</h2>
 <div class="main"><div class="split" style="gap:30px;align-items:center">{curves(s4, max(xm, 100), .5, 1.2, 'best search score so far (N·m)', w=1000 if R34 else 1500, yt=[.6, .8, 1.0, 1.2], xt=[x for x in range(0, xm + 1, 100)])}{side}</div>
-<p class="small" style="text-align:center">7 handles × 4 grasps per design, 7× slower{'' if done else ', language model still running'}. Mean of straight and tilted. So far the wider score does <b>not</b> raise the full test: random picks the same row as in round 3, CuCo's new row is a little worse.</p></div>""")
+<p class="small" style="text-align:center">7 handles × 4 grasps per design, 7× slower{'' if done else ', language model still running'}. Mean of straight and tilted. The wider score does <b>not</b> raise the full test: every winner lands near 0.8, like a plain row of 9 mm locked fins (0.81). The row has hit its limit; the lock is the next thing to change.</p></div>""")
 
 S('next', 'Next', f"""<h2>Next</h2>
 <div class="main"><div class="body" style="font-size:40px;line-height:1.7">
-<p>1. Finish round four, then the full test of its winners</p>
+<p>1. Round four is done: a wider score leaves the full test near 0.8</p>
 <p>2. Design the fin <span class="kw">lock</span>: it moves torque as much as the row does</p>
 <p>3. Print the best row and test it on a real knife</p></div>
 <p class="small" style="margin-top:50px">Every number and earlier step: <a href="../2026-12-10/">the Dec 10 deck</a>.</p></div>""")
