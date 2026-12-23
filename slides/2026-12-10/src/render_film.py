@@ -22,7 +22,7 @@ def render(lang, preview, chrome):
         def frame(t):
             return base64.b64decode(page.evaluate('([t,c])=>window.renderFrame(t,c)',[t,lang=='zh']))
         if preview:
-            for t in (2.8,9,14.5,17.4,23,27,31,38,45):
+            for t in (1.8,4.7,7,11,18,23.5,28,37.8,45):
                 Path(f'/tmp/dual-{lang}-{t}.jpg').write_bytes(frame(t))
         else:
             out=directory/'assets'/f'dual-{lang}.mp4'

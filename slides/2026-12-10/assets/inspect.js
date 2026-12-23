@@ -7,9 +7,11 @@ const watch=new MutationObserver(()=>{
  if(enabled&&!booted){booted=true;start().catch(()=>{el('hint').textContent=L('3D view unavailable. Return to the film for the replay.','无法加载 3D 视图，请返回短片查看回放。')})}
  if(enabled&&paint)paint()
 });
+addEventListener('languagechange-grip',()=>{if(enabled&&paint)paint()});
 watch.observe(section,{attributes:true,attributeFilter:['class']});
 async function start(){
- const [data,tracks]=await Promise.all(['dual','grasp'].map(k=>fetch(new URL(k+'.json',import.meta.url)).then(r=>r.json())));
+ const tracks=await fetch(new URL('nested-grasp.json',import.meta.url)).then(r=>r.json());
+ const data=tracks,info=tracks.info;
  const scene=new T.Scene(),camera=new T.OrthographicCamera(-158,158,100,-100,1,2000);
  const renderer=new T.WebGLRenderer({antialias:true,alpha:true});
  renderer.setSize(1180,746);view.appendChild(renderer.domElement);
@@ -29,7 +31,7 @@ async function start(){
   const geo=g.toNonIndexed();geo.computeVertexNormals();
   piece(jaws[j%2],geo,[0x8aadc9,0x6385aa,0x2ed6b0,0x2ed6b0][j]);
  });
- const pin=piece(obj,new T.CylinderGeometry(.5,.5,40,48),0xffc043);pin.rotation.z=Math.PI/2;
+ const pin=piece(obj,new T.CylinderGeometry(.4,.4,40,48),0xffc043);pin.rotation.z=Math.PI/2;
  const profile=new T.Shape();profile.moveTo(-6,-6.5);profile.absarc(0,-6.5,6,Math.PI,Math.PI*2,false);profile.lineTo(6,6.5);profile.absarc(0,6.5,6,0,Math.PI,false);
  const handle=piece(obj,new T.ExtrudeGeometry(profile,{bevelEnabled:false,depth:100}),0xffa83c);
  handle.quaternion.set(.5,.5,.5,.5);handle.position.x=-50;
@@ -51,7 +53,7 @@ async function start(){
   const f=Math.max(0,Math.min(15,(j-300)*.05+.005));force.visible=!small&&f>.01;
   force.position.set(100,0,-55).applyQuaternion(obj.quaternion).add(obj.position);force.position.z-=18;force.setLength(18,5,4);
   renderer.render(scene,camera);scrub.value=j;
-  el('readout').textContent=(j/100).toFixed(2)+' s    /    '+(small?L('Height','离桌高度')+'  '+Math.max(0,obj.position.z-.5).toFixed(1)+' mm':L('Blade load','刀刃受力')+'  '+f.toFixed(1)+' N');
+  el('readout').textContent=(j/100).toFixed(2)+' s    /    '+(small?L('Height','离桌高度')+'  '+Math.max(0,obj.position.z-.4).toFixed(1)+' mm':L('Blade load','刀刃受力')+'  '+f.toFixed(1)+' N');
   el('replay').textContent=playing?'Ⅱ':'▶';
   el('zoom').textContent=close?L('Full view','看全貌'):L('Inspect contact','放大接触处');
  }
@@ -60,13 +62,13 @@ async function start(){
   scrub.max=tracks[small?'pin':'knife'].length-1;frame=+scrub.max;
   el('pinTab').setAttribute('aria-pressed',String(small));el('knifeTab').setAttribute('aria-pressed',String(!small));
   el('poseName').textContent=small?L('Tip clearance above the table','合拢时指尖离桌高度'):L('Handle centre from finger base','合拢前刀柄中心距指根');
-  el('poseValue').textContent=small?'0.10 mm':'36.27 mm';
-  el('method').textContent=small?L('Close across a 1 mm shaft at 2 N per jaw. Raise it 30 mm and hold for one second.','指尖横夹直径 1 毫米的针杆，每侧用力 2 N。抬升 30 毫米，保持一秒。'):L('Start 2 mm toward the base from the cradle centre. At 40 N per jaw, a 15 N upward blade load turns the knife by at most 0.66°.','刀柄从凹槽中心向指根偏 2 毫米。每侧夹力 40 N，刀刃受 15 N 向上力，最大转角 0.66°。');
-  el('caution').textContent=small?L('Height matters. At 0.25 mm clearance the 0.8 mm shaft slipped away in all three poses.','离桌高度很关键。指尖离桌 0.25 毫米时，0.8 毫米针杆在三种姿态下都没能提起。'):L('The knife starts between the jaws. Gravity acts after closure. The arrow shows the load, applied 100 mm from the handle centre.','刀柄预先放在夹爪之间，闭合后开启重力。箭头所示的施力点距刀柄中心 100 毫米。');
+  el('poseValue').textContent=(small?info.height:info.fromRoot).toFixed(2)+' mm';
+  el('method').textContent=small?L('Pinch across the 0.8 mm shaft at 2 N per jaw. Lift 30 mm and hold for one second.','指尖横夹直径 0.8 毫米的针杆，每侧用力 2 N。抬升 30 毫米，保持一秒。'):L('Start 8 mm toward the finger base from the groove centre. Each jaw applies 40 N. The blade load rises to 15 N.','合拢前，把刀柄从凹槽中心往指根移 8 毫米。每侧夹力 40 N，刀刃反力逐渐增加到 15 N。');
+  el('caution').textContent=small?L('The simulated steel shaft has no tip or eye. We varied its diameter, position and angle at three fingertip heights. D501 passed all 54 trials.','仿真用钢制圆杆代替针，未建模针尖和针眼。改变针径、摆放位置、角度和指尖高度后，D501 在 54 次试抓中都提起了针杆。'):L('The knife starts between the jaws. The arrow marks the upward force, 100 mm from the handle centre. In this replay the knife turns up to 1.25° and ends 0.72 mm from its starting position.','刀先放在两指之间，夹紧后开启重力。箭头距刀柄中心 100 毫米。这次回放中，最大转角为 1.25°，结束时刀柄相对夹爪移动了 0.72 毫米。');
   draw()
  }
  paint=()=>{
-  el('replayTitle').textContent=L('Inspect the grasp in 3D','旋转查看夹爪怎么抓');
+  el('replayTitle').textContent=L('How D501 grasps each object','旋转查看 D501 怎么抓');
   el('knifeTab').textContent=L('Knife','刀柄');el('pinTab').textContent=L('Needle','针杆');
   el('hint').textContent=L('Drag to rotate  ·  Scroll to zoom','拖动旋转，滚轮缩放');
   change(small)

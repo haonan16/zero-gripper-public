@@ -1,8 +1,8 @@
-<section id="opening" aria-label="One gripper, two jobs">
-<canvas id="film" width="1600" height="900" aria-label="D400 gripper experiment"></canvas>
-<div id="chapters"><button id="pauseFilm" aria-label="Pause or replay">Ⅱ</button>
-<button data-at="0">Start</button><button data-at="5">Miss</button><button data-at="10">Search</button><button data-at="18">Needle</button><button data-at="24">Knife</button><button data-at="32">Grip</button><button data-at="39">Results</button>
-<a id="downloadFilm" download aria-label="MP4">↓ MP4</a><button id="lang">中文</button>
-<button id="technical">Technical slides →</button>
+<section id="opening" class="on">
+<canvas id="film" width="1600" height="900" role="img" aria-label="Simulation of the two grasps"></canvas>
+<div id="transport">
+  <button id="pauseFilm" aria-label="Play or pause">Ⅱ</button>
+  <input id="timeBar" type="range" min="0" max="1000" value="0" aria-label="Scene time">
+  <button id="again">↻</button><button id="playAll"></button>
 </div>
 </section>
