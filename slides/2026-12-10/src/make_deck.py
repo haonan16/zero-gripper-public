@@ -78,11 +78,8 @@ def LESS(*items, w=1920):
 
 
 R100 = json.load(open(Z / 'handles_i100_20261210/results.json'))
-R10 = json.load(open(Z / 'handles_bridge_20261209/results.json'))
 HANDLES = [('nominal_12x25', 12, 25, 's'), ('thin_8x20', 8, 20, 's'), ('thick_16x30', 16, 30, 's'), ('tall_10x32', 10, 32, 's'),
            ('round_18', 18, 18, 's'), ('oval_20x28', 20, 28, 'e'), ('boxy_14x22', 14, 22, 'r')]
-DZ = (-10, -5, 0, 5, 10)
-BLUE = '#3E6A99'
 
 def icon(t, h, kind, cx, cy, k=2.2, fill=OBJ):
     if kind == 'e':
@@ -96,26 +93,6 @@ def family_svg():
         cx = 130 + i * 235
         g += icon(t, h, kind, cx, 170, 7) + f'<text x="{cx}" y="345" font-size="30" text-anchor="middle" fill="{INK}">{t} × {h}</text>'
     return f'<svg viewBox="0 0 1680 370" style="width:1680px">{g}</svg>'
-
-def grid(res, gripper, title, us=False, w=520):
-    """7 handles x 5 positions. Cell = how hard the handle can be turned before it lets go (darker = more); open cell with a cross = let go almost at once."""
-    c0, r0, cw, ch = 86, 64, 80, 62
-    g = f'<text x="{c0 + 2.5 * cw}" y="30" font-size="30" font-weight="600" text-anchor="middle" fill="{KW if us else INK}">{title}</text>'
-    for i, (n, t, h, kind) in enumerate(HANDLES):
-        y = r0 + i * ch
-        g += icon(t, h, kind, 40, y + ch / 2 - 2, 1.5, MUTED)
-        for j, dz in enumerate(DZ):
-            v = next(r['score'] for r in res if r['gripper'] == gripper and r['handle'] == n and r['dz'] == dz)
-            x = c0 + j * cw
-            if v < .25:
-                g += (f'<rect x="{x + 3}" y="{y + 3}" width="{cw - 6}" height="{ch - 6}" fill="#fff" stroke="{KW}" stroke-width="2"/>'
-                      f'<path d="M{x + 28} {y + 19} l24 24 m0 -24 l-24 24" stroke="{KW}" stroke-width="3"/>')
-            else:
-                a = min(1., .25 + .75 * (v - .25) / .75)
-                g += f'<rect x="{x + 3}" y="{y + 3}" width="{cw - 6}" height="{ch - 6}" fill="{BLUE}" fill-opacity="{a:.2f}"/>'
-    for j, dz in enumerate(DZ):
-        g += f'<text x="{c0 + j * cw + cw / 2}" y="{r0 + 7 * ch + 30}" font-size="22" text-anchor="middle" fill="{MUTED}">{dz:+d}</text>'
-    return f'<svg viewBox="0 0 {c0 + 5 * cw + 10} {r0 + 7 * ch + 44}" style="width:{w}px">{g}</svg>'
 
 def slope_svg():
     def panel(x0, deg, label, slides):
@@ -199,16 +176,6 @@ S('cover', f"""<h1 style="margin-top:24px">One cradle for <span class="kw">seven
 <div class="main"><div class="center">{family_svg()}</div>
 <p class="small" style="text-align:center;margin-top:40px">Handle cross-sections, mm. Simulation results, December 10, 2026</p></div>""")
 
-S('problem', f"""<h2>Yesterday's gripper fit <span class="kw">one</span> handle, in one place</h2>
-<div class="main"><div class="split" style="gap:90px;justify-content:center">{grid(R100, 'prev_final', 'Yesterday', w=640)}
-<div class="tldr" style="flex:0 0 720px;font-size:34px"><p>Rows: seven handles.<br>Columns: handle placed up to 10 mm off the cradle.</p><br>
-<p><span style="color:{BLUE};font-weight:600">Blue</span> = held. Darker = held harder.<br><b>Crossed</b> = let go almost at once.</p><br>
-<p>Off-centre, the hold gets <b>weak</b> or is lost.</p></div></div></div>""")
-
-S('three', f"""<h2>Taller ridges with a steeper face hold them <span class="kw">all</span></h2>
-<div class="main"><div style="display:flex;justify-content:center;gap:70px">{grid(R100, 'prev_final', 'Yesterday')}{grid(R100, 'new', 'Last night')}{grid(R100, 'v2_s2_e197', 'Today', True)}</div>
-<p class="small" style="text-align:center;margin-top:30px">Columns: handle −10 to +10 mm off the cradle. Blue = held, crossed = let go. The light row is the round handle.</p></div>""")
-
 S('video-mis', f"""<h2>Handle 10 mm off: stuck on the ridge, or <span class="kw">slides home</span></h2>
 <div class="main">{VID('mis_cmp.mp4', 'Simulation seen along the knife handle, which starts 10 mm away from the cradle centre. In yesterday’s and last night’s grippers the handle ends up resting on a ridge and turns when loaded; in today’s gripper it slides to the centre of the cradle and stays', 1560)}
 {CAP(('yesterday: sits on a ridge', 0), ('last night: jammed on a ridge', 0), ('today: slides to the centre', 1))}</div>""")
@@ -232,10 +199,6 @@ S('div-test', '<h2>A flaw in<br>our own test</h2>', 'divider')
 S('creep', f"""<h2>The old test let the handle <span class="kw">creep</span></h2>
 <div class="main"><div class="split">{creep_svg()}
 <div class="tldr"><p class="t">TLDR:</p><p>The simulator let a held handle turn <b>slowly</b>, so a slower test gave a lower number.<br><br>One solver setting fixes it. Round handle shown.</p></div></div></div>""")
-
-S('creep-effect', f"""<h2>Creep was doing the <span class="kw">centring</span></h2>
-<div class="main"><div style="display:flex;justify-content:center;gap:150px">{grid(R10, 'family_bridge', 'Last night, old test', w=600)}{grid(R100, 'new', 'Last night, fixed test', w=600)}</div>
-<p class="body" style="text-align:center;margin-top:30px">Same gripper. With the fix, three handles no longer slide home.</p></div>""")
 
 S('round', f"""<h2>The round handle: only <span class="kw">friction</span> holds it</h2>
 <div class="main"><div class="split">{bars([('40 N, grip 0.5', .37, RIGID), ('40 N, grip 1.0', .70, RIGID), ('80 N, grip 0.5', .74, RIGID), ('80 N, grip 1.0', 1.06, KW)], 1.25, 'held roll torque (N·m)', target=1.0, w=1050)}
@@ -613,7 +576,7 @@ S('seeds', f"""<h2>Three seeds: the methods are <span class="kw">tied</span>, al
 <div class="main">{table(['method', 'seed 0', 'seed 1', 'seed 2', 'mean'], [_srow(l, v) for l, v in SEEDS.items()] + [([('LLM operator', INK), ('1.48', INK), ('', INK), ('', INK), ('one run', MUTED)], False)], [420, 260, 260, 260, 260])}
 <p class="small" style="text-align:center;margin-top:26px">Best fast score after 400 designs (4 handles × 4 grasps, N·m). TuRBO alone spans 1.32 to 1.57, more than the gap between any two methods' means.</p></div>""")
 
-ORDER_ = ['cover', 'problem', 'three', 'video-mis', 'why-slope', 'video-fam', 'view3d', 'div-test', 'creep', 'creep-effect', 'round', 'div-pose', 'pose-problem', 'pose-saddle', 'pose-video', 'pose-video2', 'pose-fins', 'pose-tilt', 'pose-lock', 'div-gen', 'tree', 'gen', 'gen2', 'gen-valid', 'evo', 'div-methods', 'methods-map', 'methods', 'methods-valid', 'next', 'material-backbone', 'material-holes', 'div-backup', 'numbers', 'backup-limits']
+ORDER_ = ['cover', 'video-mis', 'why-slope', 'video-fam', 'view3d', 'div-test', 'creep', 'round', 'div-pose', 'pose-problem', 'pose-saddle', 'pose-video', 'pose-video2', 'pose-fins', 'pose-tilt', 'pose-lock', 'div-gen', 'tree', 'gen', 'gen2', 'gen-valid', 'evo', 'div-methods', 'methods-map', 'methods', 'methods-valid', 'next', 'material-backbone', 'material-holes', 'div-backup', 'numbers', 'backup-limits']
 ORDER = [k for k in ORDER_ if not k.startswith('reconfig')]
 if HAS_M2: ORDER.insert(ORDER.index('methods-valid') + 1, 'methods2')
 if HAS_M2 and HAS_V2: ORDER.insert(ORDER.index('methods2') + 1, 'methods2-valid')
