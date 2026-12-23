@@ -95,12 +95,12 @@ table.res b { font-weight: 600; }
 
 
 .vb{font:600 26px Inter,Arial,sans-serif;padding:10px 26px;border:2px solid #DADADA;border-radius:10px;background:#fff;color:#1A1A1A;cursor:pointer}.vb.on{border-color:#A3242A;color:#A3242A}#stage #opening{padding:0;background:#06121f;align-items:center;justify-content:center}
-#short{width:1760px;height:990px;display:block}
+#film{width:1760px;height:990px;display:block}
 #chapters{height:90px;display:flex;align-items:center;gap:10px}
-#chapters button{border:1px solid transparent;border-radius:9px;background:transparent;color:#bed4e6;font:500 27px Arial,sans-serif;cursor:pointer;padding:13px 24px}
+#chapters button{border:1px solid transparent;border-radius:9px;background:transparent;color:#bed4e6;font:500 27px Arial,sans-serif;cursor:pointer;padding:13px 21px}
 #chapters button.active,#chapters button:hover{color:#57efd1;background:#0f2c3f}
 #chapters button:focus-visible{outline:3px solid #57efd1}
-#chapters #lang{margin-left:45px;border-color:#365169}
+#chapters #lang{margin-left:15px;border-color:#365169}
 #chapters #technical{color:#57efd1}
 body.intro{background:#06121f}
 body.intro #nav{display:none}
@@ -117,19 +117,20 @@ body.intro #nav{display:none}
 #poseValue{font-size:54px;font-weight:600;color:#57efd1}
 #method{font-size:31px;line-height:1.48}
 #caution{font-size:25px;color:#aac4d7;line-height:1.5}
-#inspect button{padding:13px 24px;color:#d5edfa;border-radius:10px;background:#132d41;border:1px solid #40647b;font:600 26px Arial,sans-serif;cursor:pointer}
+#inspect button{padding:13px 21px;color:#d5edfa;border-radius:10px;background:#132d41;border:1px solid #40647b;font:600 26px Arial,sans-serif;cursor:pointer}
 #inspect button[aria-pressed=true],#inspect button:hover{color:#041623;background:#57efd1}
 #pinTab{margin-left:12px}
 #scrub{width:1030px;accent-color:#57efd1;cursor:pointer}
 #readout{flex:1;text-align:right}
+#downloadFilm{font-size:24px;color:#96b7cc;text-decoration:none;margin-left:20px}
 </style></head>
 <body>
 <div id="stage">
 <section id="opening" aria-label="One gripper, two jobs">
-<video id="short" muted playsinline controls preload="auto" aria-label="Needle and knife experiments"></video>
-<div id="chapters">
+<canvas id="film" width="1600" height="900" aria-label="D400 gripper experiment"></canvas>
+<div id="chapters"><button id="pauseFilm" aria-label="Pause or replay">Ⅱ</button>
 <button data-at="0">Start</button><button data-at="5">Miss</button><button data-at="10">Search</button><button data-at="18">Needle</button><button data-at="24">Knife</button><button data-at="32">Grip</button><button data-at="39">Results</button>
-<button id="lang">中文</button>
+<a id="downloadFilm" download aria-label="MP4">↓ MP4</a><button id="lang">中文</button>
 <button id="technical">Technical slides →</button>
 </div>
 </section>
@@ -155,7 +156,7 @@ body.intro #nav{display:none}
 </section>
 <section id="video-mis">
 <h2>Handle 10 mm off: stuck on the ridge, or <span class="kw">slides home</span></h2>
-<div class="main"><video src="assets/mis_cmp.mp4" muted loop playsinline preload="auto" aria-label="Simulation seen along the knife handle, which starts 10 mm away from the cradle centre. In yesterday’s and last night’s grippers the handle ends up resting on a ridge and turns when loaded; in today’s gripper it slides to the centre of the cradle and stays" style="width:1560px;display:block;margin:0 auto;border:1px solid #E6E6E6"></video>
+<div class="main"><video data-src="assets/mis_cmp.mp4" muted loop playsinline preload="none" aria-label="Simulation seen along the knife handle, which starts 10 mm away from the cradle centre. In yesterday’s and last night’s grippers the handle ends up resting on a ridge and turns when loaded; in today’s gripper it slides to the centre of the cradle and stays" style="width:1560px;display:block;margin:0 auto;border:1px solid #E6E6E6"></video>
 <div class="vidrow" style="width:1560px;margin:14px auto 0"><p class="" style="font-size:30px">yesterday: sits on a ridge</p><p class="" style="font-size:30px">last night: jammed on a ridge</p><p class="us" style="font-size:30px">today: slides to the centre</p></div></div>
 </section>
 <section id="why-slope">
@@ -165,7 +166,7 @@ body.intro #nav{display:none}
 </section>
 <section id="video-fam">
 <h2>Seven handles, all 10 mm off, all <span class="kw">slide home</span></h2>
-<div class="main" style="margin:0 -112px"><video src="assets/fam_cmp.mp4" muted loop playsinline preload="auto" aria-label="Simulation seen along the handle: seven handle shapes each start 10 mm from the cradle centre of today’s gripper; as the jaws close each slides to the centre" style="width:1920px;display:block;margin:0 auto;border:0"></video>
+<div class="main" style="margin:0 -112px"><video data-src="assets/fam_cmp.mp4" muted loop playsinline preload="none" aria-label="Simulation seen along the handle: seven handle shapes each start 10 mm from the cradle centre of today’s gripper; as the jaws close each slides to the centre" style="width:1920px;display:block;margin:0 auto;border:0"></video>
 <p class="small" style="text-align:center;margin-top:16px">Today's gripper. After closing, each handle is turned about its own axis until it lets go.</p></div>
 </section>
 <section id="view3d">
@@ -205,12 +206,12 @@ body.intro #nav{display:none}
 </section>
 <section id="pose-video">
 <h2>A comb of fins makes the seat <span class="kw">where</span> the handle lands</h2>
-<div class="main"><video src="assets/pos_cmp.mp4" muted loop playsinline preload="auto" aria-label="Simulation seen along the knife handle, held at 0.65 of the finger length. With the fixed cradle and with the sliding cradle the handle sits beyond the ridges and turns at a quarter newton metre. With the comb, the fins under the handle sink and the fins beside it stay up and hold it" style="width:1560px;display:block;margin:0 auto;border:1px solid #E6E6E6"></video>
+<div class="main"><video data-src="assets/pos_cmp.mp4" muted loop playsinline preload="none" aria-label="Simulation seen along the knife handle, held at 0.65 of the finger length. With the fixed cradle and with the sliding cradle the handle sits beyond the ridges and turns at a quarter newton metre. With the comb, the fins under the handle sink and the fins beside it stay up and hold it" style="width:1560px;display:block;margin:0 auto;border:1px solid #E6E6E6"></video>
 <div class="vidrow" style="width:1560px;margin:14px auto 0"><p class="" style="font-size:30px">fixed cradle: handle beyond the ridges</p><p class="" style="font-size:30px">sliding cradle: the same</p><p class="us" style="font-size:30px">comb: fins sink under the handle</p></div></div>
 </section>
 <section id="pose-video2">
 <h2>One comb, <span class="kw">four</span> different grasps</h2>
-<div class="main"><video src="assets/comb_poses.mp4" muted loop playsinline preload="auto" aria-label="Simulation seen along the knife handle, four grasps with the same comb gripper: handle near the root of the finger, at the middle, near the tip, and tilted 20 degrees. In each the fins under the handle sink and the neighbouring fins stay up on both sides of it" style="width:1560px;display:block;margin:0 auto;border:1px solid #E6E6E6"></video>
+<div class="main"><video data-src="assets/comb_poses.mp4" muted loop playsinline preload="none" aria-label="Simulation seen along the knife handle, four grasps with the same comb gripper: handle near the root of the finger, at the middle, near the tip, and tilted 20 degrees. In each the fins under the handle sink and the neighbouring fins stay up on both sides of it" style="width:1560px;display:block;margin:0 auto;border:1px solid #E6E6E6"></video>
 <div class="vidrow" style="width:1560px;margin:14px auto 0"><p class="" style="font-size:30px">near the root</p><p class="" style="font-size:30px">middle</p><p class="" style="font-size:30px">near the tip</p><p class="" style="font-size:30px">tilted 20°</p></div></div>
 </section>
 <section id="pose-fins">
@@ -433,17 +434,17 @@ body.intro #nav{display:none}
 <script>
 const S=[...document.querySelectorAll('#stage > section')];let i=0;
 function fit(){const st=document.getElementById('stage');const pad=i===0?0:40;const s=Math.min(innerWidth/1920,(innerHeight-pad)/1080);st.style.transform='scale('+s+') translate(-50%,-50%)';st.style.marginTop=(-pad/2)+'px';}
-function show(n){i=Math.max(0,Math.min(S.length-1,n));document.body.classList.toggle('intro',i===0);fit();S.forEach((s,j)=>{s.classList.toggle('on',j===i);s.querySelectorAll('video').forEach(v=>{if(j===i){v.currentTime=0;v.play().catch(()=>{})}else v.pause()})});document.getElementById('count').textContent=(i+1)+' / '+S.length;try{history.replaceState(null,'','#'+(i+1))}catch(e){}}
+function show(n){i=Math.max(0,Math.min(S.length-1,n));document.body.classList.toggle('intro',i===0);fit();S.forEach((s,j)=>{s.classList.toggle('on',j===i);s.querySelectorAll('video').forEach(v=>{if(j===i){if(!v.src)v.src=v.dataset.src;v.currentTime=0;v.play().catch(()=>{})}else v.pause()})});document.getElementById('count').textContent=(i+1)+' / '+S.length;try{history.replaceState(null,'','#'+(i+1))}catch(e){}}
 addEventListener('keydown',e=>{if(e.target.closest('input')||e.key===' '&&e.target.closest('button,video'))return;if(e.key===' '&&i===0){e.preventDefault();movie.paused?movie.play():movie.pause();return}if(['ArrowRight','PageDown',' '].includes(e.key))show(i+1);if(['ArrowLeft','PageUp'].includes(e.key))show(i-1);});
 document.getElementById('prev').onclick=()=>show(i-1);document.getElementById('next-slide').onclick=()=>show(i+1);
 let x0=null;addEventListener('touchstart',e=>x0=e.target.closest('#viewport,input,video')?null:e.touches[0].clientX);addEventListener('touchend',e=>{if(x0===null)return;const d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>40)show(i+(d<0?1:-1));x0=null;});
-const movie=document.querySelector('#short'),steps=[...document.querySelectorAll('#chapters [data-at]')];
+let movie={currentTime:0,paused:matchMedia('(prefers-reduced-motion: reduce)').matches,
+  pause(){this.paused=true},play(){if(this.currentTime>=45.99)this.currentTime=0;this.paused=false;return Promise.resolve()}};
+const steps=[...document.querySelectorAll('#chapters [data-at]')];
 const params=new URLSearchParams(location.search);
 let cn=params.has('lang')?params.get('lang')==='zh':navigator.language.startsWith('zh');
 function language(){
-  let t=movie.currentTime,resume=!movie.paused||!movie.src;
-  movie.src='assets/dual-'+(cn?'zh':'en')+'.mp4';
-  movie.onloadedmetadata=()=>{movie.currentTime=t;if(resume&&i===0)movie.play().catch(()=>{})};
+  document.getElementById('downloadFilm').href='assets/dual-'+(cn?'zh':'en')+'.mp4';
   const labels=cn?['开场','夹空','优化过程','夹针','切菜','抓法','复测']:['Start','Miss','Search','Needle','Knife','Grip','Results'];
   steps.forEach((el,k)=>el.textContent=labels[k]);
   document.querySelector('#lang').textContent=cn?'English':'中文';
@@ -458,6 +459,24 @@ document.querySelector('#lang').onclick=()=>{cn=!cn;language()};
 document.querySelector('#technical').onclick=()=>show(1);
 document.querySelector('#home').onclick=()=>show(0);
 language();
+
+const toggle=()=>movie.paused?movie.play():movie.pause();
+document.querySelector('#pauseFilm').onclick=toggle;
+document.querySelector('#film').onclick=toggle;
+import('./src/dual.js').then(({drawFilm})=>{
+ let last=performance.now();
+ function tick(now){
+  if(i===0){
+   if(!movie.paused)movie.currentTime=Math.min(45.999,movie.currentTime+Math.min(.15,(now-last)/1000));
+   if(movie.currentTime>=45.999)movie.pause();
+   document.getElementById('pauseFilm').textContent=movie.paused?'▶':'Ⅱ';
+   drawFilm(movie.currentTime,cn);
+   movie.ontimeupdate()
+  }
+  last=now;requestAnimationFrame(tick)
+ }
+ requestAnimationFrame(tick)
+});
 
 addEventListener('resize',fit);fit();show((parseInt(location.hash.slice(1))||1)-1);
 </script>

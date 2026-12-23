@@ -14,7 +14,7 @@ def S(sid, body, cls=''):
     slides.append(f'<section id="{sid}"{(" class=" + chr(34) + cls + chr(34)) if cls else ""}>\n{body}\n</section>')
 
 def VID(src, alt, w=1560):
-    return f'<video src="assets/{src}" muted loop playsinline preload="auto" aria-label="{alt}" style="width:{w}px;display:block;margin:0 auto;border:1px solid #E6E6E6"></video>'
+    return f'<video src="assets/{src}" muted loop playsinline preload="none" aria-label="{alt}" style="width:{w}px;display:block;margin:0 auto;border:1px solid #E6E6E6"></video>'
 
 def NUMS(*items):
     cells = ''.join(f'<div style="text-align:center"><div style="font-size:56px;font-weight:600;color:{c}">{v}</div><div style="font-size:26px;color:#6B6B6B">{l}</div></div>' for v, l, c in items)
@@ -608,7 +608,7 @@ html = f'''<!doctype html>
 <script>
 const S=[...document.querySelectorAll('#stage > section')];let i=0;
 function fit(){{const st=document.getElementById('stage');const pad=i===0?0:40;const s=Math.min(innerWidth/1920,(innerHeight-pad)/1080);st.style.transform='scale('+s+') translate(-50%,-50%)';st.style.marginTop=(-pad/2)+'px';}}
-function show(n){{i=Math.max(0,Math.min(S.length-1,n));document.body.classList.toggle('intro',i===0);fit();S.forEach((s,j)=>{{s.classList.toggle('on',j===i);s.querySelectorAll('video').forEach(v=>{{if(j===i){{v.currentTime=0;v.play().catch(()=>{{}})}}else v.pause()}})}});document.getElementById('count').textContent=(i+1)+' / '+S.length;try{{history.replaceState(null,'','#'+(i+1))}}catch(e){{}}}}
+function show(n){{i=Math.max(0,Math.min(S.length-1,n));document.body.classList.toggle('intro',i===0);fit();S.forEach((s,j)=>{{s.classList.toggle('on',j===i);s.querySelectorAll('video').forEach(v=>{{if(j===i){{if(!v.src)v.src=v.dataset.src;v.currentTime=0;v.play().catch(()=>{{}})}}else v.pause()}})}});document.getElementById('count').textContent=(i+1)+' / '+S.length;try{{history.replaceState(null,'','#'+(i+1))}}catch(e){{}}}}
 addEventListener('keydown',e=>{{if(e.target.closest('input')||e.key===' '&&e.target.closest('button,video'))return;if(e.key===' '&&i===0){{e.preventDefault();movie.paused?movie.play():movie.pause();return}}if(['ArrowRight','PageDown',' '].includes(e.key))show(i+1);if(['ArrowLeft','PageUp'].includes(e.key))show(i-1);}});
 document.getElementById('prev').onclick=()=>show(i-1);document.getElementById('next-slide').onclick=()=>show(i+1);
 let x0=null;addEventListener('touchstart',e=>x0=e.target.closest('#viewport,input,video')?null:e.touches[0].clientX);addEventListener('touchend',e=>{{if(x0===null)return;const d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>40)show(i+(d<0?1:-1));x0=null;}});
@@ -622,5 +622,6 @@ addEventListener('resize',fit);fit();show((parseInt(location.hash.slice(1))||1)-
 html = html.rsplit('</script>', 1)[0] + ''.join(
     part.strip().removeprefix('<script>').removesuffix('</script>') for part in (EVO, GEN)
 ) + '</script>\n</body></html>'
+html = re.sub(r'(<video )src=', r'\1data-src=', html)
 OUT.write_text(html)
 print('wrote', OUT, len(slides), 'slides')

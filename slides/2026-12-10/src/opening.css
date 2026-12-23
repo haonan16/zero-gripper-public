@@ -1,10 +1,10 @@
 #stage #opening{padding:0;background:#06121f;align-items:center;justify-content:center}
-#short{width:1760px;height:990px;display:block}
+#film{width:1760px;height:990px;display:block}
 #chapters{height:90px;display:flex;align-items:center;gap:10px}
-#chapters button{border:1px solid transparent;border-radius:9px;background:transparent;color:#bed4e6;font:500 27px Arial,sans-serif;cursor:pointer;padding:13px 24px}
+#chapters button{border:1px solid transparent;border-radius:9px;background:transparent;color:#bed4e6;font:500 27px Arial,sans-serif;cursor:pointer;padding:13px 21px}
 #chapters button.active,#chapters button:hover{color:#57efd1;background:#0f2c3f}
 #chapters button:focus-visible{outline:3px solid #57efd1}
-#chapters #lang{margin-left:45px;border-color:#365169}
+#chapters #lang{margin-left:15px;border-color:#365169}
 #chapters #technical{color:#57efd1}
 body.intro{background:#06121f}
 body.intro #nav{display:none}
@@ -21,8 +21,9 @@ body.intro #nav{display:none}
 #poseValue{font-size:54px;font-weight:600;color:#57efd1}
 #method{font-size:31px;line-height:1.48}
 #caution{font-size:25px;color:#aac4d7;line-height:1.5}
-#inspect button{padding:13px 24px;color:#d5edfa;border-radius:10px;background:#132d41;border:1px solid #40647b;font:600 26px Arial,sans-serif;cursor:pointer}
+#inspect button{padding:13px 21px;color:#d5edfa;border-radius:10px;background:#132d41;border:1px solid #40647b;font:600 26px Arial,sans-serif;cursor:pointer}
 #inspect button[aria-pressed=true],#inspect button:hover{color:#041623;background:#57efd1}
 #pinTab{margin-left:12px}
 #scrub{width:1030px;accent-color:#57efd1;cursor:pointer}
 #readout{flex:1;text-align:right}
+#downloadFilm{font-size:24px;color:#96b7cc;text-decoration:none;margin-left:20px}

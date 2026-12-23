@@ -38,7 +38,7 @@ async function start(){
  const grid=new T.GridHelper(500,50,0x57788f,0x395669);grid.rotation.x=Math.PI/2;grid.position.z=.02;scene.add(grid);
  const force=new T.ArrowHelper(new T.Vector3(0,0,1),new T.Vector3(),18,0xff9666,6,4);scene.add(force);
  let small=false,close=false,playing=false,theta,phi,zoom,frame=0,prev=0;
- function reset(){theta=small?-.82:.44;phi=small?.17:.26;zoom=1}
+ function reset(){theta=small?-1.39:.44;phi=small?.055:.26;zoom=1}
  function draw(){
   const j=Math.floor(frame),r=tracks[small?'pin':'knife'][j];
   [...jaws,obj].forEach((o,i)=>{
@@ -72,7 +72,7 @@ async function start(){
   change(small)
  };
  el('knifeTab').onclick=()=>change(false);el('pinTab').onclick=()=>change(true);
- el('zoom').onclick=()=>{close=!close;reset();draw()};
+ el('zoom').onclick=()=>{close=!close;reset();if(!small&&close){theta=-1.32;phi=.10}draw()};
  el('replay').onclick=()=>{if(frame>=+scrub.max)frame=0;playing=!playing;prev=performance.now();draw()};
  scrub.oninput=()=>{playing=false;frame=+scrub.value;draw()};
  view.onpointerdown=e=>view.setPointerCapture(e.pointerId);

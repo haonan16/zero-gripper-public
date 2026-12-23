@@ -281,4 +281,9 @@ function draw(time){
  }
 }
 window.renderFrame=(t,cn)=>{zh=cn;draw(Math.min(45.999,t));return canvas.toDataURL('image/jpeg',.94).split(',')[1]};
+let drawn=-1;
+export function drawFilm(t,cn){
+ const frame=Math.floor(t*30);
+ if(drawn!==frame||zh!==cn){zh=cn;draw(t);drawn=frame}
+}
 draw(0);
