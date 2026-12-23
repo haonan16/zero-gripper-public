@@ -2,19 +2,23 @@
 import * as T from '../../../vendor/three.module.js';
 const $=id=>document.getElementById(id), canvas=$('film'),ctx=canvas.getContext('2d');
 const data=await (await fetch(new URL('../assets/story.json',import.meta.url))).json();
-const white='#eff8ff',ink='#06121f',muted='#9ab4ca',mint='#57efd1',red='#ff896d',amber='#ffc166',edge='#234057';
+const white='#1a1a1a',ink='#ffffff',muted='#59626b',mint='#a3242a',red='#ae262d',amber='#a85912',edge='#dedfdf';
 let zh=new URLSearchParams(location.search).get('lang')==='zh'||(!location.search && navigator.language.startsWith('zh'));
 const L=(en,cn)=>zh?cn:en, sat=x=>Math.max(0,Math.min(1,x)),ease=x=>sat(x)**2*(3-2*sat(x));
-export const times=[0,5,12,19,29,38,46];
+export const times=[0,5,13,20,28,38,47,54,63,74];
+const extra=await (await fetch(new URL('../assets/tasks.json',import.meta.url))).json();
 const best=data.info, find=id=>data.models.find(r=>r.id===id);
 export function description(n,cn){
  return [
- ['Can one gripper pick up a needle and hold a kitchen knife?','同一副夹爪，能捏起针，也能握稳菜刀吗？'],
- ['Lower the fingertips by just 0.10 mm','抓针时，把指尖再降低 0.10 毫米'],
+ ['Can one gripper design sew cloth and hold a knife?','同一种夹爪，能穿针缝布，也能握稳菜刀吗？'],
+ ['Two ways to miss a needle','同一根针，为什么会抓不起来？'],
  ['Move the handle 2 mm toward the finger base','握刀时，把刀柄往指根移 2 毫米'],
- ['Try different grasps before judging each shape','每换一种形状，先为它找合适的抓法'],
+ ['What goes wrong when the needle turns?','夹得住弯针，为什么还是穿不过布？'],
+ ['First, vary the height and depth for each shape','每换一种形状，先试不同的高度和深度'],
  ['Which shape keeps the knife steadiest?','都能提起针，哪一款握刀更稳？'],
- ['What if the object is slightly out of place?','最后，故意把针和刀放偏一点']
+ ['What if the object is slightly out of place?','把针和刀放偏一点，再试一次'],
+ ['Where does the blade tip go under load?','不规定怎么握刀，刀尖会偏多少？'],
+ ['Can two grippers pass the needle through?','两副夹爪接力，能把弯针带出布面吗？']
  ][n][cn?1:0]
 }
 function text(t,x,y,sz=28,color=white,bold=500,align='left',max=1500){
@@ -34,16 +38,16 @@ function arrow(x,y,X,Y,c,w=5){
 }
 function frame(n){
  ctx.fillStyle=ink;ctx.fillRect(0,0,1600,900);
- text('ZERO GRIPPER',48,39,22,mint,700);
- text((n===0?L('THE TASK','任务示意'):L('MUJOCO SIMULATION','MuJoCo 仿真'))+'     /     0'+(n+1)+'   —   06',1552,39,21,muted,550,'right');
+ text('ZERO GRIPPER',48,39,22,mint,700);path([[244,39],[1201,39]],edge,1);
+ text((n===0?L('THE TASK','任务示意'):L('MUJOCO SIMULATION','MuJoCo 仿真'))+'     /     0'+(n+1)+'   —   09',1552,39,21,muted,550,'right');
  text(description(n,zh),48,101,49,white,680,'left',1504);
 }
 function panel(x,title,tag='',w=742){
- box(x,161,w,560,'#0b1e30',16,edge);
+ box(x,161,w,560,'#f5f5f4',9,edge);
  ctx.save();ctx.beginPath();ctx.rect(x+2,233,w-4,484);ctx.clip();
- const g=ctx.createRadialGradient(x+w/2,448,5,x+w/2,448,400);g.addColorStop(0,'#17354a');g.addColorStop(1,'#0a1b2b');ctx.fillStyle=g;ctx.fillRect(x,233,w,484);
- for(let i=0;i<w;i+=42)path([[x+i,233],[x+i,717]],'#173145',1);
- for(let i=233;i<720;i+=42)path([[x,i],[x+w,i]],'#173145',1);
+ const g=ctx.createRadialGradient(x+w/2,448,5,x+w/2,448,400);g.addColorStop(0,'#fff');g.addColorStop(1,'#f6f6f5');ctx.fillStyle=g;ctx.fillRect(x,233,w,484);
+ for(let i=0;i<w;i+=42)path([[x+i,233],[x+i,717]],'#efefee',1);
+ for(let i=233;i<720;i+=42)path([[x,i],[x+w,i]],'#efefee',1);
  ctx.restore();text(title,x+28,198,29,white,650,'left',w*.64);text(tag,x+w-26,199,22,mint,550,'right',w*.32);
 }
 function footer(t,sub,color=white){text(t,800,782,36,color,650,'center',1500);text(sub,800,844,24,muted,400,'center',1500)}
@@ -66,8 +70,8 @@ function model(r,x,y,spin,gap,object=''){
   let group=new T.Group();scene.add(group);meshes.set(r.id,group);
   parts.forEach(([v,f],i)=>{
    let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setIndex(f);g=g.toNonIndexed();g.computeVertexNormals();
-   const m=new T.Mesh(g,new T.MeshStandardMaterial({color:[0x8dabc7,0x567fa2,0x21d6b9,0x21d6b9][i],roughness:.45,metalness:.18,flatShading:true}));
-   m.add(new T.LineSegments(new T.EdgesGeometry(g,20),new T.LineBasicMaterial({color:i<2?0xb3d0e3:0x8cffe3,transparent:true,opacity:.5})));
+   const m=new T.Mesh(g,new T.MeshStandardMaterial({color:[0x9aa6b2,0x5f7387,0xd9a441,0xd9a441][i],roughness:.45,metalness:.18,flatShading:true}));
+   m.add(new T.LineSegments(new T.EdgesGeometry(g,20),new T.LineBasicMaterial({color:i<2?0xb3d0e3:0xf9cd76,transparent:true,opacity:.5})));
    group.add(m)
   });
   if(r.spring)for(let i=0;i<2;i++){
@@ -112,7 +116,7 @@ function pinView(x,trace,u,pad,mode=0){
   ctx.save();ctx.translate(x,base-h*scale);ctx.scale(sign,1);
   const edge=(g/2+1.314)*scale;
   box(edge,-550,15.855*scale,550,grad(edge,0,edge+240,0,['#bed4e5','#6389aa','#30516d']),3);
-  box(g*scale/2,-550,1.314*scale,550-pad*scale,grad(g*scale/2,0,edge,0,['#9cfce3','#24bfaa','#148574']),2);
+  box(g*scale/2,-550,1.314*scale,550-pad*scale,grad(g*scale/2,0,edge,0,['#ffe1a1','#d9a441','#a37228']),2);
   ctx.restore()
  }
  box(x-370,base,740,12,'#527995',1);path([[x-370,base],[x+370,base]],'#abc6d9',2);
@@ -126,11 +130,11 @@ function pinView(x,trace,u,pad,mode=0){
   text(L('Shaft','针杆'),cx+84,cy-26,24,amber,600)
  }else if(u>.21&&u<.35){
   const Y=base-(h+pad)*scale;
-  path([[x-185,Y],[x+185,Y]],'#e0fff9',2,[6,6])
+  path([[x-185,Y],[x+185,Y]],'#a3242a',2,[6,6])
  }
  const complete=k>236;
- const line=complete?(held?L('Held 30 mm above the table','提起 30 毫米，稳稳夹住'):L('The shaft falls back','针杆掉回桌上')):k<181?L('Closing on the shaft','指尖正在合拢'):L('Lift','抬升')+'   '+rise.toFixed(1)+' mm';
- text(line,x,667,31,complete?(held?mint:red):white,650,'center',680);
+ const line=complete?(held?L('Held 30 mm above the table','提起 30 毫米，稳稳夹住'):(mode===1?L('Missed the shaft','夹空了'):L('The shaft falls back','提起后滑落'))):k<181?L('Closing on the shaft','指尖正在合拢'):L('Lift','抬升')+'   '+rise.toFixed(1)+' mm';
+ text(line,x,667,35,complete?(held?'#315e59':red):white,650,'center',680);
  ctx.restore()
 }
 // Introductory drawing. The next scene uses measured shaft trajectories.
@@ -143,7 +147,7 @@ function needleTask(x,u){
  for(const s of [-1,1]){
   ctx.save();ctx.scale(s,1);
   box(close,31,56,155,grad(close,0,close+56,0,['#bdd6ec','#7797b5','#395b7d']),6);
-  box(close-13,126,17,60,grad(close-13,0,close+4,0,['#a4ffeb','#21b496']),4);
+  box(close-13,126,17,60,grad(close-13,0,close+4,0,['#f9d384','#b87924']),4);
   ctx.restore()
  }
  ctx.restore();
@@ -161,7 +165,7 @@ function needleTask(x,u){
 function knifeView(x,series,u,good,food=false){
  const d=Math.floor(100+399*sat((u-.10)/.68)),stop=d>=series.trace.length-1;
  const [f,a]=series.trace[Math.min(d,series.trace.length-1)],force=stop?series.load:f;
- const col=stop&&!good?red:mint, y=food?476:431;
+ const col=stop&&!good?red:'#315e59', y=food?476:431;
  ctx.save();ctx.translate(x-78,y);
  if(food){
   box(-236,91,621,24,'#885636',9);box(-236,89,621,9,'#f2ba79',5);
@@ -183,7 +187,7 @@ function knifeView(x,series,u,good,food=false){
  for(let s of [-1,1]){
   const b=s*47;
   box(b-25,-138,50,185,grad(b-26,-103,b+24,18,['#c8dff1','#7a9ab7','#3b5c7d']),7);
-  box(b-25,25,50,23,stop&&!good&&s>0?red:mint,4)
+  box(b-25,25,50,23,stop&&!good&&s>0?red:'#D9A441',4)
  }
  box(-125,-160,250,39,'#507494',6);
  if(food){arrow(0,-233,0,-174,mint,6);arrow(237,148,237,57,amber,6)}
@@ -200,7 +204,7 @@ function knifeView(x,series,u,good,food=false){
  }
  ctx.restore();
  if(!food){
-  const w=615;box(x-w/2,621,w,9,'#233e55',3);
+  const w=615;box(x-w/2,621,w,9,'#d5dade',3);
   if(force>.01)box(x-w/2,621,w*force/15,9,col,3);
   text(stop?(good?L('Held 15 N  ·  Peak turn 0.66°','撑到 15 N，最大转角 0.66°'):L('Lost two-sided contact at 8.85 N','到 8.85 N 时，一侧松开')):L('Loading the blade','逐渐增加刀刃受力'),x,673,30,stop?col:white,650,'center',680)
  }else text(L('Hold against the upward force','刀刃受力，刀柄不能翘'),x,671,30,white,600,'center')
@@ -209,14 +213,14 @@ function options(values,active,chosen,y,done){
  const span=641/values.length;
  values.forEach((v,j)=>{
   const x=860+span*(j+.5),on=done?j===chosen:j===active;
-  box(x-span/2+5,y-33,span-10,66,on?(done?mint:amber):'#102d44',10,on?null:'#31506a');
+  box(x-span/2+5,y-33,span-10,66,on?(done?mint:amber):'#ffffff',10,on?null:'#ced2d5');
   text(v,x,y,30,on?ink:muted,on?700:500,'center',span-15)
  })
 }
 function tune(u){
  const current=u<.49?find(400):find(107),v=sat((u<.49?u:u-.49)/.49);
  panel(48,L('Outer loop  ·  Change the shape','外层循环　换形状'),'D'+current.id);
- panel(810,L('Inner loop  ·  Try the grasps','内层循环　试抓法'),L('Same shape','形状不动'));
+ panel(810,L('Inner loop  ·  Try the grasps','内层循环　试抓法'),L('Fixed shape','形状不动'));
  model(current,419,452,.45+.5*v,24);
  text(L('Tip width','指尖宽度')+'  '+current.p.tip_width_mm.toFixed(1)+' mm',419,667,27,muted,600,'center');
  const p=current.needles.findIndex(r=>r.height===current.height),q=current.knives.findIndex(r=>r.depth===current.depth);
@@ -249,9 +253,9 @@ function designs(u){
   const label=[L('Start','起点'),L('Round 1','第 1 轮'),L('Round 2','第 2 轮')][j];
   text(label,862,y,26,active?white:muted,550);
   text(active?'D'+id:'…',1500,y,25,active&&chosen.id===id?mint:muted,600,'right');
-  box(862,y+35,475,18,'#203b50',5);
+  box(862,y+35,475,18,'#e6e7e8',5);
   if(active){
-   const color=id===chosen.id?mint:'#8eabc1';
+   const color=id===chosen.id?mint:'#8192a4';
    box(862,y+35,475*entry.angle/1.30,18,color,5);
    text(entry.angle.toFixed(2)+'°',1500,y+46,36,color,680,'right')
   }
@@ -266,7 +270,7 @@ function outcome(u){
  panel(810,L('Hold the knife under load','让菜刀受力'),L('9 positions','9 个位置'));
  for(let j=0;j<2;j++){
   const row=j?newer:old, y=j?503:301;
-  const col=j?mint:'#9ab5cb';
+  const col=j?mint:'#617489';
   text('D'+row.id,98,y,32,col,700);text(row.lifts+' / 54',738,y,38,col,680,'right');
   // Counts only, sorted by outcome, not a grid of parameter values.
   for(let k=0;k<54;k++){
@@ -280,9 +284,9 @@ function outcome(u){
  const summary=(y,label,prop,max,unit)=>{
   text(label,864,y,27,white,600);
   for(let i=0;i<2;i++){
-   const c=i?mint:'#9ab5cb',r=i?newer:old,v=r[prop],yy=y+56+i*56;
+   const c=i?mint:'#617489',r=i?newer:old,v=r[prop],yy=y+56+i*56;
    text('D'+r.id,864,yy,25,c,600);
-   box(967,yy-9,350,18,'#20394d',4);
+   box(967,yy-9,350,18,'#e3e7ea',4);
    const w=350*v/max*ease(2.6*u);
    if(w>1)box(967,yy-9,w,18,c,4);
    text(v.toFixed(2)+unit,1504,yy,30,c,640,'right')
@@ -294,6 +298,132 @@ function outcome(u){
  footer(L('D501 picks up more shafts and turns less. The handle shifts farther.','D501 提针更可靠，刀转得更少，但刀柄滑得更远。'),
  L('Tip heights 0.10–0.20 mm  ·  Handle error ±1 mm  ·  Simulation only, no food or hardware test','指尖离桌 0.10 至 0.20 毫米，刀柄位置误差在 ±1 毫米内。结果来自仿真，尚未实机切菜。'))
 }
+// Orthographic side views use recorded world-space transforms and the design meshes.
+// The fabric panels and thread are schematic. They are not a deformable-body solve.
+function transform(row,k){
+ const q=new T.Quaternion(row[k+4],row[k+5],row[k+6],row[k+3]);
+ const p=new T.Vector3().fromArray(row,k);
+ return (x,y,z)=>new T.Vector3(x,y,z).applyQuaternion(q).add(p)
+}
+function drawJaws(row,offset,map,second=false){
+ const mesh=find(501).mesh;
+ for(const j of [1,3,0,2]){
+  const mul=transform(row,offset+(j%2)*7),[pts,faces]=mesh[j];
+  const projected=[];
+  for(let k=0;k<pts.length;k+=3){
+   const v=mul(pts[k],pts[k+1],pts[k+2]);
+   projected.push(map(v.x,v.z))
+  }
+  ctx.fillStyle=j>=2?'#ce962f':(second?['#647b90','#455d78']:['#91a2b2','#71879b'])[j];
+  ctx.strokeStyle=ctx.fillStyle;ctx.lineWidth=1;
+  ctx.beginPath();
+  for(let k=0;k<faces.length;k+=3){
+   const a=projected[faces[k]],b=projected[faces[k+1]],c=projected[faces[k+2]];
+   if((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])<=0)continue;
+   ctx.moveTo(...a);ctx.lineTo(...b);ctx.lineTo(...c);ctx.closePath()
+  }
+  ctx.fill();ctx.stroke()
+ }
+}
+function clipPanel(x){
+ ctx.save();ctx.beginPath();ctx.rect(x-370,234,740,408);ctx.clip()
+}
+const hole=Math.sqrt(28**2-26**2);
+function clothView(x,track,j,stage){
+ const row=track.frames[j],mul=transform(row,28);
+ const base=584,S=6.25,map=(xx,z)=>[x+S*xx,base-z*S];
+ clipPanel(x);
+ for(let s of [-1,1]){
+  const X=x+s*hole*S;
+  const xx=x+(s<0?-25:.5)*S;
+  box(xx,base-3,24.5*S,10,'#8eabc1',1);
+  for(let d=4;d<147;d+=10)path([[xx+d,base+6],[xx+d+7,base-2]],'#46677f',1.5);
+  path([[X,base-52],[X,base+26]],red,2,[4,5]);
+  text(s<0?L('In','入口'):L('Out','出口'),X,base+38,21,red,600,'center');
+ }
+ drawJaws(row,0,map);drawJaws(row,14,map,true);
+ const points=[];
+ for(let i=0;i<=80;i++){
+  const a=-Math.PI*.75*i/80,v=mul(28*Math.sin(a),0,-28*Math.cos(a));
+  points.push(map(v.x,v.z))
+ }
+ const ideal=[];
+ for(let i=-50;i<=50;i++){
+  const a=i*Math.PI/180;
+  ideal.push(map(28*Math.sin(a),26-28*Math.cos(a)))
+ }
+ path(ideal,red,2,[6,6]);
+ const trail=[map(-40,40)];
+ if(track.tail.slice(0,j+1).some(p=>p[2]<=0))trail.push(map(-hole,0));
+ if(trail.length===2&&track.tail[j][2]>0)trail.push(map(0,-2),map(hole,0));
+ trail.push(points.at(-1));
+ path(trail,'#855482',3);
+ path(points,'#53330e',7);path(points,'#e1a75b',4);
+ circle(...points.at(-1),6,'#855482');circle(...points[0],6,red);
+ if(stage==='hit'){
+  const c=map(-21,0);
+  ctx.strokeStyle=red;ctx.lineWidth=4;ctx.beginPath();ctx.arc(...c,28,0,Math.PI*2);ctx.stroke();
+ }
+ ctx.restore()
+}
+function clothFailures(u){
+ const finished=u>.74;
+ const a=extra.cloth.slip,b=extra.cloth.collision;
+ panel(48,L('The needle turns in the grip','针在指尖里打转'),L('2 N per jaw','每侧 2 N'));
+ panel(810,L('The hand hits the cloth','夹爪碰到布面'),L('4 N per jaw','每侧 4 N'));
+ for(const [k,r] of [a,b].entries()){
+  const x=419+762*k;
+  clothView(x,r,Math.floor((r.frames.length-1)*sat(u/.74)),k&&finished?'hit':'');
+  text(finished?(k?L('Stop at first contact','针尖出来了，夹爪却撞布'):L('Tip strays over 3 mm','针尖偏离圆弧超过 3 毫米')):L('Follow the dashed arc','沿虚线圆弧送针'),x,675,29,finished?red:white,650,'center')
+ }
+ footer(L('The needle needs room to turn, and the next hand must arrive in time.','夹得太松，针会转。换手太晚，夹爪会撞布。'),
+  L('Two D501 baselines  ·  Curved wire radius 28 mm  ·  Assumed surface resistance 0.15 N','两种基线抓法都用 D501。弯针半径 28 毫米，布面阻力设为 0.15 N。紫线示意线的走向。'))
+}
+function bladeResults(u){
+ for(let k=0;k<2;k++){
+  const x=419+k*762,b=extra.blades[k],j=Math.min(b.frames.length-1,Math.floor(sat(u/.76)*500));
+  const row=b.frames[j],pt=transform(row,14),tip=pt(210,0,-55);
+  const init=transform(b.frames[0],14)(210,0,-55);
+  const map=(a,z)=>[x+(a-72)*2.23,571-z*2.23];
+  panel(x-371,k?L('Free search  ·  from the side','放开姿态　从侧面抓'):L('Baseline  ·  from above','原抓法　从上方抓'),k?'21 / 21':'19 / 21');
+  clipPanel(x);
+  const p0=map(init.x,init.z);
+  path([[x-302,p0[1]],[x+334,p0[1]]],red,2.5,[8,6]);
+  const blade=[pt(50,0,-5),pt(210,0,-5),tip,pt(50,0,-55)].map(v=>map(v.x,v.z));
+  ctx.fillStyle='#c4d0db';ctx.beginPath();blade.forEach((v,i)=>i?ctx.lineTo(...v):ctx.moveTo(...v));ctx.closePath();ctx.fill();
+  path([...blade,blade[0]],'#718399',2);
+  path([pt(-45,0,0),pt(45,0,0)].map(v=>map(v.x,v.z)),'#d69d3f',39);
+  drawJaws(row,0,map);
+  const end=map(tip.x,tip.z);circle(...end,7,red);
+  path([[p0[0],p0[1]-13],[p0[0],p0[1]+13]],red,3);
+  const P=pt(100,0,-55),xy=map(P.x,P.z);
+  const force=Math.min(15,Math.max(0,(j-100)*.05));
+  if(force>0)arrow(xy[0],xy[1]+25+force*2,xy[0],xy[1]+5,'#a66b24',4);
+  text(force.toFixed(1)+' N',xy[0]+18,xy[1]+45,23,amber,650);
+  text(L('Blade tip','刀尖'),end[0]-3,end[1]-35,23,red,600,'right');
+  text(L('Initial height','初始高度'),x-294,p0[1]+32,22,red,500);
+  ctx.restore();
+  const done=j===b.frames.length-1,err=done?b.peak:Math.hypot(...b.delta[j]);
+  text((done?L('Peak error','最大偏移'):L('Tip error','刀尖偏移'))+'   '+err.toFixed(2)+' mm',x,672,33,k?'#315e59':red,680,'center')
+ }
+ footer(L('The gripper approaches from the side and clamps from above and below.','从侧面靠近，上下夹紧，刀尖就留在了红线附近。'),
+   L('D501  ·  18 mm round handle shown  ·  Counts cover 7 handles × 3 positions  ·  3D tip error','两边都是 D501，图示直径 18 毫米的圆柄。通过次数来自 7 种刀柄各 3 个位置，偏移按三维距离计算。'))
+}
+function sewing(u){
+ const f=sat(u/.84);
+ const j=Math.floor(f<.34?140*f/.34:f<.60?140+430*(f-.34)/.26:570+160*(f-.60)/.4);
+ const old=extra.cloth.missed,chosen=extra.cloth.selected;
+ for(const [i,r] of [old,chosen].entries()){
+  const x=419+i*762;
+  panel(x-371,i?L('Regrip farther from the tip','接针位置往后移'):L('Baseline  ·  regrip near the tip','基线　靠针尖接针'),i?L('4 N per jaw','每侧 4 N'):L('2 N per jaw','每侧 2 N'));
+  clothView(x,r,Math.min(730,j));
+  const caption=j<80?L('Drive through both panels','沿圆弧送针'):j<210?L('Tip emerges','针尖从另一侧出来'):j<450?L('Both grippers hold the needle','接针夹爪合拢'):j<670?L('Pull the tail through','拉出针尾'):L('Tail exit error','针尾出口误差')+'   '+r.r.tail_out.toFixed(2)+' mm';
+  text(caption,x,671,31,j<670?white:i?'#315e59':red,660,'center')
+ }
+ footer(L('The tip exits 0.41 mm from the mark. The handoff determines where the tail exits.','针尖都只偏了 0.41 毫米。换手怎么接，决定针尾从哪里出来。'),
+   L('Simulated transfer with prescribed drag and thread tension. No fabric tearing, knot or real stitch was tested.','仿真设定了穿针阻力和线张力。紫线仅示意走向，未模拟布料撕裂、收线打结，也未做实物测试。'))
+}
+
 function draw(t){
  const n=Math.max(0,times.findIndex(v=>v>t)-1),u=sat((t-times[n])/(times[n+1]-times[n]));
  frame(n);
@@ -303,24 +433,33 @@ function draw(t){
   needleTask(419,u);
   knifeView(1181,data.cuts[0],u,false,true);
   footer(L('When a grasp fails, should we change the fingers or the grip?','没抓住，该改夹爪的形状，还是改抓法？'),
-   L('We test the same gripper twice. First we change only how it grasps.','先用同一副夹爪做两次对照，只改变抓法。'))
+   L('First pick up the shaft. Then drive a curved needle through two panels.','先把针捏起来，再让弯针从布的另一侧出来。'))
  }else if(n===1){
-  panel(48,L('Tip height  ·  0.25 mm','指尖离桌 0.25 毫米'),'D400');
-  panel(810,L('Tip height  ·  0.15 mm','指尖离桌 0.15 毫米'),'D400');
-  for(let i=0;i<2;i++)pinView(419+i*762,data.pins[i],u,.25);
-  footer(L('The higher grip slips off. The lower grip lifts the shaft.','左边刚提起来就滑落了，右边一直夹到最后。'),
-    L('Gold circle = 0.8 mm shaft, end on  ·  2 N per jaw  ·  Lift 30 mm and hold for one second','金色圆点是直径 0.8 毫米的针杆截面。每侧用力 2 N，抬升 30 毫米并保持一秒。'))
+  const names=[L('Short pads','接触垫太短'),L('Too high','指尖停得太高'),L('Lower by 0.10 mm','再下降 0.10 毫米')];
+  const scans=[extra.miss,...data.pins];
+  for(let j=0;j<3;j++){
+   const x=48+j*506;
+   panel(x,names[j],['E197','D400','D400'][j],492);
+   ctx.save();ctx.beginPath();ctx.rect(x+1,234,490,483);ctx.clip();ctx.translate(x+246,0);
+   pinView(0,scans[j],u,j===0?3:.25,j===0?1:0);
+   ctx.restore()
+  }
+  footer(L('One misses the shaft. One drops it. Only the last one lifts it 30 mm.','左边碰不到针，中间夹住又滑落，右边提起了 30 毫米。'),
+    L('0.8 mm shaft seen end on  ·  2 N per jaw  ·  Tip heights 0.15, 0.25 and 0.15 mm','金色圆点是直径 0.8 毫米的针杆截面。每侧夹力 2 N，从左到右离桌 0.15、0.25、0.15 毫米。'))
  }else if(n===2){
   panel(48,L('Centred in the groove','对准凹槽中心'),'D400');
   panel(810,L('2 mm closer to the base','往指根移 2 毫米'),'D400');
   for(let i=0;i<2;i++)knifeView(419+i*762,data.cuts[i],u,!!i);
   footer(L('The same knife and the same grip force. Only the starting position changes.','刀和夹力都一样，只改合拢前刀柄的位置。'),
     L('40 N per jaw  ·  Upward force applied 100 mm from the handle centre  ·  No food model','每侧夹力 40 N。在距柄中心 100 毫米的刀刃上向上施力，模拟切菜时的反力。'))
- }else if(n===3)tune(u);
- else if(n===4)designs(u);
- else outcome(u);
+ }else if(n===3)clothFailures(u);
+ else if(n===4)tune(u);
+ else if(n===5)designs(u);
+ else if(n===6)outcome(u);
+ else if(n===7)bladeResults(u);
+ else sewing(u);
 }
-window.renderFrame=(t,cn)=>{zh=cn;draw(Math.min(45.999,t));return canvas.toDataURL('image/jpeg',.94).split(',')[1]};
+window.renderFrame=(t,cn)=>{zh=cn;draw(Math.min(73.999,t));return canvas.toDataURL('image/jpeg',.94).split(',')[1]};
 let drawn=-1;
 export function drawFilm(t,cn){
  const frame=Math.floor(t*30);

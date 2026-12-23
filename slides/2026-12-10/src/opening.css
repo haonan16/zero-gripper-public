@@ -1,4 +1,4 @@
-:root{color-scheme:dark;background:#06121f;color:#eff8ff;font-family:Inter,Arial,"Noto Sans CJK SC",sans-serif;--mint:#57efd1;--muted:#aec5d6}
+:root{color-scheme:light;background:#ffffff;color:#1a1a1a;font-family:Inter,Arial,"Noto Sans CJK SC",sans-serif;--mint:#a3242a;--muted:#52585e}
 *{box-sizing:border-box}
 body{margin:0;overflow:hidden}
 h2,p{margin:0}h2{font-size:51px}
@@ -12,40 +12,40 @@ h2,p{margin:0}h2{font-size:51px}
 #timeBar{flex:1;accent-color:var(--mint);height:25px;cursor:pointer}
 button,nav a{color:var(--muted);background:transparent;padding:12px 21px;font:500 27px/1.2 Arial,"Noto Sans CJK SC",sans-serif;border:1px solid transparent;border-radius:10px;cursor:pointer;text-decoration:none;white-space:nowrap}
 button:focus-visible,a:focus-visible{outline:3px solid var(--mint)}
-button:hover,nav a:hover,#chapters button[aria-current=page]{color:var(--mint);background:#123044}
+button:hover,nav a:hover,#chapters button[aria-current=page]{color:var(--mint);background:#f9eaea}
 #transport button{font-size:25px;padding:9px 13px}
 #pauseFilm{min-width:60px}
 #again{font-size:35px!important}
 #playAll{color:var(--mint)}
-nav{height:95px;gap:12px;border-top:1px solid #203a4f}
+nav{height:95px;gap:12px;border-top:1px solid #e3e3e3}
 #chapters{gap:6px}
-#lang,#prev,#next-slide{border-color:#365269}
+#lang,#prev,#next-slide{border-color:#d0d0d0}
 #details{margin-left:40px}
 #details,#downloadFilm,#lang{font-size:24px}
-dialog{width:min(1040px,94vw);max-height:90vh;border:1px solid #43647c;border-radius:18px;color:#eef8ff;background:#0a1d2e;padding:clamp(20px,4vw,52px);overflow:auto}
+dialog{width:min(1040px,94vw);max-height:90vh;border:1px solid #cfd3d5;border-radius:18px;color:#1a1a1a;background:#ffffff;padding:clamp(20px,4vw,52px);overflow:auto}
 dialog::backdrop{background:#020912d9}
 #dismiss{position:absolute;top:10px;right:10px;font-size:31px}
 dialog h2{font-size:clamp(21px,3vw,36px);margin:0 30px 15px 0}
-dialog p,dialog table{font-size:clamp(14px,1.6vw,19px);line-height:1.55;color:#c3d7e5}
+dialog p,dialog table{font-size:clamp(14px,1.6vw,19px);line-height:1.55;color:#454545}
 dialog table{width:100%;text-align:left;border-collapse:collapse;margin:22px 0}
-th,td{padding:12px 8px;border-bottom:1px solid #31495c}
-th{color:#7ff5d6}dialog a{color:var(--mint)}
+th,td{padding:12px 8px;border-bottom:1px solid #e3e3e3}
+th{color:#a3242a}dialog a{color:var(--mint)}
 #stage #inspect{padding:34px 80px 0}
 .replayHeader,.replayTools,.replayGrid{display:flex;align-items:center;justify-content:space-between;gap:35px}
-.replayHeader span,#hint,#poseName,#readout{color:#96b7cc;font-size:26px}
+.replayHeader span,#hint,#poseName,#readout{color:#5f6770;font-size:26px}
 .replayGrid{margin:38px 0 24px;height:746px}
-#viewport{position:relative;overflow:hidden;width:1180px;height:746px;touch-action:none;cursor:grab;background:radial-gradient(ellipse,#1a384f,#091c2b);border-radius:20px}
+#viewport{position:relative;overflow:hidden;width:1180px;height:746px;touch-action:none;cursor:grab;background:radial-gradient(ellipse,#ffffff,#eef0f2);border-radius:20px}
 #viewport:active{cursor:grabbing}
 #hint{position:absolute;left:26px;bottom:18px;pointer-events:none}
 .replaySide{width:530px;display:flex;flex-direction:column;align-items:flex-start;gap:26px}
 .replaySide #poseName{margin-top:16px}
-#poseValue{font-size:54px;font-weight:600;color:#57efd1}
+#poseValue{font-size:54px;font-weight:600;color:#a3242a}
 #method{font-size:31px;line-height:1.48}
-#caution{font-size:25px;color:#aac4d7;line-height:1.5}
-#inspect button{padding:13px 21px;color:#d5edfa;border-radius:10px;background:#132d41;border:1px solid #40647b;font:600 26px Arial,sans-serif;cursor:pointer}
-#inspect button[aria-pressed=true],#inspect button:hover{color:#041623;background:#57efd1}
-#pinTab{margin-left:12px}
-#scrub{width:1030px;accent-color:#57efd1;cursor:pointer}
+#caution{font-size:25px;color:#535e6a;line-height:1.5}
+#inspect button{padding:13px 21px;color:#343c44;border-radius:10px;background:#f2f4f6;border:1px solid #d1d6db;font:600 26px Arial,sans-serif;cursor:pointer}
+#inspect button[aria-pressed=true],#inspect button:hover{color:#ffffff;background:#a3242a}
+#pinTab,#clothTab{margin-left:12px}
+#scrub{width:1030px;accent-color:#a3242a;cursor:pointer}
 #readout{flex:1;text-align:right}
 #inspect .replayGrid{margin:26px 0 18px}
 #inspect .replaySide{gap:21px}
@@ -59,3 +59,5 @@ th{color:#7ff5d6}dialog a{color:var(--mint)}
 #methods summary{color:var(--mint);cursor:pointer;font-size:clamp(15px,1.6vw,20px)}
 #methods details p{margin-top:14px}
 #stage button:disabled{opacity:.4;cursor:default}
+
+nav{gap:6px}nav button,nav a{padding:12px 15px;font-size:26px}#details{margin-left:12px}

@@ -14,7 +14,7 @@ def build():
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:,">
-<meta name="theme-color" content="#06121f">
+<meta name="theme-color" content="#ffffff">
 <title>Zero Gripper · One gripper, two jobs</title>
 <style>{read('opening.css')}</style>
 </head><body>
@@ -30,7 +30,7 @@ def build():
 </main>
 <dialog id="methods"><button id="dismiss" aria-label="Close">×</button><div id="methodTable"></div></dialog>
 <script>{read('opening.js')}</script>
-<script type="module" src="assets/inspect.js?v=nest1"></script>
+<script type="module" src="assets/inspect.js?v=cloth2"></script>
 </body></html>
 """
 
@@ -38,4 +38,4 @@ def build():
 if __name__ == "__main__":
     output = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE.parent / "index.html"
     output.write_text(build())
-    print("Wrote", output, "· 6 scenes and an interactive 3D replay")
+    print("Wrote", output, "· 9 scenes and an interactive 3D replay")

@@ -22,7 +22,7 @@ def render(lang, preview, chrome):
         def frame(t):
             return base64.b64decode(page.evaluate('([t,c])=>window.renderFrame(t,c)',[t,lang=='zh']))
         if preview:
-            for t in (1.8,4.7,7,11,18,23.5,28,37.8,45):
+            for t in (1.8,7,12,19,27,32.6,46.5,53,62,68,73.5):
                 Path(f'/tmp/dual-{lang}-{t}.jpg').write_bytes(frame(t))
         else:
             out=directory/'assets'/f'dual-{lang}.mp4'
@@ -30,7 +30,7 @@ def render(lang, preview, chrome):
             ff=subprocess.Popen(['ffmpeg','-loglevel','error','-y','-f','image2pipe','-framerate',str(fps),
                                  '-c:v','mjpeg','-i','-','-an','-vcodec','libx264','-threads','5','-crf','16',
                                  '-pix_fmt','yuv420p','-movflags','+faststart',str(out)],stdin=subprocess.PIPE)
-            for i in range(46*fps):
+            for i in range(74*fps):
                 ff.stdin.write(frame(i/fps))
             ff.stdin.close()
             if ff.wait(): raise RuntimeError('ffmpeg failed')
