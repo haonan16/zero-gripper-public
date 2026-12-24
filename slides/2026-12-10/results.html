@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh">
+<head>
+ <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+ <title>Zero Gripper · Experiment ledger</title>
+ <link rel="icon" href="data:,"><link rel="stylesheet" href="./needle/results.css?v=needle148">
+</head>
+<body><main>
+ <header><a id="film" href="./">← ZERO GRIPPER</a><span></span><a id="csv" href="./assets/driver/outcomes.csv" download>CSV ↓</a><button id="language"></button></header>
+ <div id="summary"></div>
+ <section class="chooser"><label><span id="cohort-label"></span><select id="cohort"></select></label><label><span id="variant-label"></span><select id="variant"></select></label></section>
+ <section id="numbers" aria-live="polite"></section>
+ <section class="workspace">
+  <div class="chart">
+   <h2 id="distribution"></h2><div id="legend"></div>
+   <div id="matrix"></div>
+   <p id="how"></p>
+  </div>
+  <article id="case"></article>
+ </section>
+ <details id="methods" open><summary id="methodTitle"></summary><div id="methodText"></div></details>
+ <footer><a id="back" href="./"></a><a id="data" href="./assets/driver/needle-study.zip?v=needle148" download></a></footer>
+</main>
+<script type="module" src="./needle/results.js?v=needle148"></script>
+</body></html>
