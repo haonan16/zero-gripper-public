@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,"><title>Zero Gripper · 一针穿过</title>
+<link rel="stylesheet" href="./needle/screen.css?v=1223n">
+</head><body>
+<main>
+<section id="story">
+<canvas id="film" width="1600" height="900" aria-label="Zero Gripper"></canvas>
+<div class="rail"><button id="play"></button><input aria-label="Seek" id="seek" type="range" min="0" step=".01"><span id="time"></span></div>
+</section>
+<section id="lab" hidden>
+<header><b>ZERO GRIPPER</b><hr><span id="room"></span></header>
+<h1 id="heading"></h1>
+<div class="layout"><div class="viewport"><canvas id="view" width="1140" height="790"></canvas><div class="rail"><button id="start"></button><input aria-label="Replay position" id="pos" type="range" min="0" max="1" step=".001"><button id="reset"></button></div></div>
+<aside><div class="tabs"><button id="recorded"></button><button id="model"></button></div><div id="options"></div><div id="readout"></div></aside></div>
+<p id="limits"></p></section>
+<nav><button id="prev" aria-label="Previous">←</button><div id="chapters"></div><button id="next" aria-label="Next">→</button>
+<span class="sep"></span><a id="movie" download>MP4 ↓</a><a id="data" href="./assets/needle/needle-lab.zip" download></a><button id="lang"></button></nav>
+</main>
+<script type="module" src="./needle/main.js?v=1223n"></script>
+</body></html>

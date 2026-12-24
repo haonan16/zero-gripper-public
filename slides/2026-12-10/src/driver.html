@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffffff"><title>Zero Gripper · 弯针为什么会滑？</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="./needle/driver.css?v=4">
+</head>
+<body>
+<main>
+<section id="movie">
+<video id="v" muted autoplay playsinline preload="auto" aria-label="Zero Gripper"></video>
+<div class="controls"><button id="play"></button><input type="range" min="0" max="84" step=".01" value="0" id="time" aria-label="Video position"><span id="clock">0:00 / 1:24</span><button id="expand" aria-label="Fullscreen">⛶</button></div>
+<div id="chapters"></div>
+</section>
+<section id="viewer" hidden>
+<header><b>ZERO GRIPPER</b><hr><span id="labname"></span></header>
+<h1 id="heading"></h1>
+<div class="filters"><select id="needle"></select><select id="seam"></select><select id="condition"></select><button id="different"></button></div>
+<div id="conditions"></div>
+<div class="pair"><article><h2 id="name0"></h2><canvas id="canvas0" width="870" height="455"></canvas><div id="metrics0"></div></article>
+<article><h2 id="name1"></h2><canvas id="canvas1" width="870" height="455"></canvas><div id="metrics1"></div></article></div>
+<div class="controls"><button id="again"></button><input type="range" min="0" max="7300" step="10" id="at" value="0" aria-label="Replay position"><span id="ms"></span><button id="view"></button></div>
+<p id="explanation"></p>
+</section>
+<footer><button id="toggle"></button><a id="old" href="./archive.html"></a><a id="mp4" download>MP4 ↓</a><a id="zip" href="./assets/driver/needle-study.zip" download></a><a id="blend" href="./assets/driver/needle.blend" download>Blender ↓</a><button id="lang"></button></footer>
+</main>
+<script type="module" src="./needle/driver.js?v=4"></script>
+</body></html>
