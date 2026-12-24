@@ -22,18 +22,19 @@ def render(lang, preview, chrome):
         def frame(t):
             return base64.b64decode(page.evaluate('([t,c])=>window.renderFrame(t,c)',[t,lang=='zh']))
         if preview:
-            for t in (2,9,11,13.8,17,20,23,30,41,49,55,61):
+            for t in (2,9,11,13.8,17,20,23,30,41,49,55,61,70,76,81):
                 Path(f'/tmp/needle-{lang}-{t}.jpg').write_bytes(frame(t))
         else:
             out=directory/'assets'/'needle'/f'needle-{lang}.mp4'
             fps=24
             ff=subprocess.Popen(['ffmpeg','-loglevel','error','-y','-f','image2pipe','-framerate',str(fps),
                                  '-c:v','mjpeg','-i','-','-an','-vcodec','libx264','-threads','5','-crf','16',
-                                 '-pix_fmt','yuv420p','-movflags','+faststart',str(out)],stdin=subprocess.PIPE)
-            for i in range(62*fps):
+                                 '-pix_fmt','yuv420p','-movflags','+faststart',str((Path.home()/('.'+out.name)))],stdin=subprocess.PIPE)
+            for i in range(82*fps):
                 ff.stdin.write(frame(i/fps))
             ff.stdin.close()
             if ff.wait(): raise RuntimeError('ffmpeg failed')
+            (Path.home()/('.'+out.name)).replace(out)
         browser.close()
     server.shutdown()
 

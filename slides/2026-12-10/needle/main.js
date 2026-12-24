@@ -1,4 +1,4 @@
-import {$,L,lang,data,design,track,titles,durations,renderScene,drawLab,surfaceLabel} from './scenes.js';
+import {$,L,lang,data,design,track,titles,durations,renderScene,drawLab,surfaceLabel} from './scenes.js?v=1223n';
 import {clamp,standard,surfaces,strategies,evaluate,optimize} from './engine.mjs';
 const qs=new URLSearchParams(location.search);
 let zh=qs.get('lang')!=='en',index=0,seconds=0,play=false;
@@ -9,9 +9,9 @@ function localize(){
  lang(zh);document.documentElement.lang=zh?'zh':'en';document.title=L('Zero Gripper · One needle pass','Zero Gripper · 一针穿过');
  $('lang').textContent=L('中文','EN');$('movie').href='./assets/needle/needle-'+L('en','zh')+'.mp4';$('data').textContent=L('Data + CAD ↓','数据与模型 ↓');
  $('chapters').replaceChildren();
- const labels=zh?['任务','撞布','偏针','指垫','搜索','换针','结果','模拟器']:['Task','Collision','Slip','Pad','Search','Trials','Results','Simulator'];
- labels.forEach((label,i)=>{const b=document.createElement('button');b.textContent=label;b.onclick=()=>jump(i);b.title=titles()[i]||label;$('chapters').append(b)});
- $('room').textContent=L('NEEDLE LAB  /  08','交互实验室  /  08');$('heading').textContent=L('Choose a needle, a seam and a grasp.','换一根针，换一处接缝。');
+ const labels=zh?['任务','撞布','偏针','指垫','搜索','换针','结果','三点复查','改版','模拟器']:['Task','Collision','Slip','Pad','Search','Trials','Results','Sites','Revision','Simulator'];
+ labels.forEach((label,i)=>{const b=document.createElement('button');b.textContent=label;b.onclick=()=>jump(i,true);b.title=titles()[i]||label;$('chapters').append(b)});
+ $('room').textContent=L('NEEDLE LAB  /  10','交互实验室  /  10');$('heading').textContent=L('Choose a needle, a seam and a grasp.','换一根针，换一处接缝。');
  $('recorded').textContent=L('Dynamics replay','动力学回放');$('model').textContent=L('Try a design','简化模型');
  $('reset').textContent=L('Reset view','视角复位');
  $('seek').max=total;
@@ -21,28 +21,28 @@ function setPlay(){
  $('start').textContent=state.playing?L('Pause','暂停'):L('Play','播放')
 }
 function paint(){
- if(index===7){drawLab(state);$('pos').value=state.t;return}
+ if(index===9){drawLab(state);$('pos').value=state.t;return}
  renderScene(index,seconds/durations[index],zh);
  const t=durations.slice(0,index).reduce((x,y)=>x+y,0)+seconds;
  $('seek').value=t;$('time').textContent=fmt(t)+' / '+fmt(total)
 }
-const code=()=>index===7?'#8/'+state.k+(state.rigid?'/locked':''):'#'+(index+1);
+const code=()=>index===9?'#10/'+state.k+(state.rigid===2?'/revised':state.rigid?'/locked':''):'#'+(index+1);
 function mark(){
- $('story').hidden=index===7;$('lab').hidden=index!==7;
+ $('story').hidden=index===9;$('lab').hidden=index!==9;
  [...$('chapters').children].forEach((b,i)=>b.classList.toggle('active',i===index));
- $('prev').disabled=!index;$('next').disabled=index===7;
- if(index!==7)$('film').setAttribute('aria-label',titles()[index]);
+ $('prev').disabled=!index;$('next').disabled=index===9;
+ if(index!==9)$('film').setAttribute('aria-label',titles()[index]);
  history.replaceState(null,'',code());setPlay()
 }
 function jump(n,auto=false){
- index=clamp(n,0,7);seconds=0;play=auto;
- if(index===7){state.t=0;state.playing=true;options()}
+ index=clamp(n,0,9);seconds=0;play=auto;
+ if(index===9){state.t=0;state.playing=true;options()}
  mark();paint()
 }
 function readHash(){
  const [n,k,kind]=location.hash.slice(1).split('/');
- if(+n===8){state.k=clamp(Math.trunc(+k||0),0,35);if(k===undefined)state.k=17;state.rigid=kind==='locked'}
- jump((parseInt(n)||1)-1,qs.get('pause')!=='1')
+ if(+n===10){state.k=clamp(Math.trunc(+k||0),0,35);if(k===undefined)state.k=17;state.rigid=kind==='revised'?2:kind==='locked'?1:0}
+ jump((parseInt(n)||1)-1,qs.get('pause')!=='1');if(!play&&index<9){seconds=durations[index];paint()}
 }
 function select(label,id,values,k,fn){
  const row=document.createElement('label');row.append(label);
@@ -94,9 +94,11 @@ function options(){
  const change=k=>{state.k=k;if(state.record)load();else{const env=state.c.env;state.c={...data.test[k],env};model()}};
  select(L('Needle','针形'),'needle',needles.map(c=>'R'+c.r+' · '+c.arc+'° · Ø'+c.dia+' mm'),Math.floor(state.k/6),v=>change(6*v+state.k%6));
  select(L('Surface','接缝'),'surface',surfaces.map((s,i)=>(s.domain==='cloth'?L('Cloth','衣料'):L('Phantom','仿体'))+' · '+surfaceLabel(i)),state.k%6,v=>change(6*Math.floor(state.k/6)+v));
- select(L('Joint','转轴'),'joint',[L('Free to tilt','被动转动'),L('Locked','锁住')],+state.rigid,v=>{state.rigid=!!v;state.record?load():model()});
+ const variants=[L('Pivot','初选 · 被动转轴'),L('Locked','初选 · 锁住转轴')];
+ if(state.record)variants.push(L('Cut back 2.4 mm','改版 · 支撑后退 2.4 mm'));
+ select(L('Design','结构'),'joint',variants,+state.rigid,v=>{state.rigid=v;state.record?load():model()});
  if(state.record){
-  $('limits').textContent=L('Recorded MuJoCo trajectories, including failures. Both mechanisms use the same wrist paths. The wire and thread are drawn through the fingers for visibility. Contact surfaces are local approximations.','回放来自 MuJoCo，失败时停住。锁轴与活动指垫使用相同腕部轨迹。针和示意线透视显示。每次只测局部穿针，不代表已完成缝合。');
+  $('limits').textContent=L('Recorded MuJoCo trajectories, including failures. The pivot and locked controls share a path. The revision uses a new R12 grasp. The wire and thread are drawn through the fingers for visibility. Contact surfaces are local approximations.','回放来自 MuJoCo，失败时停住。初选款锁轴前后使用同一轨迹。改版仅对 R12 调整了抓法。针和示意线透视显示。每次只测局部穿针，不代表已完成缝合。');
   load();return
  }
  fetchID++;select(L('Grasp','抓法'),'policy',[L('Choose for this case','逐例优化'),L('Fixed','固定')],+state.fixed,v=>{state.fixed=!!v;model()});
@@ -108,7 +110,7 @@ function options(){
  model()
 }
 $('recorded').onclick=()=>{state.record=true;options()};
-$('model').onclick=()=>{state.record=false;state.t=0;state.playing=true;setPlay();options()};
+$('model').onclick=()=>{state.record=false;if(state.rigid===2)state.rigid=0;state.t=0;state.playing=true;setPlay();options()};
 $('pos').oninput=e=>{state.t=+e.target.value;state.playing=false;setPlay();paint()};
 $('reset').onclick=()=>{Object.assign(state,{zoom:1,yaw:.34,pitch:.35});paint()};
 let down;
@@ -116,29 +118,37 @@ $('view').onpointerdown=e=>{down=[e.clientX,e.clientY,state.yaw,state.pitch];$('
 $('view').onpointermove=e=>{if(!down)return;state.yaw=down[2]+(e.clientX-down[0])*.008;state.pitch=clamp(down[3]+(e.clientY-down[1])*.008,-.25,1.48);paint()};
 $('view').onpointerup=$('view').onpointercancel=()=>down=null;
 $('view').onwheel=e=>{e.preventDefault();state.zoom=clamp(state.zoom*Math.exp(-.001*e.deltaY),.45,3.2);paint()};
-$('lang').onclick=()=>{zh=!zh;const url=new URL(location.href);url.searchParams.set('lang',L('zh','en'));history.replaceState(null,'',url);localize();if(index===7)options();mark();paint()};
-$('prev').onclick=()=>jump(index-1);$('next').onclick=()=>jump(index+1);
+$('lang').onclick=()=>{zh=!zh;const url=new URL(location.href);url.searchParams.set('lang',L('zh','en'));history.replaceState(null,'',url);localize();if(index===9)options();mark();paint()};
+$('prev').onclick=()=>jump(index-1,true);$('next').onclick=()=>jump(index+1,true);
 function toggle(){
- if(index===7){if(state.t>=1)state.t=0;state.playing=!state.playing}
- else{if(index===6&&seconds>=durations[6])jump(0);play=!play}
+ if(index===9){if(state.t>=1)state.t=0;state.playing=!state.playing}
+ else{if(index===8&&seconds>=durations[8])jump(0);play=!play}
  setPlay()
 }
-$('play').onclick=$('film').onclick=$('start').onclick=toggle;
+$('play').onclick=$('start').onclick=toggle;
+$('film').onclick=e=>{
+ const box=e.currentTarget.getBoundingClientRect(),x=(e.clientX-box.left)/box.width*1600,y=(e.clientY-box.top)/box.height*900;
+ let k;
+ if(index===6&&x>316&&x<879&&y>282&&y<636)k=Math.floor((y-282)/59)*6+Math.floor((x-316)/94);
+ if(index===5&&x>=48&&x<=1549&&y>165&&y<728)k=[0,7,14,21,28,35][Math.floor((x-48)/506)+3*Math.floor((y-165)/288)];
+ if(index===8){state.record=true;state.rigid=2;state.k=0;jump(9);return}
+ if(Number.isInteger(k)){state.record=true;state.rigid=false;state.k=k;jump(9)}else toggle()
+};
 function seek(t){
- let n=0;while(n<6&&t>=durations[n])t-=durations[n++];index=n;seconds=t;play=false;mark();paint()
+ let n=0;while(n<8&&t>=durations[n])t-=durations[n++];index=n;seconds=t;play=false;mark();paint()
 }
 $('seek').oninput=e=>seek(+e.target.value);
 document.addEventListener('keydown',e=>{
  if(/INPUT|SELECT/.test(e.target.tagName)||e.altKey||e.metaKey||e.ctrlKey)return;
- if(e.key==='ArrowRight'||e.key==='j')jump(index+1);
- else if(e.key==='ArrowLeft'||e.key==='k')jump(index-1);
+ if(e.key==='ArrowRight'||e.key==='j')jump(index+1,true);
+ else if(e.key==='ArrowLeft'||e.key==='k')jump(index-1,true);
  else if(e.key===' '){e.preventDefault();toggle()}
 });
 window.addEventListener('hashchange',readHash);
 let last=performance.now();
 function animate(now){
  const dt=Math.min(.1,(now-last)*.001);last=now;
- if(index===7){
+ if(index===9){
   if(state.playing&&(!state.record||state.trace)){
    state.t=Math.min(1,state.t+dt/(state.record?Math.max(2,state.trace.r.at/1000):6));
    if(state.t===1){state.playing=false;setPlay()}paint()
@@ -146,8 +156,8 @@ function animate(now){
  }else if(play){
   seconds+=dt;
   if(seconds>=durations[index]){
-   if(index<6){seconds-=durations[index++];mark()}
-   else{seconds=durations[6];play=false;setPlay()}
+   if(index<8){seconds-=durations[index++];mark()}
+   else{seconds=durations[8];play=false;setPlay()}
   }
   paint()
  }

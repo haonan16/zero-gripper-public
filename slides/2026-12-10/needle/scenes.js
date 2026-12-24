@@ -20,14 +20,14 @@ const url=name=>new URL('../assets/needle/'+name+'.json',import.meta.url);
 async function json(name){const r=await fetch(url(name));if(!r.ok)throw Error(name);return r.json()}
 const tracks=new Map();
 export function track(i,rigid=false){
- const name='replay/'+(rigid?'rigid':'passive')+'-'+i;
+ const name='replay/'+(rigid===2?'revised':rigid?'rigid':'passive')+'-'+i;
  if(!tracks.has(name))tracks.set(name,json(name));
  return tracks.get(name)
 }
-export const [data,old,slim,full,aligned,checks]=await Promise.all(['lineage','D501','parallel','full','aligned','checks'].map(json));
+export const [data,old,slim,full,aligned,checks,sites,uncut,cutback]=await Promise.all(['lineage','D501','parallel','full','aligned','checks','stations','uncut','cutback'].map(json));
 export const design=data.archive[data.winner].d;
 const gallery=[0,7,14,21,28,35],films=await Promise.all([...gallery,17].map(i=>track(i))),locked=await track(17,true);
-export const durations=[6,9,9,8,10,10,10];
+export const durations=[6,9,9,8,10,10,10,9,11];
 export const titles=()=>[
  L('Can one gripper follow the curve of every needle?','换一根弯针，同一副夹爪还能穿过去吗？'),
  L('The tip clears the fabric. The jaw catches it.','针尖穿过去了，夹爪却撞上了布。'),
@@ -35,14 +35,16 @@ export const titles=()=>[
  L('Let the pad tilt as the jaws close.','让指垫在夹紧时，自己贴合针身。'),
  L('Which changes helped the gripper?','哪些改动让夹爪更稳？'),
  L('Same jaws, six different passes.','同一套指尖，换针，也换接缝。'),
- L('The smallest needle still defeats this design.','最小的弯针，六次都没穿过。')
+ L('The first design missed all six small-needle cases.','初选方案遇到最小的弯针，六次都没穿过。'),
+ L('Does the same needle work along a seam?','沿同一条缝换三个位置，结果一样吗？'),
+ L('Can we clear the smallest needle by trimming the support?','给小针腾出 2.4 mm，能穿过去吗？')
 ];
 const domainLabel=c=>c.domain==='cloth'?L('Garment','衣料'):L('Phantom','仿体');
 export const surfaceLabel=s=>cn?surfaces[s].name:surfaces[s].en;
 function frame(i){
  ctx.fillStyle='#fff';ctx.fillRect(0,0,1600,900);
  txt('ZERO GRIPPER',48,40,22,red,700);path([[244,40],[1130,40]],line,1.5);
- txt([L('TASK','任务'),L('BASELINE','基线'),L('HANDOFF','换手'),L('MECHANISM','机构示意'),L('DESIGN SEARCH','设计搜索'),L('REPLAYS','动力学回放'),L('RESULTS','仿真结果')][i]+'     /     0'+(i+1)+'   —   07',1552,40,21,muted,600,'right');
+ txt([L('TASK','任务'),L('BASELINE','基线'),L('HANDOFF','换手'),L('MECHANISM','机构示意'),L('DESIGN SEARCH','设计搜索'),L('REPLAYS','动力学回放'),L('RESULTS','仿真结果'),L('THREE POSITIONS','三点复查'),L('REVISION','改版复测')][i]+'     /     0'+(i+1)+'   —   09',1552,40,21,muted,600,'right');
  txt(titles()[i],48,109,50,ink,700)
 }
 function foot(a,b){
@@ -112,7 +114,7 @@ function recordedParts(row,d){
  for(let j=0;j<4;j++){
   const sign=j%2?-1:1;
   const beam=matrix(row,j*7),shoe=matrix(row,35+7*j);
-  faces.push(...prism(beam,[[83.198,d.w],[83.198-d.neck,d.w],[37.198,d.root],[0,d.root]],sign*(1.314-d.thick),sign*(1.314-d.t-1.25),false,j>1));
+  faces.push(...prism(beam,[[83.198-(d.trim||0),d.w],[83.198-d.neck,d.w],[37.198,d.root],[0,d.root]],sign*(1.314-d.thick),sign*(1.314-d.t-1.25),false,j>1));
   faces.push(...prism(shoe,[[d.pivot-d.setback,d.w-.6],[d.pivot-d.length,d.w-.6]],-d.t/2,d.t/2,true,j>1))
  }
  return faces
@@ -154,7 +156,9 @@ function surface(g,map,small=false){
 }
 function passScene({c,faces,needle,contact,x,y,w,h,yaw=.33,pitch=.29,zoom=1,small=false,stage,trace}){
  cut(x,y,w,h);
- const g=geometry(c),scale=Math.min(w/(2*Math.max(33,c.r*1.14)),h/(c.r*1.67+9))*zoom;
+ const g=geometry(c);
+ const high=Math.max(...needle.map(([a,b,z])=>z*Math.cos(pitch)+(a*Math.sin(yaw)+b*Math.cos(yaw))*Math.sin(pitch)));
+ const scale=Math.min(w/(2*Math.max(33,c.r*1.14)),h/(c.r*1.67+9),h*.666/Math.max(high+2,10))*zoom;
  const {map,dep}=projection(x+w/2,y+h*.735,scale,yaw,pitch);
  surface(g,map,small);
  const ideal=seq(81,t=>{const [a,b]=point(g,(t-.5)*2.6);return map([a,0,b])});
@@ -168,7 +172,7 @@ function passScene({c,faces,needle,contact,x,y,w,h,yaw=.33,pitch=.29,zoom=1,smal
   path([...trail,eye],'#80527a',small?1.7:2.7)
  }
  wire(p,Math.max(3,Math.min(9,c.dia*scale)));
- if(trace){path(trace.map(map),red,small?2:3)}
+ if(trace){path(trace.map(map),red,small?2:3);if(!small&&trace.length>1)dot(...p[0],19,red,false,3)}
  if(contact){const a=map(contact);dot(...a,small?16:25,red,false,4);dot(...a,5,red);if(!small)arrow(a[0]+63,a[1]-64,a[0]+21,a[1]-21)}
  ctx.restore()
 }
@@ -176,7 +180,7 @@ function real(t,c,u,box,extras={}){
  const f=t.frames,i=Math.min(f.length-1,Math.floor(sat(u)*(f.length-1))),row=f[i],op=matrix(row,28),g=geometry(c);
  const pts=seq(73,v=>op(-c.r*Math.sin(g.span*v),0,-c.r*Math.cos(g.span*v)));
  const stage=pts.at(-1)[0]>g.half&&pts.at(-1)[2]>g.oz-c.r+2?2:pts.at(-1)[2]<g.oz-c.r+2?1:0;
- const faces=t.shapes?baseParts(row,t.shapes):recordedParts(row,design);
+ const faces=t.shapes?baseParts(row,t.shapes):recordedParts(row,{...design,trim:t.r.trim||0});
  const contact=u>=.99?t.r.contact:null;
  const trace=!t.r.success&&t.r.reason==='tip off path'?f.slice(0,i+1).map(a=>matrix(a,28)(0,0,-c.r)):null;
  passScene({c,needle:pts,faces,contact,...box,...extras,stage,trace})
@@ -198,16 +202,16 @@ function pairScene(u,first){
  else foot(L('Only the joint changes. Peak tip error with a free pad was 0.51 mm.','只改变转轴能否活动。放开转轴后，这一针的最大偏差是 0.51 mm。'),L('MuJoCo  ·  R22 mm, Ø0.90 mm  ·  Each pad tilted 1.5° in opposite directions. The left replay stops at failure.','MuJoCo　·　R22 mm，直径 0.90 mm　·　两块垫各向相反方向偏 1.5°，左侧在失败时停住。'))
 }
 function mechanism(u){
- panel(48,L('One motor closes both jaws','一个输入，带动两侧合拢'),L('Side view','侧面示意'));
+ panel(48,L('One command closes both jaws','一个输入，带动两侧合拢'),L('Side view','侧面示意'));
  panel(812,L('The pivot balances the load','接触力推动指垫转动'),L('Enlarged detail','局部放大'));
  const a=smooth(u*3.2),b=smooth((u-.32)*3.4);
  for(const j of [0,1]){
   const center=418+j*764;
   for(const k of [-1,1]){
    const x=center+k*((j?70:59)+63*(1-a));
-   const p=x-k*33;
+   const p=x-k*(j?48:33);
    rect(x+(k<0?-54:0),271,54,292,'#8da2b4',4,'#516b80');
-   rect(x+(k<0?-11:-26),412,37,42,'#617d92',4);
+   rect(x+(k<0?-11:-52),412,63,42,'#617d92',4);
    ctx.save();ctx.translate(p,433);ctx.rotate(-k*(j?1-b:1)*.118);
    rect(-14,-120,28,229,'#e1a740',5,'#ac741a');
    for(let l=-105;l<95;l+=14)path([[-10,l+8],[10,l]],'#f1c66d',2);
@@ -223,7 +227,7 @@ function mechanism(u){
 }
 function tree(u){
  const cards=[[0,52,368],[1,308,368],[2,603,178],[3,603,311],[4,603,444],[5,603,577],[104,889,577],[119,1175,577]];
- const names=[L('Flat','平指'),L('Taper','收窄'),L('Split pad','分段垫'),L('Pivot','加转轴'),L('Split + pivot','分段加转轴'),L('Long pivot pad','长垫加转轴'),L('Move pivot','微调转轴'),L('Thin pad','减薄指垫')];
+ const names=[L('Flat','平指'),L('Taper','收窄'),L('Split pad','分段垫'),L('Pivot','加转轴'),L('Split + pivot','分段加转轴'),L('Long pivot pad','长垫加转轴'),L('Tune pivot','微调转轴'),L('Thin pad','减薄指垫')];
  const sizes=[206,211,240,240,240,238,238,366];
  for(const [i,[id,x,y]] of cards.entries()){
   const r=data.archive[id],on=u*1.3>i/9,w=sizes[i],active=[0,1,5,104,119].includes(id)&&on;
@@ -243,8 +247,8 @@ function tree(u){
  }
  txt(L('Outer loop','外层选结构'),930,222,29,red,650);txt(L('Keep promising branches and vary their dimensions.','保留各分支的优胜者，再调整尺寸。'),930,271,26,ink,500,'left',597);
  txt(L('Inner loop','内层选抓法'),930,367,29,red,650);txt(L('Try grip positions, wrist angles and handoff timing.','逐个试夹持点、腕角和交接时机。'),930,416,26,ink,500,'left',597);
- txt(L('Each node shows passes on the same 16 development cases.','每个节点标出同一组开发题的通过数。'),930,492,23,muted,500,'left',596);
- foot(L('The long moving pad passed 15 of 16 screening cases.','带转轴的长指垫，经过调整后通过了 15 / 16 道开发题。'),L('Selected branches only. An LLM proposed concepts. Code varied dimensions and scored each grasp in a simplified model.','这里只画关键分支。LLM 提出结构，程序变异尺寸，用简化模型筛选抓法，再做动力学复查。'))
+ txt(L('Each node shows passes on the same 16 development cases.','每个节点下方是初筛通过数。'),930,492,23,muted,500,'left',596);
+ foot(L('The long moving pad passed 15 of 16 screening cases.','长指垫加转轴，调好尺寸后通过了 16 组初筛中的 15 组。'),L('Selected branches only. An LLM proposed concepts. Code varied dimensions and scored each grasp in a simplified model.','这里只画关键分支。LLM 提出结构，程序变异尺寸，用简化模型筛选抓法，再做动力学复查。'))
 }
 function montage(u){
  for(let j=0;j<6;j++){
@@ -290,7 +294,7 @@ function results(u){
 }
 export function renderScene(i,u,z){
  cn=z;ctx=$('film').getContext('2d');frame(i);
- [task,t=>pairScene(t,true),t=>pairScene(t,false),mechanism,tree,montage,results][i](u)
+ [task,t=>pairScene(t,true),t=>pairScene(t,false),mechanism,tree,montage,results,siteScene,revision][i](u)
 }
 export function drawLab(state){
  const {record,c,t,trace,design:d,trial,zoom,yaw,pitch}=state;
@@ -320,4 +324,57 @@ export function drawLab(state){
  txt('R'+c.r+'    Ø'+c.dia+'    '+c.arc+'°',1104,42,27,ink,600,'right');
  const s=record?(trace?(t*trace.r.at/1000).toFixed(2)+' s':'…'):L('Ideal motion','理想运动');
  txt(s,32,742,28,ink,650);txt(L('Drag to rotate  ·  Scroll to zoom  ·  Jaws shown transparent to the wire','拖动旋转　·　滚轮缩放　·　针身透视显示'),1104,742,24,muted,500,'right',831)
+}
+function siteScene(u){
+ const resultsBySurface=surfaces.map((s,i)=>sites.filter(r=>r.surface===i));
+ for(let k=0;k<6;k++){
+  const x=48+(k%3)*505,y=169+Math.floor(k/3)*282,s=surfaces[k],cloth=k<3,rows=resultsBySurface[k];
+  const good=rows.filter(r=>r.success).length;
+  rect(x,y,491,267,paper,6,line);
+  txt(surfaceLabel(k),x+19,y+34,26,ink,660);txt(good+' / 18',x+470,y+34,26,k===2?red:green,650,'right');
+  const mount=(a,b)=>[x+246+14*b,y+147+10*(a-1.5)];
+  cut(x+18,y+67,456,132);
+  for(const q of [-1,1]){
+   const edge=seq(120,t=>{const b=32*(t-.5);return mount(boundary(s,b)+q*s.gap/2,b)});
+   poly([...edge,mount(q*12+1.5,16),mount(q*12+1.5,-16)],cloth?'#d5e1e7':'#efddd6');
+   path(edge,cloth?'#638296':'#ad7565',2.5);
+   if(cloth)path(edge.map(([a,b])=>[a,b+q*8]),'#99aeba',1.5,[5,4])
+  }
+  for(let j=0;j<3;j++){
+   const station=(j-1)*6,across=boundary(s,station),v=smooth(5*u-j);
+   const p=mount(across-s.gap/2-1.4,station),q=mount(across+s.gap/2+1.4,station);
+   dot(...p,5,red);dot(...q,5,red);
+   if(v>0)path([p,[q[0],p[1]+(q[1]-p[1])*v]],red,3,[4,4])
+  }
+  ctx.restore();
+  txt(L('Needle radius','针半径'),x+18,y+233,20,muted,500,'left',112);
+  for(let j=0;j<6;j++){
+   const ok=rows.slice(j*3,j*3+3).every(r=>r.success),a=x+159+56*j;
+   rect(a-24,y+214,49,36,ok?'#dbe8e8':'#f4deda',4);
+   txt('R'+data.test[j*6].r,a,y+233,19,ok?green:red,640,'center');
+  }
+ }
+ const triples=sites.filter((q,i)=>i%3===0&&sites.slice(i,i+3).every(r=>r.success)).length;
+ foot(L('All three positions passed in '+triples+' of 36 combinations. The other seven hit the surface.','36 种组合中，'+triples+' 种在三个位置都通过，另 7 种都发生碰撞。'),L('Fixed 0.15 N load and 1.5° pad bias. Red lines mark three separate attempts, 6 mm apart. Each starts from a new grasp.','固定阻力 0.15 N，夹面各偏 1.5°。图中红线标记三个相隔 6 mm 的位置，每次独立起针。'))
+}
+function revision(u){
+ const c={...data.test[0],station:0};
+ for(const [j,t]of [uncut,cutback].entries()){
+  const x=48+j*764,v=sat(u/.82*7300/t.r.at);
+  panel(x,j?L('Shorter PLA support','PLA 支撑后退 2.4 mm'):L('Original PLA support','原长 PLA 支撑'),L('Same grip','相同抓法'));
+  real(t,c,v,{x:x+2,y:249,w:736,h:390},{yaw:.36,pitch:.31,zoom:1.02});
+  const m=x+570;
+  rect(m-22,264,168,135,'#ffffff',6,'#d8dbde');
+  rect(m+24,277,42,j?65:98,'#879eb0',2);
+  rect(m+73,277,12,94,'#dba13d',2);dot(m+78,320,4,ink);
+  if(j){
+   path([[m+23,375],[m+70,375]],muted,1.5,[4,3]);path([[m+26,343],[m+67,343]],red,2);
+   path([[m+45,343],[m+45,375]],red,2);
+   txt('2.4',m+18,360,17,red,650,'right')
+  }
+  path([[m-6,386],[m+128,386]],blue,4);
+  const caption=v===1?(j?L('The pass clears. Peak error 0.85 mm.','通过，针尖最大偏差 0.85 mm'):L('The support hits the fabric.','硬支撑先碰到了布。')):L('R12 mm  ·  135°  ·  Ø0.55 mm','R12 mm　·　135°　·　直径 0.55 mm');
+  txt(caption,x+370,677,26,v===1?(j?green:red):muted,650,'center',690)
+ }
+ foot(L('The revision passed 27 of the original 36 cases. Five small-needle cases still failed.','改版重跑原来的 36 组，通过 27 组。小针仍有 5 组失败。'),L('Post-hoc revision. We tuned the R12 grasp on a flat seam at 0.15 N. The matched replay above uses that same load and grip.','这是看到失败后的改版。先在平布上调整小针抓法，上图两侧都用这一抓法和 0.15 N 阻力。'))
 }
