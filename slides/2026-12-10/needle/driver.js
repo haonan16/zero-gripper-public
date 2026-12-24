@@ -2,21 +2,35 @@ import {render} from './paired.js?v=4';
 import {surfaces} from './engine.mjs';
 const $=id=>document.getElementById(id),v=$('v'),qs=new URLSearchParams(location.search);
 let zh=qs.get('lang')!=='en',id=48,mode=false,current=0,playing=true,rows,d,pair,seq=0,last=0;
-const starts=[0,4,8,13,20,25,30,35,45,51,57,64,71,77];
-const chapters=[0,4,8,13,20,25,35,51,57,64,71,77],clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
+const starts=[0,7,12,19,26,30,35,40,47,52,62,68,74,81,88,94,102,108,114];
+const chapters=[0,7,12,19,30,40,52,68,74,88,94,102],clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
 const L=(z,e)=>zh?z:e,fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 const opts={yaw:.32,pitch:.25,zoom:1};
 const get=async path=>{const r=await fetch('./assets/driver/'+path+'.json');if(!r.ok)throw Error(r.status);return r.json()};
-const jump=s=>{v.currentTime=s;v.play().catch(()=>{});update()};
+function setPosition(s,play){
+ const url=new URL(location.href);
+ url.hash='film/'+s;
+ if(play)url.searchParams.delete('pause');else url.searchParams.set('pause','1');
+ history.replaceState(null,'',url);
+ v.currentTime=clamp(s,0,119.98);
+ if(play)v.play().catch(()=>{});else v.pause();
+ update()
+}
+const jump=s=>setPosition(s,true);
+$('compare').onclick=()=>setPosition(45,false);
 const reason=r=>({passed:L('通过','Passed'),'tip off path':L('针尖偏离轨迹','Tip off path'),'cloth contact':L('夹爪碰到表面','Surface collision'),'off target':L('落点超差','Outside tolerance'),'excess penetration':L('接触穿透超限','Contact limit'),'lost grip':L('脱手','Grip lost')})[r]||r;
 function localize(){
  document.title=L('Zero Gripper · 弯针为什么会滑？','Zero Gripper · Why does the needle slip?');
  document.documentElement.lang=zh?'zh':'en';$('lang').textContent=L('EN','中文');
- const titles=L(['碰撞','避让','打滑','结构搜索','欠驱动','防转对照','双手接针','换针','复测','转角','失败','应用'],['Impact','Trim','Slip','Search','Pivot','Rotation','Handoff','Needles','Retest','Angles','Limits','Uses']);
+ const titles=L(['未出针','打滑','选抓法','改指尖','欠驱动','同帧对比','换手','换针','复测','仍会失败','抗扭','应用'],['Miss','Slip','Grasps','Designs','Pivot','Compare','Handoff','Needles','Retest','Limits','Torque','Uses']);
+ $('compare').textContent=L('定格看差别','Freeze comparison');
+ $('compare').hidden=mode;
+ $('apps').textContent=L('应用短片 ↓','Uses ↓');
+ $('apps').href='./assets/driver/applications-'+L('zh','en')+'.mp4?v=needle120';
  $('chapters').replaceChildren();
  titles.forEach((name,i)=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>jump(chapters[i]);$('chapters').append(b)});
  $('old').textContent=L('早期实验与模拟器','Earlier trials & simulator');$('old').href='archive.html?lang='+L('zh','en')+'#1';
- $('zip').textContent=L('数据与 CAD ↓','Data + CAD ↓');$('mp4').href='./assets/driver/driver-'+L('zh','en')+'.mp4';
+ $('zip').textContent=L('数据与 CAD ↓','Data + CAD ↓');$('mp4').href='./assets/driver/driver-'+L('zh','en')+'.mp4?v=needle120';
  $('labname').textContent=L('配对复测  /  144 组','MATCHED TRIALS  /  144');
  $('heading').textContent=L('同一根针，同一抓法，两种指垫。','Same needle, same grasp, two contact surfaces.');
  $('different').textContent=L('下一组有差异的结果 →','Next different outcome →');
@@ -27,15 +41,15 @@ function localize(){
 function update(){
  if(mode)return;
  const s=v.currentTime;
- $('time').value=s;$('clock').textContent=fmt(s)+' / 1:24';
+ $('time').value=s;$('clock').textContent=fmt(s)+' / 2:00';
  $('play').textContent=v.ended?L('重播','Replay'):v.paused?L('播放','Play'):L('暂停','Pause');
  const ch=chapters.findLastIndex(x=>x<=s);
  [...$('chapters').children].forEach((b,i)=>b.classList.toggle('on',i===ch))
 }
 function source(s=0,autoplay=true){
- v.pause();v.src=$('mp4').getAttribute('href');
+ v.pause();v.poster='./assets/driver/opening-'+L('zh','en')+'.jpg';v.src=$('mp4').getAttribute('href');
  v.autoplay=autoplay;v.muted=true;
- v.onloadedmetadata=()=>{v.currentTime=clamp(s,0,83.98);if(autoplay&&!mode)v.play().catch(()=>{});update()}
+ v.onloadedmetadata=()=>{v.currentTime=clamp(s,0,119.98);if(autoplay&&!mode)v.play().catch(()=>{});else v.pause();update()}
 }
 function frame(){
  if(!pair||!mode)return;
@@ -86,7 +100,7 @@ function hash(){
  if(tag==='trial'){id=clamp((parseInt(arg)||49)-1,0,143);if(!v.src)source(0,false);toggleMode(true);return}
  let sec=tag==='film'?parseFloat(arg)||0:starts[clamp((parseInt(tag)||1)-1,0,starts.length-1)];
  if(mode)toggleMode(false);
- if(!v.src)source(sec,qs.get('pause')!=='1');else jump(sec)
+ if(!v.src)source(sec,qs.get('pause')!=='1');else setPosition(sec,new URLSearchParams(location.search).get('pause')!=='1')
 }
 $('toggle').onclick=()=>toggleMode(!mode);
 $('lang').onclick=()=>{

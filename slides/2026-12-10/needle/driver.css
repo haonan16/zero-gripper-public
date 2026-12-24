@@ -29,3 +29,8 @@ article>div strong{color:#202931;font-size:1.12em}
 @media(min-aspect-ratio:17/10){:root{font-size:clamp(12px,1.78vh,18px)}main{width:min(100%,143vh,1800px)}}
 @media(max-width:950px){.filters{gap:.35em}select,#different{padding:.38em .45em}.pair{gap:.45em}article>div{padding:.6em;grid-template-columns:1fr}#chapters,footer{gap:.1em}button,a{padding:.5em .56em}}
 @media(max-width:620px){#movie{padding-top:4vh}main{padding:0 2%}#chapters{font-size:14px;padding:.8em 0}footer{border-top:1px solid var(--line);font-size:13px;padding-top:.8em}.filters select,#different{font-size:12px;max-width:100%}#different{margin-left:0}h2{display:block;margin:.6em;font-size:1em}h2 em{display:block;min-height:1.5em}article>div{font-size:11px}article>div>span{flex-wrap:wrap;gap:.12em}.controls{padding:0}.controls button{min-width:0}#clock{min-width:5.4em}input[type=range]{margin:0 .35em}#viewer{padding:4% 0 0}}
+#compare{background:#f7eeee;color:var(--red);font-weight:600}
+#compare:hover,#compare:focus-visible{background:var(--red);color:white}
+#chapters button{padding:.42em .65em}
+@media(min-width:951px){footer{gap:.2em}footer button,footer a{padding:.42em .55em}}
+@media(max-width:620px){#chapters button{padding:.48em .54em}}
