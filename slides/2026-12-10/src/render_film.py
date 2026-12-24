@@ -17,20 +17,20 @@ def render(lang, preview, chrome):
         browser=p.chromium.launch(executable_path=chrome,args=['--no-sandbox','--enable-unsafe-swiftshader','--disable-dev-shm-usage'])
         page=browser.new_page(viewport={'width':1600,'height':900})
         page.on('pageerror',lambda error:print(error,flush=True))
-        page.goto(f'http://127.0.0.1:{server.server_port}/slides/2026-12-10/src/film.html')
+        page.goto(f'http://127.0.0.1:{server.server_port}/slides/2026-12-10/?pause=1')
         page.wait_for_function("typeof window.renderFrame==='function'")
         def frame(t):
             return base64.b64decode(page.evaluate('([t,c])=>window.renderFrame(t,c)',[t,lang=='zh']))
         if preview:
-            for t in (1.8,7,12,19,27,32.6,46.5,53,62,68,73.5):
-                Path(f'/tmp/dual-{lang}-{t}.jpg').write_bytes(frame(t))
+            for t in (2,9,11,13.8,17,20,23,30,41,49,55,61):
+                Path(f'/tmp/needle-{lang}-{t}.jpg').write_bytes(frame(t))
         else:
-            out=directory/'assets'/f'dual-{lang}.mp4'
+            out=directory/'assets'/'needle'/f'needle-{lang}.mp4'
             fps=24
             ff=subprocess.Popen(['ffmpeg','-loglevel','error','-y','-f','image2pipe','-framerate',str(fps),
                                  '-c:v','mjpeg','-i','-','-an','-vcodec','libx264','-threads','5','-crf','16',
                                  '-pix_fmt','yuv420p','-movflags','+faststart',str(out)],stdin=subprocess.PIPE)
-            for i in range(74*fps):
+            for i in range(62*fps):
                 ff.stdin.write(frame(i/fps))
             ff.stdin.close()
             if ff.wait(): raise RuntimeError('ffmpeg failed')
