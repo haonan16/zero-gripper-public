@@ -53,7 +53,9 @@ F6, FZ, FH, F1 = load('sew_fact6.jsonl'), load('sew_zero.jsonl'), load('sew_hold
 MAIN = load('sew_main.jsonl')
 FR, FRF = load('sew_frozen.jsonl'), load('sew_frozen_flat.jsonl')
 CZ2, CO2 = load('sew_comply_zero2.jsonl'), load('sew_comply2.jsonl')
-TOLC = load('tol_capture.jsonl')
+TOLC = load('tol_capture.jsonl') + load('tol_capture2.jsonl')
+ES = load('sew_errsweep.jsonl')
+SEQ, WID = load('sew_seq.jsonl'), load('sew_width.jsonl')
 SOLV = load('sew_solver2.jsonl')
 ALL = F1 + F2 + F3 + F4 + F5 + F6
 
@@ -371,15 +373,15 @@ def err_hist():
 
 S('accuracy', 'Sewing', f"""<h2>Median stitch error <span class="kw">0.03 mm</span></h2>
 <div class="main center">{err_hist()}
-<p style="max-width:1400px">Each tick is one completed stitch: distance from the planned entry or exit point (worse of the two). The planner never sees the needle; the groove re-seats it at every grasp. p90 is 0.2–0.4 mm; the needle does not touch the cloth in this model, so real errors will be larger.</p></div>""")
+<p style="max-width:1400px">Development seeds, completed stitches only. Each tick is one stitch: distance from the planned entry or exit point (worse of the two). The planner never sees the needle; the groove re-seats it at every grasp. p90 is 0.2–0.4 mm; the needle does not touch the cloth in this model, so real errors will be larger.</p></div>""")
 
 ksf = rate(F5, 'V@20 fp1.5-3', held=True); kb = rate(F5, 'V@20 bias1', held=True)
 kvf = rate(SOLV, 'V@10 fine'); kvt = rate(SOLV, 'V@10 torsion'); kff = rate(SOLV, 'flat@20 fine'); kft = rate(SOLV, 'flat@20 torsion')
 S('robust', 'Sewing', f"""<h2>Harder cloth, other solvers: the <span class="kw">ranking</span> holds</h2>
-<div class="main center">{bars([('piercing 1.5–3 N, V 20 N (held-out)', *ksf, KW, ''), ('piercing 1.5–3 N, flat 20 N', *rate(F5, 'flat@20 fp1.5-3'), COL['flat'], ''),
-                                 ('finer contact & time step, V 10 N', *kvf, '#C46A6F', ''), ('torsional friction, V 10 N', *kvt, '#C46A6F', ''),
-                                 ('same two, flat 20 N', kff[0] + kft[0], kff[1] + kft[1], COL['flat'], ''),
-                                 ('grasp error with a fixed bias, V 20 N', *kb, KW, ''), ('same, flat 20 N', *rate(F5, 'flat@20 bias1'), COL['flat'], '')], h=560)}
+<div class="main center">{bars([('V, piercing 1.5–3 N', *ksf, KW, ''), ('flat, piercing 1.5–3 N', *rate(F5, 'flat@20 fp1.5-3'), COL['flat'], ''),
+                                 ('V 10 N, finer solver', *kvf, '#C46A6F', ''), ('V 10 N, torsion friction', *kvt, '#C46A6F', ''),
+                                 ('flat, both solvers', kff[0] + kft[0], kff[1] + kft[1], COL['flat'], ''),
+                                 ('V, biased grasp error', *kb, KW, ''), ('flat, biased grasp error', *rate(F5, 'flat@20 bias1'), COL['flat'], '')], h=560)}
 <p style="max-width:1400px">Doubling the piercing force changes nothing for the groove. A persistent bias on top of the random error (≈1.4× larger total error) halves its success: grasp error is what limits it now.</p></div>""")
 
 def comply_rows():
@@ -391,6 +393,27 @@ def comply_rows():
             rr.append((lab, k, n, col, ''))
     return rr
 
+
+def errsweep_fig():
+    pts = {}
+    for dn in ('V', 'flat'):
+        row = []
+        for k in (0.0, 0.5, 1.5, 2.0):
+            v = [r for r in ES if r['design'] == f'{dn}@20 err{k}']
+            if v:
+                row.append((k, sum(r['n_ok'] >= 4 for r in v) / len(v)))
+        if dn == 'V' and FR:
+            row.append((1.0, sum(r['n_ok'] >= 4 for r in FR) / len(FR)))
+        if dn == 'flat' and FRF:
+            row.append((1.0, sum(r['n_ok'] >= 4 for r in FRF) / len(FRF)))
+        pts[dn] = sorted(row)
+    ser = [('V-groove', [(x, 100 * y) for x, y in pts['V']], KW, True), ('flat', [(x, 100 * y) for x, y in pts['flat']], COL['flat'], False)]
+    return lines(ser, [0, 0.5, 1.0, 1.5, 2.0], 100, 'grasp error at each handoff (× 0.25 mm and 3° per axis)', 'four-stitch success (%)', yt=[0, 25, 50, 75, 100])
+
+
+S('errsweep', 'Sewing', f"""<h2>How much grasp error the jaw <span class="kw">tolerates</span></h2>
+<div class="main center">{errsweep_fig()}
+<p style="max-width:1400px">Held-out needles, 20 N, fresh seeds (45 runs per point; 300 at 1×). With errors up to about 0.13 mm and 1.5° per handoff the groove sews almost every time (44/45); flat jaws fail as soon as there is any error. Beyond 1× the groove falls off a cliff — a camera that keeps handoffs within ~0.5× would close the gap.</p></div>""")
 
 S('comply', 'Sewing', f"""<h2>Not an artifact of <span class="kw">rigid</span> hands</h2>
 <div class="main center">{bars(comply_rows(), h=330)}
@@ -404,13 +427,14 @@ def tol_rows():
         if 'tilt' in r:
             c[r['variant']].append(r['tilt'] < 5)
     names = [('nominal', 'as designed'), ('root0.1', 'root radius 0.1 mm'), ('crest0.05', 'crest flat 0.05 mm'), ('angle3', 'angle ±3°'),
-             ('depth-0.05', 'depth −0.05 mm'), ('shift0.2', 'grooves misaligned 0.2 mm'), ('worst', 'all of the above')]
-    return [(lab, sum(c[k]), len(c[k]), KW if k in ('nominal', 'root0.1', 'crest0.05', 'angle3') else '#D9A0A3', '') for k, lab in names if c[k]]
+             ('depth0.03', 'depth +0.03 mm'), ('depth-0.03', 'depth −0.03 mm'), ('shift0.1', 'grooves misaligned 0.1 mm'),
+             ('shift0.2', 'grooves misaligned 0.2 mm'), ('worst', 'worst case of all')]
+    return [(lab, sum(c[k]), len(c[k]), KW if k in ('nominal', 'root0.1', 'crest0.05', 'angle3', 'depth0.03') else '#D9A0A3', '') for k, lab in names if c[k]]
 
 
 S('tolerance', 'Sewing', f"""<h2>Buildable: what the <span class="kw">tolerances</span> must be</h2>
-<div class="main center">{bars(tol_rows(), h=520)}
-<p style="max-width:1400px">Share of 360 random grasps where the needle is not thrown off the seat (tilt under 5°). Root radius, crest flat and angle errors barely matter. Misalignment between the two grooves does: keep it under 0.1 mm, and depth within ±0.03 mm.</p></div>""")
+<div class="main center">{bars(tol_rows(), h=650)}
+<p style="max-width:1400px">Share of 360 random grasps where the needle is not thrown off the seat (tilt under 5°). Root radius, crest flat and angle errors barely matter. What matters is the two grooves lining up and the groove not being shallow. Spec: misaligned ≤ 0.1 mm (88% vs 93% nominal), depth +0.03 / −0 mm.</p></div>""")
 
 S('everyday', 'Sewing', f"""<h2>Still a normal gripper for <span class="kw">everyday</span> objects</h2>
 <div class="main center">{everyday_svg()}
@@ -422,7 +446,7 @@ S('dead', 'Limits', """<h2>What did <span class="kw">not</span> work</h2>
 <div><h3>Encoder check + regrasp</h3><p>A missed seat is visible on the motor encoder, but retrying did not raise success (44/60 vs 48/60 held-out at 20 N).</p></div>
 <div><h3>Deep / shallow groove pair</h3><p>Better capture on training needles, but on Ø0.8 wire the jaw faces touch first and the needle sits loose. Rejected.</p></div>
 <div><h3>Soft handoff</h3><p>Relaxing the holding hand while the other closes: no gain (45/60 vs 48/60).</p></div>
-<div><h3>More force</h3><p>30 N = 20 N (48/60 held-out). Past ~10 N the remaining failures are seating, not holding.</p></div>
+<div><h3>More force, handoff tricks</h3><p>30 N = 20 N. A gentle-close-then-ramp handoff (5 N then 20 N): 49/60 vs 50/60. A 9.5 or 6 mm jaw: 46 and 43/60. None beat the plain jaw.</p></div>
 <div><h3>Fine roll correction</h3><p>The groove's small roll correction disappears with torsional friction in the solver. We do not claim it.</p></div>
 </div></div>""")
 
@@ -437,9 +461,9 @@ def swivel_rows():
 
 
 sw = swivel_rows()
-S('next_fail', 'Limits', f"""<h2>The last 20%: the needle is <span class="kw">twisted</span> at handoff</h2>
+S('next_fail', 'Limits', f"""<h2>The last 37%: the needle is <span class="kw">twisted</span> at handoff</h2>
 <div class="main center">{bars([('V-groove 20 N', k20, n20, KW, '')] + sw, h=120 + 70 * len(sw)) if True else ''}
-<p style="max-width:1400px">Failed handoffs have 2–3× larger tilt about the closing axis (median 3.8° vs 1.5°): the other hand still holds the needle, so the closing groove cannot turn it into line. Tested a swivel insert (pad on a pin along the closing axis, weak spring — passive, same motor): fewer drops, but more stitches miss — no net gain. Closing this gap is the open problem.</p></div>""")
+<p style="max-width:1400px">In the frozen re-test, failures are needle drops at a handoff (60% A→B in the cloth, 40% B→A in the air). Failed A→B handoffs have 2–3× larger tilt about the closing axis (median 3.8° vs 1.5°): the other hand still holds the needle, so the closing groove cannot turn it into line. Tested a swivel insert (pad on a pin along the closing axis, weak spring — passive, same motor): fewer drops, but more stitches miss — no net gain. Closing this gap is the open problem.</p></div>""")
 
 S('limits', 'Limits', """<h2>What this does <span class="kw">not</span> show yet</h2>
 <div class="main"><div class="cols3">
@@ -453,7 +477,7 @@ S('next', 'Next', """<h2>Next: <span class="kw">build</span> it</h2>
 <p>1. Make the insert (87°, 0.70 mm, root radius ≤0.05 mm) for the existing single-motor gripper</p>
 <p>2. Bench test: capture range and tip load vs grip force, real needles R13–20 — within ±25% of simulation?</p>
 <p>3. Measure piercing force on real fabric and refit the cloth model</p>
-<p>4. The last 20%: handoff twist (swivel insert did not help) — try a wider seat or a handoff motion that lets the needle turn</p></div></div>""")
+<p>4. The last 37%: handoff twist (swivel insert did not help) — handoff force sequencing and jaw width are being tested</p></div></div>""")
 
 CSS = open(HERE / 'ref_css.txt').read() + """
 .sbar{position:absolute;top:26px;right:112px;display:flex;gap:22px;font-size:20px;color:#BDBDBD}
